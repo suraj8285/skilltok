@@ -5,12 +5,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/services/auth_service.dart';
+import '../../routes/app_routes.dart';
+import '../communities/communities_screen.dart';
+import '../communities/create_community_sheet.dart';
+import '../mainapp/profile_screen.dart';
 import '../mainapp/video_reel_screen.dart';
 import '../notification/notification_screen.dart';
 
 class CreatorStudioTab extends StatefulWidget {
   final VoidCallback onUploadTap;
-  const CreatorStudioTab({super.key, required this.onUploadTap});
+  final VoidCallback? onProfileTap;
+  final VoidCallback? onStoryTap;
+  const CreatorStudioTab({
+    super.key,
+    required this.onUploadTap,
+    this.onProfileTap,
+    this.onStoryTap,
+  });
 
   @override
   State<CreatorStudioTab> createState() => CreatorStudioTabState();
@@ -117,6 +128,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               SliverToBoxAdapter(child: _buildHeader(context)),
               SliverToBoxAdapter(child: _buildPerformanceOverview()),
               SliverToBoxAdapter(child: _buildUploadBanner()),
+              SliverToBoxAdapter(child: _buildCommunityBanner()),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
@@ -221,16 +233,201 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               ),
             ],
           ),
-          IconButton(
-            onPressed: () => Get.to(() => const NotificationScreen()),
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
-                borderRadius: BorderRadius.circular(12),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                onTap: () => Get.to(() => const NotificationScreen()),
+                child: Container(
+                  padding: const EdgeInsets.all(11),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 20),
+                ),
               ),
-              child: const Icon(Icons.notifications_outlined, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () {
+                  if (widget.onProfileTap != null) {
+                    widget.onProfileTap!();
+                  } else {
+                    Get.to(() => ProfileScreen(userId: Get.find<AuthController>().userId.value));
+                  }
+                },
+                child: Obx(() {
+                  final avatarUrl = Get.isRegistered<AuthController>()
+                      ? Get.find<AuthController>().avatarUrl.value
+                      : '';
+                  return Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.primaryGreen, width: 1.5),
+                    ),
+                    child: CircleAvatar(
+                      radius: 16,
+                      backgroundColor: Colors.grey.shade800,
+                      backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                      child: avatarUrl.isEmpty
+                          ? const Icon(Icons.person, color: Colors.white, size: 16)
+                          : null,
+                    ),
+                  );
+                }),
+              ),
+              const SizedBox(width: 8),
+              _buildMenuButton(context),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuButton(BuildContext context) {
+    return PopupMenuButton<String>(
+      color: AppColors.surfaceMenu,
+      elevation: 12,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Colors.white10),
+      ),
+      offset: const Offset(0, 45),
+      onSelected: (value) async {
+        switch (value) {
+          case "profile":
+            if (widget.onProfileTap != null) {
+              widget.onProfileTap!();
+            } else {
+              Get.to(() => ProfileScreen(userId: Get.find<AuthController>().userId.value));
+            }
+            break;
+          case "settings":
+            Navigator.pushNamed(context, AppRoutes.settings);
+            break;
+          case "communities":
+            Get.to(() => const CommunitiesScreen());
+            break;
+          case "community":
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => const CreateCommunitySheet(),
+            );
+            break;
+          case "appearance":
+            _showComingSoon(context);
+            break;
+          case "account":
+            _showComingSoon(context);
+            break;
+          case "link_device":
+            _showComingSoon(context);
+            break;
+          case "logout":
+            _confirmLogout(context);
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen),
+        const PopupMenuDivider(),
+        _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent),
+        const PopupMenuDivider(),
+        _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent),
+        const PopupMenuDivider(),
+        _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold),
+        const PopupMenuDivider(),
+        _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen),
+        const PopupMenuDivider(),
+        _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent),
+        const PopupMenuDivider(),
+        _menuItem("logout", Icons.logout, "Logout", AppColors.error, textColor: AppColors.error),
+      ],
+      child: Container(
+        padding: const EdgeInsets.all(11),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: const Icon(Icons.menu_rounded, color: Colors.white, size: 18),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _menuItem(
+    String value,
+    IconData icon,
+    String label,
+    Color iconColor, {
+    Color textColor = Colors.white,
+  }) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
             ),
+            child: Icon(icon, color: iconColor, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Text(label, style: TextStyle(color: textColor, fontWeight: FontWeight.w500)),
+        ],
+      ),
+    );
+  }
+
+  void _showComingSoon(BuildContext context) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Row(
+          children: [
+            Icon(Icons.hourglass_top_rounded, color: AppColors.gold, size: 18),
+            SizedBox(width: 8),
+            Text("Coming Soon", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+          ],
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Colors.white12),
+        ),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xff141414),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _confirmLogout(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xff1A1A1A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Colors.white10),
+        ),
+        title: const Text("Logout", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        content: const Text("Are you sure you want to logout?", style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await Get.find<AuthController>().logout();
+            },
+            child: const Text("Logout", style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -383,6 +580,114 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               const Icon(Icons.arrow_forward_ios_rounded, color: Colors.black87, size: 16),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommunityBanner() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white10),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.groups_2_rounded, color: AppColors.accent, size: 22),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Creator Communities',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'View & manage communities or build a new one',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white24),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    onPressed: () => Get.to(() => const CommunitiesScreen()),
+                    icon: const Icon(Icons.explore_outlined, size: 16),
+                    label: const Text(
+                      'Explore',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: Colors.black,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => const CreateCommunitySheet(),
+                      );
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text(
+                      'New Community',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
