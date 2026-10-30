@@ -1,0 +1,375 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../core/controllers/auth_controller.dart';
+import '../../core/controllers/community_controller.dart';
+
+/// WhatsApp-style bottom sheet for creating a new community.
+class CreateCommunitySheet extends StatefulWidget {
+  const CreateCommunitySheet({super.key});
+
+  @override
+  State<CreateCommunitySheet> createState() => _CreateCommunitySheetState();
+}
+
+class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _descCtrl = TextEditingController();
+  String _selectedCategory = 'General';
+  
+  File? _pickedImage;
+  bool _isUploadingImage = false;
+  final _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    final AuthController auth = Get.find<AuthController>();
+    if (auth.interests.isEmpty) {
+      auth.fetchInterests();
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _descCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 720,
+        maxHeight: 720,
+      );
+      if (image == null) return;
+      setState(() {
+        _pickedImage = File(image.path);
+      });
+    } catch (e) {
+      debugPrint('Image pick error: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to select image.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+        colorText: Colors.white,
+      );
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final ctrl = Get.find<CommunityController>();
+
+    String? avatarUrl;
+    if (_pickedImage != null) {
+      setState(() => _isUploadingImage = true);
+      avatarUrl = await ctrl.uploadChatMedia(_pickedImage!);
+      setState(() => _isUploadingImage = false);
+      if (avatarUrl == null) {
+        Get.snackbar(
+          'Error',
+          'Failed to upload community photo.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+          colorText: Colors.white,
+        );
+        return;
+      }
+    }
+
+    final ok = await ctrl.createCommunity(
+      name: _nameCtrl.text.trim(),
+      description: _descCtrl.text.trim(),
+      category: _selectedCategory,
+      avatar: avatarUrl,
+    );
+    if (ok) {
+      await ctrl.fetchCommunities();
+      if (mounted) Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xff111111),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottom),
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Drag handle ──────────────────────────────────────
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // ── Title ────────────────────────────────────────────
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xff00F5A0).withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.groups_rounded,
+                      color: Color(0xff00F5A0),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text(
+                    'New Community',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // ── Image Picker UI ──────────────────────────────────
+              Center(
+                child: Stack(
+                  children: [
+                    GestureDetector(
+                      onTap: _pickImage,
+                      child: Container(
+                        width: 108,
+                        height: 108,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.grey.shade900,
+                          border: Border.all(color: const Color(0xff00F5A0), width: 3),
+                        ),
+                        child: _pickedImage != null
+                            ? ClipOval(
+                                child: Image.file(
+                                  _pickedImage!,
+                                  width: 108,
+                                  height: 108,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.groups_rounded,
+                                color: Colors.white60,
+                                size: 48,
+                              ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: GestureDetector(
+                        onTap: _pickImage,
+                        child: CircleAvatar(
+                          radius: 18,
+                          backgroundColor: const Color(0xff00F5A0),
+                          child: const Icon(Icons.camera_alt_rounded,
+                              color: Colors.black, size: 18),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // ── Name field ───────────────────────────────────────
+              _label('Community Name'),
+              const SizedBox(height: 8),
+              _inputField(
+                controller: _nameCtrl,
+                hint: 'e.g. Flutter Devs India',
+                maxLength: 50,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Name is required';
+                  if (v.trim().length < 3) return 'Must be at least 3 characters';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // ── Description field ────────────────────────────────
+              _label('Description'),
+              const SizedBox(height: 8),
+              _inputField(
+                controller: _descCtrl,
+                hint: 'Tell people what this community is about...',
+                maxLength: 200,
+                maxLines: 3,
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return 'Description is required';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+
+              // ── Category picker ──────────────────────────────────
+              _label('Category'),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white12),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: Obx(() {
+                    final auth = Get.find<AuthController>();
+                    final listFromAuth = auth.interests
+                        .map((i) => (i['name'] ?? i['title'] ?? '').toString())
+                        .where((s) => s.isNotEmpty)
+                        .toList();
+                    final categories = listFromAuth.isNotEmpty
+                        ? listFromAuth
+                        : ['General', 'Technology', 'Music', 'Art & Design', 'Gaming', 'Fitness', 'Education', 'Business', 'Food', 'Travel', 'Sports', 'Science', 'Entertainment', 'Lifestyle', 'Other'];
+                    if (!categories.contains(_selectedCategory)) {
+                      categories.insert(0, _selectedCategory);
+                    }
+                    return DropdownButton<String>(
+                      value: _selectedCategory,
+                      isExpanded: true,
+                      dropdownColor: const Color(0xff1A1A1A),
+                      style: const TextStyle(color: Colors.white, fontSize: 15),
+                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                          color: Colors.grey),
+                      items: categories
+                          .map((c) => DropdownMenuItem(
+                                value: c,
+                                child: Text(c),
+                              ))
+                          .toList(),
+                      onChanged: (v) => setState(() => _selectedCategory = v!),
+                    );
+                  }),
+                ),
+              ),
+              const SizedBox(height: 28),
+
+              // ── Create button ────────────────────────────────────
+              Obx(() {
+                final ctrl = Get.find<CommunityController>();
+                final loading = ctrl.isCreating.value || _isUploadingImage;
+                return SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xff00F5A0),
+                      foregroundColor: Colors.black,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      elevation: 0,
+                    ),
+                    onPressed: loading ? null : _submit,
+                    child: loading
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.black,
+                            ),
+                          )
+                        : const Text(
+                            'Create Community',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _label(String text) => Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white70,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.3,
+        ),
+      );
+
+  Widget _inputField({
+    required TextEditingController controller,
+    required String hint,
+    int maxLines = 1,
+    int? maxLength,
+    String? Function(String?)? validator,
+  }) =>
+      TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        maxLength: maxLength,
+        style: const TextStyle(color: Colors.white, fontSize: 15),
+        validator: validator,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+          counterStyle: const TextStyle(color: Colors.grey),
+          filled: true,
+          fillColor: Colors.white.withOpacity(0.05),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Colors.white12),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Colors.white12),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xff00F5A0), width: 1.5),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xffFF4C6A)),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xffFF4C6A)),
+          ),
+          errorStyle: const TextStyle(color: Color(0xffFF4C6A)),
+        ),
+      );
+}
