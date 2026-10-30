@@ -135,11 +135,19 @@ class StoryScreenState extends State<StoryScreen> {
       final Map<String, List<StoryModel>> byUser = {};
       for (final raw in rawStories) {
         final story = StoryModel.fromJson(raw as Map<String, dynamic>);
-        final isOwnStory = _currentUserId != null && story.userId == _currentUserId;
+        final isOwnStory = _currentUserId != null &&
+            (story.userId.toLowerCase().trim() == _currentUserId!.toLowerCase().trim() || _isCreator);
         final isFollowed = story.isFollowing || followingIds.contains(story.userId);
 
-        if (isOwnStory || isFollowed) {
-          byUser.putIfAbsent(story.userId, () => []).add(story);
+        if (_isCreator) {
+          // Creators can only see their own stories
+          if (isOwnStory) {
+            byUser.putIfAbsent(story.userId, () => []).add(story);
+          }
+        } else {
+          if (isOwnStory || isFollowed) {
+            byUser.putIfAbsent(story.userId, () => []).add(story);
+          }
         }
       }
 
@@ -163,7 +171,8 @@ class StoryScreenState extends State<StoryScreen> {
       UserStoryGroup? myGroup;
       final othersGroups = <UserStoryGroup>[];
       for (final g in groups) {
-        if (_currentUserId != null && g.userId == _currentUserId) {
+        if (_currentUserId != null &&
+            (g.userId.toLowerCase().trim() == _currentUserId!.toLowerCase().trim() || _isCreator)) {
           myGroup = g;
         } else {
           othersGroups.add(g);
@@ -173,14 +182,21 @@ class StoryScreenState extends State<StoryScreen> {
       if (!mounted) return;
       setState(() {
         _myGroup = myGroup;
-        _recentGroups =
-            othersGroups.where((g) => !_isGroupFullyViewed(g)).toList();
-        _viewedGroups =
-            othersGroups.where((g) => _isGroupFullyViewed(g)).toList();
+        if (_isCreator) {
+          _recentGroups = [];
+          _viewedGroups = [];
+        } else {
+          _recentGroups =
+              othersGroups.where((g) => !_isGroupFullyViewed(g)).toList();
+          _viewedGroups =
+              othersGroups.where((g) => _isGroupFullyViewed(g)).toList();
+        }
         _loading = false;
       });
 
-      _precacheUpcomingThumbnails(othersGroups);
+      if (!_isCreator) {
+        _precacheUpcomingThumbnails(othersGroups);
+      }
     } catch (e) {
       debugPrint('Story fetch error: $e');
       if (!mounted) return;
@@ -218,7 +234,7 @@ class StoryScreenState extends State<StoryScreen> {
       } else if (firstUnviewed.mediaType == 'video') {
         storyMediaCacheManager
             .downloadFile(firstUnviewed.mediaUrl, key: 'story_media_${firstUnviewed.id}')
-            .catchError((_) {});
+            .catchError((_) => Future.value(null));
       }
     }
   }
@@ -239,6 +255,17 @@ class StoryScreenState extends State<StoryScreen> {
   }
 
   Future<void> _openStoryGroup(UserStoryGroup group) async {
+    if (_isCreator && group.userId != _currentUserId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Creators can only view their own uploaded stories."),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     final startIndex = group.stories.indexWhere(
           (s) => !_viewedIds.contains(s.id.toString()),
     );
@@ -533,7 +560,8 @@ class StoryScreenState extends State<StoryScreen> {
                               ),
                             ),
                           ],
-                          if (_recentGroups.isEmpty &&
+                          if (!_isCreator &&
+                              _recentGroups.isEmpty &&
                               _viewedGroups.isEmpty &&
                               _myGroup == null)
                             const Padding(
@@ -542,6 +570,16 @@ class StoryScreenState extends State<StoryScreen> {
                                 child: Text(
                                   'No Status',
                                   style: TextStyle(color: Colors.grey),
+                                ),
+                              ),
+                            ),
+                          if (_isCreator && _myGroup == null)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 30),
+                              child: Center(
+                                child: Text(
+                                  'No stories uploaded yet. Tap above to add a story.',
+                                  style: TextStyle(color: Colors.grey, fontSize: 13),
                                 ),
                               ),
                             ),

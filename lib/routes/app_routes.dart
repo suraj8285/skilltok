@@ -78,6 +78,7 @@ import '../screens/afterlogin/home_screen.dart';
 import '../screens/mainapp/profile_screen.dart';
 import '../screens/mainapp/setting_screen.dart';
 import '../screens/communities/community_detail_screen.dart';
+import '../screens/communities/communities_screen.dart';
 import '../model/community_model.dart';
 
 class AppRoutes {
@@ -92,6 +93,7 @@ static const home                = '/home';
 static const profile             = '/profile/:id';
 static const settings            = '/settings';
 static const communityDetail     = '/community-detail';
+static const communities         = '/communities';
 
 
 static final pages = [
@@ -153,6 +155,10 @@ name: communityDetail,
 page: () => CommunityDetailScreen(
 community: Get.arguments as CommunityModel,
 ),
+),
+GetPage(
+name: communities,
+page: () => const CommunitiesScreen(),
 ),
 ];
 }

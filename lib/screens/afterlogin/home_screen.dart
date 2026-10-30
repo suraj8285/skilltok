@@ -13,6 +13,7 @@ import '../../bottomnavscreen/reels_screen.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/community_controller.dart';
 import '../../screens/communities/create_community_sheet.dart';
+import '../../screens/communities/communities_screen.dart';
 import '../../widgets/exploretab.dart';
 import 'favorites_tab.dart';
 import 'following_tab.dart';
@@ -186,17 +187,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   void _switchTab(int i) {
-    if (_isCreator && (i == 1 || i == 3)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Creators can only manage and view their own uploaded content."),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-
     HapticFeedback.selectionClick();
     setState(() {
       _visitedIndices.add(i);
@@ -281,7 +271,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           index: currentIndex,
           children: [
             _isCreator
-                ? CreatorStudioTab(onUploadTap: () => _switchTab(2))
+                ? CreatorStudioTab(
+                    onUploadTap: () => _switchTab(2),
+                    onProfileTap: () => _switchTab(4),
+                    onStoryTap: () => _switchTab(3),
+                  )
                 : Stack(
                     children: [
                       Positioned.fill(
@@ -334,13 +328,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       ),
                     ],
                   ),
-            (!_isCreator && _visitedIndices.contains(1))
-                ? ReelsScreen(isActive: currentIndex == 1)
+            _visitedIndices.contains(1)
+                ? (_isCreator
+                    ? const _CreatorCommunityView()
+                    : ReelsScreen(isActive: currentIndex == 1))
                 : const SizedBox.shrink(),
             _visitedIndices.contains(2)
                 ? const CreatePostScreen()
                 : const SizedBox.shrink(),
-            (!_isCreator && _visitedIndices.contains(3))
+            _visitedIndices.contains(3)
                 ? StoryScreen(key: storyKey)
                 : const SizedBox.shrink(),
             _visitedIndices.contains(4)
@@ -426,6 +422,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 case "settings":
                   Navigator.pushNamed(context, AppRoutes.settings);
                   break;
+                case "communities":
+                  Get.to(() => const CommunitiesScreen());
+                  break;
                 case "community":
                   showModalBottomSheet(
                     context: context,
@@ -444,14 +443,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   showComingSoon();
                   break;
                 case "logout":
-                  await Get.find<AuthController>().logout();
+                  _confirmLogout(context);
                   break;
               }
             },
             itemBuilder: (context) => [
               _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen),
               const PopupMenuDivider(),
-              _menuItem("community", Icons.groups_outlined, "New Community", AppColors.accent),
+              _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent),
+              const PopupMenuDivider(),
+              _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent),
               const PopupMenuDivider(),
               _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold),
               const PopupMenuDivider(),
@@ -722,6 +723,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
     );
   }
+
+  void _confirmLogout(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xff1A1A1A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Colors.white10),
+        ),
+        title: const Text("Logout", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        content: const Text("Are you sure you want to logout?", style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await Get.find<AuthController>().logout();
+            },
+            child: const Text("Logout", style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _NotchedDock extends StatelessWidget {
@@ -780,7 +809,9 @@ class _NotchedDock extends StatelessWidget {
                       children: [
                         if (isCreator) ...[
                           _dockIcon(Icons.dashboard_rounded, 0),
+                          _dockIcon(Icons.groups_2_rounded, 1),
                           const SizedBox(width: 56),
+                          _dockIcon(Icons.update, 3),
                           _dockIcon(Icons.person_rounded, 4),
                         ] else ...[
                           _dockIcon(_items[0], _realIndexes[0]),
@@ -885,3 +916,75 @@ class _DockNotchClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
+
+class _CreatorCommunityView extends StatelessWidget {
+  const _CreatorCommunityView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.black,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceCard,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Image.asset(
+                      'assets/properlogo.png',
+                      width: 32,
+                      height: 32,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'Communities',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'New Community',
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => const CreateCommunitySheet(),
+                      );
+                    },
+                    icon: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceCard,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.white12),
+                      ),
+                      child: const Icon(Icons.add_rounded, color: AppColors.accent, size: 20),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Expanded(
+              child: Communitytab(fabBottom: 100),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
