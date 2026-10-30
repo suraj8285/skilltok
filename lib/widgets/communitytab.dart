@@ -8,7 +8,8 @@ import '../screens/communities/create_community_sheet.dart';
 import 'full_screen_image_viewer.dart';
 
 class Communitytab extends StatefulWidget {
-  const Communitytab({super.key});
+  final double? fabBottom;
+  const Communitytab({super.key, this.fabBottom});
 
   @override
   State<Communitytab> createState() => _CommunitytabState();
@@ -163,7 +164,7 @@ class _CommunitytabState extends State<Communitytab> {
 
             // ── FAB — Create Community ──────────────────────────
             Positioned(
-              bottom: 100,
+              bottom: widget.fabBottom ?? 100,
               right: 16,
               child: Obx(() {
                 final authCtrl = Get.find<AuthController>();
