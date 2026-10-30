@@ -1,13 +1,10 @@
 import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
-
 import 'package:http/http.dart' as http;
 import 'core/utils/curl_logger.dart';
-
 import 'core/constants/app_theme.dart';
 import 'core/bindings/initial_binding.dart';
 import 'core/services/notification_service.dart';
