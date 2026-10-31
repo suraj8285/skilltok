@@ -9,7 +9,8 @@ import 'full_screen_image_viewer.dart';
 
 class Communitytab extends StatefulWidget {
   final double? fabBottom;
-  const Communitytab({super.key, this.fabBottom});
+  final bool? isDark;
+  const Communitytab({super.key, this.fabBottom, this.isDark});
 
   @override
   State<Communitytab> createState() => _CommunitytabState();

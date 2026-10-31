@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/community_controller.dart';
 import '../controllers/like_controller.dart';
+import '../controllers/theme_controller.dart';
 import '../services/deep_link_service.dart';
 
 /// Global binding registered on GetMaterialApp via initialBinding.
@@ -10,6 +11,7 @@ import '../services/deep_link_service.dart';
 class InitialBinding extends Bindings {
   @override
   void dependencies() {
+    Get.put<ThemeController>(ThemeController(), permanent: true);
     Get.put<AuthController>(AuthController(), permanent: true);
     Get.put<LikeController>(LikeController(), permanent: true);
     Get.put<CommunityController>(CommunityController(), permanent: true);

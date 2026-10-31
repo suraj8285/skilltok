@@ -8,6 +8,7 @@ import 'core/utils/curl_logger.dart';
 import 'core/constants/app_theme.dart';
 import 'core/bindings/initial_binding.dart';
 import 'core/services/notification_service.dart';
+import 'core/controllers/theme_controller.dart';
 import 'firebase_options.dart';
 import 'routes/app_routes.dart';
 import 'screens/mainapp/unknown_route_screen.dart';
@@ -54,18 +55,28 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'SkillTok',
-      theme: AppTheme.darkTheme,
-      initialBinding: InitialBinding(),
-      initialRoute: AppRoutes.splash,
-      getPages: AppRoutes.pages,
-      unknownRoute: GetPage(
-        name: '/notfound',
-        page: () => const UnknownRouteScreen(),
+    final themeController = Get.isRegistered<ThemeController>()
+        ? Get.find<ThemeController>()
+        : Get.put(ThemeController());
+
+    return Obx(
+      () => GetMaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'SkillTok',
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themeController.isDarkMode.value
+            ? ThemeMode.dark
+            : ThemeMode.light,
+        initialBinding: InitialBinding(),
+        initialRoute: AppRoutes.splash,
+        getPages: AppRoutes.pages,
+        unknownRoute: GetPage(
+          name: '/notfound',
+          page: () => const UnknownRouteScreen(),
+        ),
+        defaultTransition: Transition.fadeIn,
       ),
-      defaultTransition: Transition.fadeIn,
     );
   }
 }

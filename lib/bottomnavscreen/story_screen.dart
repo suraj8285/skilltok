@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../api_Constant/api_Constant.dart';
 import '../core/controllers/auth_controller.dart';
+import '../core/controllers/theme_controller.dart';
 import '../core/services/story_cache_service.dart';
 import '../model/story_model.dart';
 import 'widgets/story_segment_painter.dart';
