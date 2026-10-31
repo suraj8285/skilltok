@@ -31,6 +31,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
   bool _muted = false;
   Timer? _preloadTimer;
+  final Set<String> _viewedVideoIds = {};
 
   // Pagination states
   int _page = 1;
@@ -91,10 +92,45 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       final ctrl = _videos[_currentIndex]['_ctrl'] as VideoPlayerController?;
       if (ctrl != null && ctrl.value.isInitialized) {
         ctrl.play();
+        _recordView(_currentIndex);
       } else {
         _initVideo(_currentIndex);
       }
     }
+  }
+
+  void _recordView(int index) {
+    if (index < 0 || index >= _videos.length) return;
+    final video = _videos[index];
+    final videoId = (video['id'] ?? video['_id'] ?? video['videoId'] ?? '').toString().trim();
+    if (videoId.isEmpty || _viewedVideoIds.contains(videoId)) return;
+
+    _viewedVideoIds.add(videoId);
+
+    Future.microtask(() async {
+      try {
+        final token = await _getToken();
+        final headers = <String, String>{
+          'Content-Type': 'application/json',
+        };
+        if (token.isNotEmpty) {
+          headers['Authorization'] = 'Bearer $token';
+        }
+        final res = await http.post(
+          Uri.parse(ApiConstants.recordView(videoId)),
+          headers: headers,
+        );
+        if (res.statusCode == 200) {
+          debugPrint('👁️ [ReelsScreen] Video $videoId view recorded successfully');
+          final currentViews = video['view_count'] ?? video['viewCount'] ?? 0;
+          if (currentViews is num) {
+            video['view_count'] = currentViews.toInt() + 1;
+          }
+        }
+      } catch (e) {
+        debugPrint('⚠️ [ReelsScreen View Error] $e');
+      }
+    });
   }
 
   Future<String> _getToken() async {
@@ -191,6 +227,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
         if (refresh && _videos.isNotEmpty) {
           _initVideo(0);
           if (_videos.length > 1) _initVideo(1);
+          if (widget.isActive) {
+            _recordView(0);
+          }
 
           Future.delayed(const Duration(milliseconds: 10000), () {
             if (!mounted) return;
@@ -313,7 +352,10 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       }
       await ctrl.setLooping(true);
       await ctrl.setVolume(_muted ? 0 : 1);
-      if (index == _currentIndex && widget.isActive) await ctrl.play();
+      if (index == _currentIndex && widget.isActive) {
+        await ctrl.play();
+        _recordView(index);
+      }
       if (mounted) setState(() {});
     } catch (e) {
       debugPrint('[$index] Init failed: $e');
@@ -358,7 +400,10 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       }
       await ctrl.setLooping(true);
       await ctrl.setVolume(_muted ? 0 : 1);
-      if (index == _currentIndex && widget.isActive) await ctrl.play();
+      if (index == _currentIndex && widget.isActive) {
+        await ctrl.play();
+        _recordView(index);
+      }
       if (mounted) setState(() {});
     } catch (e) {
       debugPrint('[$index] Network init failed: $e');
@@ -383,6 +428,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
     } else {
       _initVideo(index);
     }
+    _recordView(index);
     
     // Pagination: Load more when reaching near the end
     if (index >= _videos.length - 3 && !_isLoadingMore && _hasMore) {
