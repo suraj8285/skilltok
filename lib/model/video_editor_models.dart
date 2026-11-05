@@ -310,8 +310,83 @@ class StickerOverlayItem {
   }
 }
 
+/// Drawing stroke model for Doodle tool
+class DrawingStroke {
+  final List<Offset> points;
+  final Color color;
+  final double strokeWidth;
+  final bool isEraser;
+
+  DrawingStroke({
+    required this.points,
+    required this.color,
+    required this.strokeWidth,
+    this.isEraser = false,
+  });
+}
+
+/// GIPHY GIF Sticker model
+class GiphyStickerItem {
+  String id;
+  String url;
+  Offset position;
+  double scale;
+  double rotation;
+  double startTime;
+  double endTime;
+
+  GiphyStickerItem({
+    required this.id,
+    required this.url,
+    required this.position,
+    this.scale = 1.0,
+    this.rotation = 0.0,
+    this.startTime = 0.0,
+    this.endTime = 999.0,
+  });
+}
+
+class VideoClipItem {
+  final String id;
+  final String path;
+  double duration;
+  double trimStart;
+  double trimEnd;
+  double speed;
+
+  VideoClipItem({
+    required this.id,
+    required this.path,
+    required this.duration,
+    this.trimStart = 0.0,
+    double? trimEnd,
+    this.speed = 1.0,
+  }) : trimEnd = trimEnd ?? duration;
+
+  double get effectiveDuration => (trimEnd - trimStart) / speed;
+
+  VideoClipItem copyWith({
+    String? id,
+    String? path,
+    double? duration,
+    double? trimStart,
+    double? trimEnd,
+    double? speed,
+  }) {
+    return VideoClipItem(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      duration: duration ?? this.duration,
+      trimStart: trimStart ?? this.trimStart,
+      trimEnd: trimEnd ?? this.trimEnd,
+      speed: speed ?? this.speed,
+    );
+  }
+}
+
 /// Result produced after editing
 class VideoEditResult {
+  final List<VideoClipItem> clips;
   final VideoFilterPreset filter;
   final double filterIntensity; // 0.0 to 1.0
   final double playbackSpeed;
@@ -320,6 +395,8 @@ class VideoEditResult {
   final double trimEnd; // seconds
   final List<TextOverlayItem> textOverlays;
   final List<StickerOverlayItem> stickerOverlays;
+  final List<DrawingStroke> drawings;
+  final List<GiphyStickerItem> gifStickers;
   final AudioTrack? music;
   final double musicStartOffset; // seconds
   final String? voiceoverPath;
@@ -343,6 +420,7 @@ class VideoEditResult {
   final double canvasHeight;
 
   VideoEditResult({
+    this.clips = const [],
     required this.filter,
     this.filterIntensity = 1.0,
     required this.playbackSpeed,
@@ -351,6 +429,8 @@ class VideoEditResult {
     required this.trimEnd,
     required this.textOverlays,
     required this.stickerOverlays,
+    this.drawings = const [],
+    this.gifStickers = const [],
     this.music,
     this.musicStartOffset = 0.0,
     this.voiceoverPath,

@@ -1530,3 +1530,277 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
     );
   }
 }
+
+/// Drawing / Doodle Tool Panel
+class VideoEditorDrawingPanel extends StatelessWidget {
+  final Color selectedColor;
+  final double strokeWidth;
+  final bool isEraser;
+  final ValueChanged<Color> onColorChanged;
+  final ValueChanged<double> onStrokeWidthChanged;
+  final ValueChanged<bool> onEraserToggled;
+  final VoidCallback onUndo;
+  final VoidCallback onClear;
+
+  const VideoEditorDrawingPanel({
+    super.key,
+    required this.selectedColor,
+    required this.strokeWidth,
+    required this.isEraser,
+    required this.onColorChanged,
+    required this.onStrokeWidthChanged,
+    required this.onEraserToggled,
+    required this.onUndo,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = [
+      Colors.white,
+      Colors.black,
+      Colors.redAccent,
+      Colors.yellowAccent,
+      Colors.greenAccent,
+      Colors.blueAccent,
+      Colors.purpleAccent,
+      Colors.pinkAccent,
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              // Eraser Toggle
+              InkWell(
+                onTap: () => onEraserToggled(!isEraser),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: isEraser ? AppColors.accent : Colors.white12,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.cleaning_services_rounded, size: 16, color: isEraser ? Colors.black : Colors.white),
+                      const SizedBox(width: 4),
+                      Text('Eraser', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isEraser ? Colors.black : Colors.white)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Undo
+              IconButton(
+                icon: const Icon(Icons.undo_rounded, color: Colors.white, size: 20),
+                onPressed: onUndo,
+                tooltip: 'Undo',
+              ),
+              // Clear All
+              IconButton(
+                icon: const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 20),
+                onPressed: onClear,
+                tooltip: 'Clear All',
+              ),
+              const Spacer(),
+              // Stroke Width
+              Text('${strokeWidth.toInt()}px', style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+              SizedBox(
+                width: 100,
+                child: Slider(
+                  value: strokeWidth,
+                  min: 2.0,
+                  max: 20.0,
+                  activeColor: AppColors.accent,
+                  inactiveColor: Colors.white24,
+                  onChanged: onStrokeWidthChanged,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          // Colors row
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: colors.map((c) {
+                final isSel = !isEraser && selectedColor == c;
+                return GestureDetector(
+                  onTap: () {
+                    if (isEraser) onEraserToggled(false);
+                    onColorChanged(c);
+                  },
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: c,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSel ? AppColors.accent : Colors.white54,
+                        width: isSel ? 3 : 1.5,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// GIPHY GIF Sticker Panel
+class VideoEditorGiphyPanel extends StatelessWidget {
+  final ValueChanged<String> onGifSelected;
+
+  const VideoEditorGiphyPanel({
+    super.key,
+    required this.onGifSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Curated trending GIF stickers for reels/stories
+    final sampleGifs = [
+      'https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3Zyd2JvMjNuNW5jcG9xZ3k3eHRzYXd2OW12aDRpdHRub3c3OHg0NSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKSjRrfIPjeiOkM/giphy.gif',
+      'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHp1NHpsOW94aHZ0bmtrbXl6MXdjdjVvNnNsc3B6d2F0MmR3aDVnMiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0HlRnAWXxn0MhOBK/giphy.gif',
+      'https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExMXphNGc2MmV2ZXh4bmdsZXh6a3p2bXVvMWJ1YXo2bWh1aTVkY3J6eiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw5/3oEjI6SIIHBdRxXI40/giphy.gif',
+      'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ29sY3ptb254aWpsaW9ndWR4cnB2dG84aG9jZ2k3Zm5wbmt3cXFhNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKMtUWSWDVKrxPa/giphy.gif',
+    ];
+
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text('Trending GIF Stickers', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+          ),
+        ),
+        Expanded(
+          child: GridView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+            ),
+            itemCount: sampleGifs.length,
+            itemBuilder: (_, index) {
+              final url = sampleGifs[index];
+              return GestureDetector(
+                onTap: () => onGifSelected(url),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white10,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: CachedNetworkImage(
+                    imageUrl: url,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => const Center(child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent))),
+                    errorWidget: (_, __, ___) => const Icon(Icons.gif_rounded, color: Colors.white54),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Visual Effects Panel (Glitch, VHS, Blur, B&W)
+class VideoEditorEffectsPanel extends StatelessWidget {
+  final String selectedEffect;
+  final double effectIntensity;
+  final ValueChanged<String> onEffectSelected;
+  final ValueChanged<double> onIntensityChanged;
+
+  const VideoEditorEffectsPanel({
+    super.key,
+    required this.selectedEffect,
+    required this.effectIntensity,
+    required this.onEffectSelected,
+    required this.onIntensityChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final effects = ['None', 'Glitch', 'VHS', 'Blur', 'B&W', 'Vintage'];
+
+    return Column(
+      children: [
+        if (selectedEffect != 'None')
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
+            child: Row(
+              children: [
+                const Text('Effect Intensity', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                Expanded(
+                  child: Slider(
+                    value: effectIntensity,
+                    min: 0.0,
+                    max: 1.0,
+                    activeColor: AppColors.accent,
+                    inactiveColor: Colors.white24,
+                    onChanged: onIntensityChanged,
+                  ),
+                ),
+                Text('${(effectIntensity * 100).toInt()}%', style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+        const SizedBox(height: 2),
+        Expanded(
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: effects.length,
+            itemBuilder: (_, index) {
+              final fx = effects[index];
+              final isSel = selectedEffect == fx;
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onEffectSelected(fx);
+                },
+                child: Container(
+                  width: 72,
+                  margin: const EdgeInsets.only(right: 12),
+                  decoration: BoxDecoration(
+                    color: isSel ? AppColors.accent.withOpacity(0.2) : Colors.white10,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSel ? AppColors.accent : Colors.white24,
+                      width: isSel ? 2 : 1,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      fx,
+                      style: TextStyle(
+                        color: isSel ? AppColors.accent : Colors.white,
+                        fontSize: 11,
+                        fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

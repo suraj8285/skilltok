@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../api_Constant/api_Constant.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../core/services/notification_service.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -310,234 +311,259 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          /// BACKGROUND IMAGE
-          Positioned.fill(
-            child: Image.asset(
-              'assets/background_skilltok.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-          /// DARK OVERLAY
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.78),
-            ),
-          ),
-          /// CONTENT
-          SafeArea(
-            child: Column(
-              children: [
-                /// APP BAR
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.08),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      const Text(
-                        'Notifications',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (_notifications.isNotEmpty)
-                        IconButton(
-                          icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.textSecondary),
-                          tooltip: 'Clear All',
-                          onPressed: _clearAllNotifications,
-                        ),
-                    ],
-                  ),
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+
+      final bgColor = isDark ? Colors.black : Colors.white;
+      final overlayColor = isDark ? Colors.black.withOpacity(0.78) : Colors.white.withOpacity(0.85);
+      final textColor = isDark ? Colors.white : Colors.black87;
+      final subtitleColor = isDark ? AppColors.textSecondary : Colors.grey.shade700;
+      final cardBg = isDark ? AppColors.surface : Colors.grey.shade100;
+      final cardBgHi = isDark ? AppColors.surfaceHi : Colors.white;
+
+      return Scaffold(
+        backgroundColor: bgColor,
+        body: Stack(
+          children: [
+            /// BACKGROUND IMAGE
+            if (isDark)
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/background_skilltok.png',
+                  fit: BoxFit.cover,
                 ),
-                Expanded(
-                  child: RefreshIndicator(
-                    color: AppColors.primaryGreen,
-                    backgroundColor: AppColors.surfaceCard,
-                    onRefresh: () => _fetchNotifications(page: 1),
-        child: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primaryGreen),
-              )
-            : _notifications.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+              ),
+            /// OVERLAY
+            Positioned.fill(
+              child: Container(
+                color: overlayColor,
+              ),
+            ),
+            /// CONTENT
+            SafeArea(
+              child: Column(
+                children: [
+                  /// APP BAR
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                    child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.05),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.notifications_off_outlined,
-                            size: 64,
-                            color: AppColors.textDim,
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: isDark ? Colors.white : Colors.black87,
+                              size: 20,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'No Notifications Yet',
+                        const SizedBox(width: 14),
+                        Text(
+                          'Notifications',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
+                            color: textColor,
+                            fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'When someone reacts to your messages,\njoins your community, or creates a community,\nyou will see it here.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.textDim,
-                            fontSize: 14,
+                        const Spacer(),
+                        if (_notifications.isNotEmpty)
+                          IconButton(
+                            icon: Icon(Icons.delete_sweep_rounded, color: isDark ? AppColors.textSecondary : Colors.grey.shade700),
+                            tooltip: 'Clear All',
+                            onPressed: _clearAllNotifications,
                           ),
-                        ),
                       ],
                     ),
-                  )
-                : ListView.builder(
-                    controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    itemCount: _notifications.length + (_hasMore ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == _notifications.length) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Center(
-                            child: CircularProgressIndicator(color: AppColors.primaryGreen),
-                          ),
-                        );
-                      }
-
-                      final item = _notifications[index];
-                      final id = item['id']?.toString() ?? '';
-                      final title = item['title']?.toString() ?? 'Notification';
-                      final body = item['body']?.toString() ?? '';
-                      final type = item['type']?.toString() ?? '';
-                      final actorAvatar = item['actor_avatar']?.toString() ?? '';
-                      final createdAt = item['created_at'];
-                      final isRead = item['is_read'] == true;
-
-                      return Dismissible(
-                        key: Key(id),
-                        direction: DismissDirection.endToStart,
-                        onDismissed: (_) => _deleteNotification(id, index),
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.danger,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 28),
-                        ),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          decoration: BoxDecoration(
-                            color: isRead ? AppColors.surface : AppColors.surfaceHi,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isRead ? Colors.white.withOpacity(0.04) : AppColors.primaryGreen.withOpacity(0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            onTap: () => _onNotificationTap(item),
-                            leading: Stack(
-                              children: [
-                                CircleAvatar(
-                                  radius: 24,
-                                  backgroundColor: Colors.grey.shade800,
-                                  backgroundImage: (actorAvatar.isNotEmpty) ? NetworkImage(actorAvatar) : null,
-                                  child: actorAvatar.isEmpty
-                                      ? const Icon(Icons.person_rounded, color: Colors.white70, size: 24)
-                                      : null,
-                                ),
-                                Positioned(
-                                  right: 0,
-                                  bottom: 0,
-                                  child: _getNotificationIcon(type),
-                                ),
-                              ],
-                            ),
-                            title: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    title,
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _formatTime(createdAt),
-                                  style: const TextStyle(
-                                    color: AppColors.textDim,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4.0),
-                              child: Text(
-                                body,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 13.5,
-                                  height: 1.3,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.close_rounded, color: AppColors.textDim, size: 18),
-                              onPressed: () => _deleteNotification(id, index),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
                   ),
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: AppColors.primaryGreen,
+                      backgroundColor: cardBg,
+                      onRefresh: () => _fetchNotifications(page: 1),
+                      child: _isLoading
+                          ? const Center(
+                              child: CircularProgressIndicator(color: AppColors.primaryGreen),
+                            )
+                          : _notifications.isEmpty
+                              ? Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(24),
+                                        decoration: BoxDecoration(
+                                          color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade200,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          Icons.notifications_off_outlined,
+                                          size: 64,
+                                          color: isDark ? AppColors.textDim : Colors.grey,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        'No Notifications Yet',
+                                        style: TextStyle(
+                                          color: textColor,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'When someone reacts to your messages,\njoins your community, or creates a community,\nyou will see it here.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: isDark ? AppColors.textDim : Colors.grey.shade600,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : ListView.builder(
+                                  controller: _scrollController,
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                  itemCount: _notifications.length + (_hasMore ? 1 : 0),
+                                  itemBuilder: (context, index) {
+                                    if (index == _notifications.length) {
+                                      return const Padding(
+                                        padding: EdgeInsets.all(16.0),
+                                        child: Center(
+                                          child: CircularProgressIndicator(color: AppColors.primaryGreen),
+                                        ),
+                                      );
+                                    }
+
+                                    final item = _notifications[index];
+                                    final id = item['id']?.toString() ?? '';
+                                    final title = item['title']?.toString() ?? 'Notification';
+                                    final body = item['body']?.toString() ?? '';
+                                    final type = item['type']?.toString() ?? '';
+                                    final actorAvatar = item['actor_avatar']?.toString() ?? '';
+                                    final createdAt = item['created_at'];
+                                    final isRead = item['is_read'] == true;
+
+                                    return Dismissible(
+                                      key: Key(id),
+                                      direction: DismissDirection.endToStart,
+                                      onDismissed: (_) => _deleteNotification(id, index),
+                                      background: Container(
+                                        alignment: Alignment.centerRight,
+                                        padding: const EdgeInsets.only(right: 20),
+                                        margin: const EdgeInsets.only(bottom: 12),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.danger,
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: const Icon(Icons.delete_forever_rounded, color: Colors.white, size: 28),
+                                      ),
+                                      child: Container(
+                                        margin: const EdgeInsets.only(bottom: 12),
+                                        decoration: BoxDecoration(
+                                          color: isRead ? cardBg : cardBgHi,
+                                          borderRadius: BorderRadius.circular(16),
+                                          border: Border.all(
+                                            color: isRead
+                                                ? (isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade300)
+                                                : AppColors.primaryGreen.withOpacity(0.3),
+                                            width: 1,
+                                          ),
+                                          boxShadow: isDark
+                                              ? []
+                                              : [
+                                                  BoxShadow(
+                                                    color: Colors.black.withOpacity(0.04),
+                                                    blurRadius: 8,
+                                                    offset: const Offset(0, 3),
+                                                  ),
+                                                ],
+                                        ),
+                                        child: ListTile(
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                          onTap: () => _onNotificationTap(item),
+                                          leading: Stack(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 24,
+                                                backgroundColor: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
+                                                backgroundImage: (actorAvatar.isNotEmpty) ? NetworkImage(actorAvatar) : null,
+                                                child: actorAvatar.isEmpty
+                                                    ? Icon(Icons.person_rounded, color: isDark ? Colors.white70 : Colors.black54, size: 24)
+                                                    : null,
+                                              ),
+                                              Positioned(
+                                                right: 0,
+                                                bottom: 0,
+                                                child: _getNotificationIcon(type),
+                                              ),
+                                            ],
+                                          ),
+                                          title: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  title,
+                                                  style: TextStyle(
+                                                    color: textColor,
+                                                    fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
+                                                    fontSize: 15,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                _formatTime(createdAt),
+                                                style: TextStyle(
+                                                  color: isDark ? AppColors.textDim : Colors.grey.shade600,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          subtitle: Padding(
+                                            padding: const EdgeInsets.only(top: 4.0),
+                                            child: Text(
+                                              body,
+                                              style: TextStyle(
+                                                color: subtitleColor,
+                                                fontSize: 13.5,
+                                                height: 1.3,
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          trailing: IconButton(
+                                            icon: Icon(Icons.close_rounded, color: isDark ? AppColors.textDim : Colors.grey.shade500, size: 18),
+                                            onPressed: () => _deleteNotification(id, index),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 }

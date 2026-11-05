@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/controllers/auth_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../core/utils/helpers.dart';
 import 'edit_profile_screen.dart';
 
@@ -14,7 +15,6 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
 
-  bool isDarkMode = true;
   bool notificationEnabled = true;
   bool privateAccount = false;
   bool autoPlayVideos = true;
@@ -157,370 +157,337 @@ class _SettingScreenState extends State<SettingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
+      final bgColor = isDark ? Colors.black : Colors.white;
+      final overlayColor = isDark ? Colors.black.withOpacity(0.78) : Colors.white.withOpacity(0.85);
 
-      body: Stack(
-        children: [
-
-          /// BACKGROUND
-          Positioned.fill(
-            child: Image.asset(
-              'assets/background_skilltok.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.78),
-            ),
-          ),
-
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(
-                left: 18,
-                right: 18,
-                top: 10,
-                bottom: 120,
+      return Scaffold(
+        backgroundColor: bgColor,
+        body: Stack(
+          children: [
+            /// BACKGROUND
+            if (isDark)
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/background_skilltok.png',
+                  fit: BoxFit.cover,
+                ),
               ),
 
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            Positioned.fill(
+              child: Container(
+                color: overlayColor,
+              ),
+            ),
 
-                  /// TOP BAR
-                  Row(
-                    children: [
+            SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(
+                  left: 18,
+                  right: 18,
+                  top: 10,
+                  bottom: 120,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// TOP BAR
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pop(context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: isDark ? Colors.white : Colors.black87,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          "Settings",
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(width: 40),
+                      ],
+                    ),
 
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
+                    const SizedBox(height: 30),
+
+                    /// ACCOUNT SECTION
+                    sectionTitle("Account", isDark),
+                    const SizedBox(height: 15),
+
+                    settingTile(
+                      icon: Icons.person_outline,
+                      title: "Edit Profile",
+                      subtitle: "Change your profile details",
+                      isDark: isDark,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const EditProfileScreen(),
+                          ),
+                        );
+                      },
+                    ),
+
+                    settingTile(
+                      icon: Icons.person_off_outlined,
+                      title: "Deactivate Account",
+                      subtitle: "Temporarily disable your account",
+                      isDark: isDark,
+                      onTap: () {
+                        _showDeactivateDialog(context);
+                      },
+                    ),
+
+                    settingTile(
+                      icon: Icons.lock_outline,
+                      title: "Privacy",
+                      subtitle: "Manage account privacy",
+                      isDark: isDark,
+                      trailing: Switch(
+                        value: privateAccount,
+                        activeColor: const Color(0xff00F5A0),
+                        onChanged: (value) {
+                          setState(() {
+                            privateAccount = value;
+                          });
                         },
-
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.08),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
                       ),
+                    ),
 
-                      const Spacer(),
-
-                      const Text(
-                        "Settings",
-
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    settingTile(
+                      icon: Icons.notifications_none_rounded,
+                      title: "Notifications",
+                      subtitle: "Push notifications settings",
+                      isDark: isDark,
+                      trailing: Switch(
+                        value: notificationEnabled,
+                        activeColor: const Color(0xff00F5A0),
+                        onChanged: (value) {
+                          setState(() {
+                            notificationEnabled = value;
+                          });
+                        },
                       ),
+                    ),
 
-                      const Spacer(),
+                    const SizedBox(height: 25),
 
-                      Container(
-                        width: 40,
+                    /// APP SECTION
+                    sectionTitle("App Settings", isDark),
+                    const SizedBox(height: 15),
+
+                    settingTile(
+                      icon: Icons.dark_mode_outlined,
+                      title: "Dark Mode",
+                      subtitle: "Enable dark appearance",
+                      isDark: isDark,
+                      trailing: Switch(
+                        value: Get.isRegistered<ThemeController>()
+                            ? ThemeController.to.isDarkMode.value
+                            : true,
+                        activeColor: const Color(0xff00F5A0),
+                        onChanged: (value) {
+                          if (Get.isRegistered<ThemeController>()) {
+                            ThemeController.to.toggleTheme(value);
+                          }
+                        },
                       ),
-                    ],
-                  ),
+                    ),
 
-                  const SizedBox(height: 30),
+                    settingTile(
+                      icon: Icons.play_circle_outline_rounded,
+                      title: "Auto Play Videos",
+                      subtitle: "Play reels automatically",
+                      isDark: isDark,
+                      trailing: Switch(
+                        value: autoPlayVideos,
+                        activeColor: const Color(0xff00F5A0),
+                        onChanged: (value) {
+                          setState(() {
+                            autoPlayVideos = value;
+                          });
+                        },
+                      ),
+                    ),
 
-                  /// ACCOUNT SECTION
-                  sectionTitle("Account"),
+                    settingTile(
+                      icon: Icons.storage_outlined,
+                      title: "Storage",
+                      subtitle: "Manage app storage",
+                      isDark: isDark,
+                      onTap: () {},
+                    ),
 
-                  const SizedBox(height: 15),
+                    const SizedBox(height: 25),
 
-                  settingTile(
-                    icon: Icons.person_outline,
-                    title: "Edit Profile",
-                    subtitle: "Change your profile details",
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const EditProfileScreen(),
-                        ),
-                      );
-                    },
-                  ),
+                    /// SUPPORT SECTION
+                    sectionTitle("Support", isDark),
+                    const SizedBox(height: 15),
 
-                  settingTile(
-                    icon: Icons.person_off_outlined,
-                    title: "Deactivate Account",
-                    subtitle: "Temporarily disable your account",
-                    onTap: () {
-                      _showDeactivateDialog(context);
-                    },
-                  ),
+                    settingTile(
+                      icon: Icons.help_outline_rounded,
+                      title: "Help Center",
+                      subtitle: "Get support and help",
+                      isDark: isDark,
+                      onTap: () {},
+                    ),
 
-                  settingTile(
-                    icon: Icons.lock_outline,
-                    title: "Privacy",
-                    subtitle: "Manage account privacy",
-                    trailing: Switch(
-                      value: privateAccount,
-
-                      activeColor: const Color(0xff00F5A0),
-
-                      onChanged: (value) {
-                        setState(() {
-                          privateAccount = value;
-                        });
+                    settingTile(
+                      icon: Icons.privacy_tip_outlined,
+                      title: "Privacy Policy",
+                      subtitle: "Read our privacy policy",
+                      isDark: isDark,
+                      onTap: () {
+                        Helpers.openUrl(
+                          'https://skilltok.social/privacy&policy',
+                        );
                       },
                     ),
-                  ),
 
-                  settingTile(
-                    icon: Icons.notifications_none_rounded,
-                    title: "Notifications",
-                    subtitle: "Push notifications settings",
-
-                    trailing: Switch(
-                      value: notificationEnabled,
-
-                      activeColor: const Color(0xff00F5A0),
-
-                      onChanged: (value) {
-                        setState(() {
-                          notificationEnabled = value;
-                        });
+                    settingTile(
+                      icon: Icons.description_outlined,
+                      title: "Terms & Conditions",
+                      subtitle: "Read our terms and conditions",
+                      isDark: isDark,
+                      onTap: () {
+                        Helpers.openUrl(
+                          'https://skilltok.social/terms&conditions',
+                        );
                       },
                     ),
-                  ),
 
-                  const SizedBox(height: 25),
-
-                  /// APP SECTION
-                  sectionTitle("App Settings"),
-
-                  const SizedBox(height: 15),
-
-                  settingTile(
-                    icon: Icons.dark_mode_outlined,
-                    title: "Dark Mode",
-                    subtitle: "Enable dark appearance",
-
-                    trailing: Switch(
-                      value: isDarkMode,
-
-                      activeColor: const Color(0xff00F5A0),
-
-                      onChanged: (value) {
-                        setState(() {
-                          isDarkMode = value;
-                        });
-                      },
+                    settingTile(
+                      icon: Icons.info_outline_rounded,
+                      title: "About App",
+                      subtitle: "Version 1.0.0",
+                      isDark: isDark,
+                      onTap: () {},
                     ),
-                  ),
 
-                  settingTile(
-                    icon: Icons.play_circle_outline_rounded,
-                    title: "Auto Play Videos",
-                    subtitle: "Play reels automatically",
+                    const SizedBox(height: 35),
 
-                    trailing: Switch(
-                      value: autoPlayVideos,
-
-                      activeColor: const Color(0xff00F5A0),
-
-                      onChanged: (value) {
-                        setState(() {
-                          autoPlayVideos = value;
-                        });
-                      },
-                    ),
-                  ),
-
-                  settingTile(
-                    icon: Icons.storage_outlined,
-                    title: "Storage",
-                    subtitle: "Manage app storage",
-                    onTap: () {},
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  /// SUPPORT SECTION
-                  sectionTitle("Support"),
-
-                  const SizedBox(height: 15),
-
-                  settingTile(
-                    icon: Icons.help_outline_rounded,
-                    title: "Help Center",
-                    subtitle: "Get support and help",
-                    onTap: () {},
-                  ),
-
-                  settingTile(
-                    icon: Icons.privacy_tip_outlined,
-                    title: "Privacy Policy",
-                    subtitle: "Read our privacy policy",
-                    onTap: () {
-                      Helpers.openUrl(
-                        'https://skilltok.social/privacy&policy',
-                      );
-                    },
-                  ),
-
-                  settingTile(
-                    icon: Icons.description_outlined,
-                    title: "Terms & Conditions",
-                    subtitle: "Read our terms and conditions",
-                    onTap: () {
-                      Helpers.openUrl(
-                        'https://skilltok.social/terms&conditions',
-                      );
-                    },
-                  ),
-
-                  settingTile(
-                    icon: Icons.info_outline_rounded,
-                    title: "About App",
-                    subtitle: "Version 1.0.0",
-                    onTap: () {},
-                  ),
-
-                  const SizedBox(height: 35),
-
-                  /// LOGOUT BUTTON
-                  GestureDetector(
-                    onTap: () {
-
-                      showDialog(
-                        context: context,
-
-                        builder: (context) {
-
-                          return AlertDialog(
-                            backgroundColor: const Color(0xff1A1A1A),
-
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-
-                            title: const Text(
-                              "Logout",
-
-                              style: TextStyle(
-                                color: Colors.white,
+                    /// LOGOUT BUTTON
+                    GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            return AlertDialog(
+                              backgroundColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(25),
                               ),
-                            ),
-
-                            content: const Text(
-                              "Are you sure you want to logout?",
-
-                              style: TextStyle(
-                                color: Colors.grey,
-                              ),
-                            ),
-
-                            actions: [
-
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                },
-
-                                child: const Text(
-                                  "Cancel",
-                                  style: TextStyle(
-                                    color: Colors.grey,
-                                  ),
+                              title: Text(
+                                "Logout",
+                                style: TextStyle(
+                                  color: isDark ? Colors.white : Colors.black87,
                                 ),
                               ),
-
-                              TextButton(
-                                onPressed: () async {
-                                  Navigator.pop(context);
-                                  final authController = Get.isRegistered<AuthController>()
-                                      ? Get.find<AuthController>()
-                                      : Get.put(AuthController());
-                                  await authController.logout();
-                                },
-
-                                child: const Text(
-                                  "Logout",
-
-                                  style: TextStyle(
-                                    color: Colors.redAccent,
-                                  ),
+                              content: Text(
+                                "Are you sure you want to logout?",
+                                style: TextStyle(
+                                  color: isDark ? Colors.grey : Colors.grey.shade700,
                                 ),
                               ),
-                            ],
-                          );
-                        },
-                      );
-                    },
-
-                    child: Container(
-                      width: double.infinity,
-                      height: 58,
-
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: Colors.redAccent.withOpacity(0.12),
-
-                        border: Border.all(
-                          color: Colors.redAccent.withOpacity(0.4),
-                        ),
-                      ),
-
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-
-                        children: [
-
-                          Icon(
-                            Icons.logout_rounded,
-                            color: Colors.redAccent,
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: const Text(
+                                    "Cancel",
+                                    style: TextStyle(color: Colors.grey),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () async {
+                                    Navigator.pop(context);
+                                    final authController = Get.isRegistered<AuthController>()
+                                        ? Get.find<AuthController>()
+                                        : Get.put(AuthController());
+                                    await authController.logout();
+                                  },
+                                  child: const Text(
+                                    "Logout",
+                                    style: TextStyle(
+                                      color: Colors.redAccent,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                      child: Container(
+                        width: double.infinity,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: Colors.redAccent.withOpacity(0.12),
+                          border: Border.all(
+                            color: Colors.redAccent.withOpacity(0.4),
                           ),
-
-                          SizedBox(width: 10),
-
-                          Text(
-                            "Logout",
-
-                            style: TextStyle(
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.logout_rounded,
                               color: Colors.redAccent,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 10),
+                            Text(
+                              "Logout",
+                              style: TextStyle(
+                                color: Colors.redAccent,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 
   /// SECTION TITLE
-  Widget sectionTitle(String title) {
-
+  Widget sectionTitle(String title, bool isDark) {
     return Text(
       title,
-
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        color: isDark ? Colors.white : Colors.black87,
         fontSize: 20,
         fontWeight: FontWeight.bold,
       ),
@@ -532,93 +499,82 @@ class _SettingScreenState extends State<SettingScreen> {
     required IconData icon,
     required String title,
     required String subtitle,
+    required bool isDark,
     Widget? trailing,
     VoidCallback? onTap,
   }) {
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22),
-
           child: BackdropFilter(
             filter: ImageFilter.blur(
               sigmaX: 10,
               sigmaY: 10,
             ),
-
             child: Container(
               padding: const EdgeInsets.all(16),
-
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.05),
+                color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
                 borderRadius: BorderRadius.circular(22),
-
                 border: Border.all(
-                  color: Colors.white10,
+                  color: isDark ? Colors.white10 : Colors.grey.shade300,
                 ),
+                boxShadow: isDark
+                    ? []
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
               ),
-
               child: Row(
                 children: [
-
                   Container(
                     padding: const EdgeInsets.all(12),
-
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
+                      color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(16),
                     ),
-
                     child: Icon(
                       icon,
-                      color: Colors.white,
+                      color: isDark ? Colors.white : Colors.black87,
                       size: 24,
                     ),
                   ),
-
                   const SizedBox(width: 15),
-
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
-
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Text(
                           title,
-
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-
                         const SizedBox(height: 4),
-
                         Text(
                           subtitle,
-
-                          style: const TextStyle(
-                            color: Colors.grey,
+                          style: TextStyle(
+                            color: isDark ? Colors.grey : Colors.grey.shade600,
                             fontSize: 13,
                           ),
                         ),
                       ],
                     ),
                   ),
-
                   trailing ??
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios_rounded,
-                        color: Colors.grey,
+                        color: isDark ? Colors.grey : Colors.grey.shade500,
                         size: 18,
                       ),
                 ],
