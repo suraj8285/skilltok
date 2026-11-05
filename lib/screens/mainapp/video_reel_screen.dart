@@ -38,6 +38,7 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
   int _currentIndex = 0;
   bool _muted = false;
   Timer? _preloadTimer;
+  final Set<String> _viewedVideoIds = {};
 
   static const _accent = Color(0xff00E5A0);
 
@@ -76,11 +77,46 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
     _initVideo(_currentIndex);
     if (_currentIndex + 1 < _videos.length) _initVideo(_currentIndex + 1);
     if (_currentIndex - 1 >= 0) _initVideo(_currentIndex - 1);
+    _recordView(_currentIndex);
 
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
     ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
+
+  void _recordView(int index) {
+    if (index < 0 || index >= _videos.length) return;
+    final video = _videos[index];
+    final videoId = (video['id'] ?? video['_id'] ?? video['videoId'] ?? '').toString().trim();
+    if (videoId.isEmpty || _viewedVideoIds.contains(videoId)) return;
+
+    _viewedVideoIds.add(videoId);
+
+    Future.microtask(() async {
+      try {
+        final token = await _getToken();
+        final headers = <String, String>{
+          'Content-Type': 'application/json',
+        };
+        if (token.isNotEmpty) {
+          headers['Authorization'] = 'Bearer $token';
+        }
+        final res = await http.post(
+          Uri.parse(ApiConstants.recordView(videoId)),
+          headers: headers,
+        );
+        if (res.statusCode == 200) {
+          debugPrint('👁️ [VideoReelScreen] Video $videoId view recorded successfully');
+          final currentViews = video['view_count'] ?? video['viewCount'] ?? 0;
+          if (currentViews is num) {
+            video['view_count'] = currentViews.toInt() + 1;
+          }
+        }
+      } catch (e) {
+        debugPrint('⚠️ [VideoReelScreen View Error] $e');
+      }
+    });
   }
 
   Future<String> _getToken() async {
@@ -197,7 +233,10 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
       }
       await ctrl.setLooping(true);
       await ctrl.setVolume(_muted ? 0 : 1);
-      if (index == _currentIndex) await ctrl.play();
+      if (index == _currentIndex) {
+        await ctrl.play();
+        _recordView(index);
+      }
       if (mounted) setState(() {});
     } catch (e) {
       debugPrint('[$index] Init failed: $e');
@@ -242,7 +281,10 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
       }
       await ctrl.setLooping(true);
       await ctrl.setVolume(_muted ? 0 : 1);
-      if (index == _currentIndex) await ctrl.play();
+      if (index == _currentIndex) {
+        await ctrl.play();
+        _recordView(index);
+      }
       if (mounted) setState(() {});
     } catch (e) {
       debugPrint('[$index] Network init failed: $e');
@@ -267,6 +309,7 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
     } else {
       _initVideo(index);
     }
+    _recordView(index);
 
     _preloadTimer?.cancel();
     _preloadTimer = Timer(const Duration(milliseconds: 350), () {

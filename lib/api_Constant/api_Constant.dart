@@ -4,7 +4,6 @@ class ApiConstants {
 
   // static const String baseUrl = 'http://10.108.61.218:5002/v2';
    static const String baseUrl = 'https://api.skilltok.social/v2';
-
    // static const String baseUrl = 'https://api.skilltok.social';
 
   // Auth

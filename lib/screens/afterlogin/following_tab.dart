@@ -36,6 +36,43 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
 
   int? _focusedIndex = 0;
   final Map<int, double> _visibilityFractions = {};
+  final Set<String> _viewedPostIds = {};
+
+  void _recordView(int index) {
+    if (index < 0 || index >= _userPosts.length) return;
+    if (widget.tabController.index != 0) return;
+    final post = _userPosts[index];
+    final videoId = (post['id'] ?? post['_id'] ?? post['videoId'] ?? '').toString().trim();
+    if (videoId.isEmpty || _viewedPostIds.contains(videoId)) return;
+
+    _viewedPostIds.add(videoId);
+
+    Future.microtask(() async {
+      try {
+        final auth = Get.find<AuthController>();
+        final token = auth.token.value;
+        final headers = <String, String>{
+          'Content-Type': 'application/json',
+        };
+        if (token.isNotEmpty) {
+          headers['Authorization'] = 'Bearer $token';
+        }
+        final res = await http.post(
+          Uri.parse(ApiConstants.recordView(videoId)),
+          headers: headers,
+        );
+        if (res.statusCode == 200) {
+          debugPrint('👁️ [FollowingTab] Post $videoId view recorded successfully');
+          final currentViews = post['view_count'] ?? post['viewCount'] ?? 0;
+          if (currentViews is num) {
+            post['view_count'] = currentViews.toInt() + 1;
+          }
+        }
+      } catch (e) {
+        debugPrint('⚠️ [FollowingTab View Error] $e');
+      }
+    });
+  }
 
   void _onVisibilityChanged(int index, double fraction) {
     _visibilityFractions[index] = fraction;
@@ -53,6 +90,9 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
         setState(() {
           _focusedIndex = maxIndex;
         });
+      }
+      if (maxIndex != null) {
+        _recordView(maxIndex!);
       }
     }
   }
@@ -79,6 +119,8 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
         !widget.tabController.indexIsChanging) {
       if (_userPosts.isEmpty && !_postsLoading && _errorMessage == null) {
         _fetchFollowing(refresh: true);
+      } else if (_focusedIndex != null && _focusedIndex! < _userPosts.length) {
+        _recordView(_focusedIndex!);
       }
     }
   }
@@ -137,6 +179,7 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
 
           if (refresh) {
             _userPosts = newPosts;
+            _viewedPostIds.clear();
           } else {
             _userPosts.addAll(newPosts);
           }
@@ -145,6 +188,10 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
           _postsLoading = false;
           _isLoadingMore = false;
         });
+
+        if (_userPosts.isNotEmpty && widget.tabController.index == 0) {
+          _recordView(0);
+        }
       }
     } catch (e) {
       debugPrint("Error fetching following feed: $e");
@@ -446,6 +493,7 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
                     post: post,
                     token: auth.token.value,
                     isFocused: isFocused,
+                    onViewed: () => _recordView(index),
                     onFullscreen: () {
                       Navigator.push(
                         context,
@@ -491,12 +539,14 @@ class InstagramFeedPostWidget extends StatefulWidget {
   final String token;
   final bool isFocused;
   final VoidCallback? onFullscreen;
+  final VoidCallback? onViewed;
   const InstagramFeedPostWidget({
     super.key,
     required this.post,
     required this.token,
     required this.isFocused,
     this.onFullscreen,
+    this.onViewed,
   });
 
   // Shared mute state across all feed posts
@@ -636,6 +686,7 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
         controller.play();
         _isPlaying = true;
       });
+      widget.onViewed?.call();
 
       _muteWorker?.dispose();
       _muteWorker = ever(InstagramFeedPostWidget.globalMuted, (bool muted) {
