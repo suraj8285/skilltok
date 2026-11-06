@@ -425,179 +425,187 @@ class StoryScreenState extends State<StoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              'assets/background_skilltok.png',
-              fit: BoxFit.cover,
-            ),
-          ),
-          Positioned.fill(
-            child: Container(
-              color: Colors.black.withOpacity(0.78),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'Status',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (_isCreator)
-                        GestureDetector(
-                          onTap: _uploading ? null : _pickAndUploadStory,
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: _uploading
-                                ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                                : const Icon(
-                              Icons.camera_alt_outlined,
-                              color: Colors.white,
-                            ),
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+
+      return Scaffold(
+        backgroundColor: isDark ? Colors.black : Colors.white,
+        body: Stack(
+          children: [
+            if (isDark)
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/background_skilltok.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            if (isDark)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withOpacity(0.78),
+                ),
+              ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Status',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Expanded(
-                    child: _loading
-                        ? const Center(
-                      child: CircularProgressIndicator(color: Colors.white),
-                    )
-                        : _error != null
-                        ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _error!,
-                            style: const TextStyle(color: Colors.grey),
+                        const Spacer(),
+                        if (_isCreator)
+                          GestureDetector(
+                            onTap: _uploading ? null : _pickAndUploadStory,
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: _uploading
+                                  ? SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: isDark ? Colors.white : Colors.black87,
+                                ),
+                              )
+                                  : Icon(
+                                Icons.camera_alt_outlined,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                            ),
                           ),
-                          const SizedBox(height: 10),
-                          TextButton(
-                            onPressed: _fetchStories,
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    )
-                        : RefreshIndicator(
-                      onRefresh: _fetchStories,
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          if (_isCreator || (_myGroup != null && _myGroup!.stories.isNotEmpty))
-                            GestureDetector(
-                              onTap: () {
-                                if (_myGroup != null) {
-                                  _openStoryGroup(_myGroup!);
-                                } else if (!_uploading && _isCreator) {
-                                  _pickAndUploadStory();
-                                }
-                              },
-                              onLongPress: (_uploading || !_isCreator) ? null : _pickAndUploadStory,
-                              child: _myStatusTile(),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: _loading
+                          ? Center(
+                        child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black87),
+                      )
+                          : _error != null
+                          ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _error!,
+                              style: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
                             ),
-                          if (_isCreator || (_myGroup != null && _myGroup!.stories.isNotEmpty))
-                            const SizedBox(height: 22),
-                          if (_recentGroups.isNotEmpty) ...[
-                            const Text(
-                              'Recent Updates',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            ..._recentGroups.map(
-                                  (group) => GestureDetector(
-                                onTap: () => _openStoryGroup(group),
-                                child: _storyTile(group, viewed: false),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                          ],
-                          if (_viewedGroups.isNotEmpty) ...[
-                            const Text(
-                              'Viewed Updates',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            ..._viewedGroups.map(
-                                  (group) => GestureDetector(
-                                onTap: () => _openStoryGroup(group),
-                                child: _storyTile(group, viewed: true),
-                              ),
+                            const SizedBox(height: 10),
+                            TextButton(
+                              onPressed: _fetchStories,
+                              child: const Text('Retry'),
                             ),
                           ],
-                          if (!_isCreator &&
-                              _recentGroups.isEmpty &&
-                              _viewedGroups.isEmpty &&
-                              _myGroup == null)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 40),
-                              child: Center(
-                                child: Text(
-                                  'No Status',
-                                  style: TextStyle(color: Colors.grey),
+                        ),
+                      )
+                          : RefreshIndicator(
+                        onRefresh: _fetchStories,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            if (_isCreator || (_myGroup != null && _myGroup!.stories.isNotEmpty))
+                              GestureDetector(
+                                onTap: () {
+                                  if (_myGroup != null) {
+                                    _openStoryGroup(_myGroup!);
+                                  } else if (!_uploading && _isCreator) {
+                                    _pickAndUploadStory();
+                                  }
+                                },
+                                onLongPress: (_uploading || !_isCreator) ? null : _pickAndUploadStory,
+                                child: _myStatusTile(isDark),
+                              ),
+                            if (_isCreator || (_myGroup != null && _myGroup!.stories.isNotEmpty))
+                              const SizedBox(height: 22),
+                            if (_recentGroups.isNotEmpty) ...[
+                              Text(
+                                'Recent Updates',
+                                style: TextStyle(
+                                  color: isDark ? Colors.grey : Colors.grey.shade700,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
                                 ),
                               ),
-                            ),
-                          if (_isCreator && _myGroup == null)
-                            const Padding(
-                              padding: EdgeInsets.only(top: 30),
-                              child: Center(
-                                child: Text(
-                                  'No stories uploaded yet. Tap above to add a story.',
-                                  style: TextStyle(color: Colors.grey, fontSize: 13),
+                              const SizedBox(height: 12),
+                              ..._recentGroups.map(
+                                    (group) => GestureDetector(
+                                  onTap: () => _openStoryGroup(group),
+                                  child: _storyTile(group, viewed: false, isDark: isDark),
                                 ),
                               ),
-                            ),
-                        ],
+                              const SizedBox(height: 14),
+                            ],
+                            if (_viewedGroups.isNotEmpty) ...[
+                              Text(
+                                'Viewed Updates',
+                                style: TextStyle(
+                                  color: isDark ? Colors.grey : Colors.grey.shade700,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              ..._viewedGroups.map(
+                                    (group) => GestureDetector(
+                                  onTap: () => _openStoryGroup(group),
+                                  child: _storyTile(group, viewed: true, isDark: isDark),
+                                ),
+                              ),
+                            ],
+                            if (!_isCreator &&
+                                _recentGroups.isEmpty &&
+                                _viewedGroups.isEmpty &&
+                                _myGroup == null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 40),
+                                child: Center(
+                                  child: Text(
+                                    'No Status',
+                                    style: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
+                                  ),
+                                ),
+                              ),
+                            if (_isCreator && _myGroup == null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 30),
+                                child: Center(
+                                  child: Text(
+                                    'No stories uploaded yet. Tap above to add a story.',
+                                    style: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600, fontSize: 13),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 
-  Widget _myStatusTile() {
+  Widget _myStatusTile(bool isDark) {
     final hasMyStory = _myGroup != null && _myGroup!.stories.isNotEmpty;
     final count = hasMyStory ? _myGroup!.stories.length : 0;
 
@@ -605,9 +613,9 @@ class StoryScreenState extends State<StoryScreen> {
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
       ),
       child: Row(
         children: [
@@ -628,12 +636,12 @@ class StoryScreenState extends State<StoryScreen> {
                   final url = _auth.avatarUrl.value;
                   return CircleAvatar(
                     radius: 28,
-                    backgroundColor: Colors.grey.shade900,
+                    backgroundColor: isDark ? Colors.grey.shade900 : Colors.grey.shade300,
                     backgroundImage: url.isNotEmpty
                         ? CachedNetworkImageProvider(url, cacheManager: storyMediaCacheManager)
                         : null,
                     child: url.isEmpty
-                        ? const Icon(Icons.person, color: Colors.white54, size: 30)
+                        ? Icon(Icons.person, color: isDark ? Colors.white54 : Colors.grey.shade700, size: 30)
                         : null,
                   );
                 }),
@@ -647,7 +655,7 @@ class StoryScreenState extends State<StoryScreen> {
                     decoration: BoxDecoration(
                       color: const Color(0xff00F5A0),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black, width: 2),
+                      border: Border.all(color: isDark ? Colors.black : Colors.white, width: 2),
                     ),
                     child: const Icon(
                       Icons.add,
@@ -663,10 +671,10 @@ class StoryScreenState extends State<StoryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'My Status',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : Colors.black87,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -676,7 +684,7 @@ class StoryScreenState extends State<StoryScreen> {
                   hasMyStory
                       ? _timeAgo(_myGroup!.latestCreatedAt)
                       : 'Tap to add status update',
-                  style: const TextStyle(color: Colors.grey),
+                  style: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
                 ),
               ],
             ),
@@ -687,10 +695,10 @@ class StoryScreenState extends State<StoryScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
+                  color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.add, color: Colors.white, size: 18),
+                child: Icon(Icons.add, color: isDark ? Colors.white : Colors.black87, size: 18),
               ),
             ),
         ],
@@ -698,16 +706,16 @@ class StoryScreenState extends State<StoryScreen> {
     );
   }
 
-  Widget _storyTile(UserStoryGroup group, {required bool viewed}) {
+  Widget _storyTile(UserStoryGroup group, {required bool viewed, required bool isDark}) {
     final count = group.stories.length;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
       ),
       child: Row(
         children: [
@@ -740,12 +748,12 @@ class StoryScreenState extends State<StoryScreen> {
                   ),
                   child: CircleAvatar(
                     radius: 26,
-                    backgroundColor: Colors.grey.shade900,
+                    backgroundColor: isDark ? Colors.grey.shade900 : Colors.grey.shade300,
                     backgroundImage: (group.avatarUrl != null && group.avatarUrl!.isNotEmpty)
                         ? CachedNetworkImageProvider(group.avatarUrl!, cacheManager: storyMediaCacheManager)
                         : null,
                     child: (group.avatarUrl == null || group.avatarUrl!.isEmpty)
-                        ? const Icon(Icons.person, color: Colors.white54, size: 28)
+                        ? Icon(Icons.person, color: isDark ? Colors.white54 : Colors.grey.shade700, size: 28)
                         : null,
                   ),
                 ),
@@ -759,8 +767,8 @@ class StoryScreenState extends State<StoryScreen> {
               children: [
                 Text(
                   group.displayName,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : Colors.black87,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -768,7 +776,7 @@ class StoryScreenState extends State<StoryScreen> {
                 const SizedBox(height: 4),
                 Text(
                   _timeAgo(group.latestCreatedAt),
-                  style: const TextStyle(color: Colors.grey),
+                  style: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
                 ),
               ],
             ),

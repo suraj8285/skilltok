@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/community_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../model/community_model.dart';
 
 /// WhatsApp-style bottom sheet for editing an existing community.
@@ -107,11 +108,14 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     final hasAvatar = widget.community.avatar.isNotEmpty;
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xff111111),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xff111111) : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottom),
       child: Form(
@@ -127,7 +131,7 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: isDark ? Colors.white24 : Colors.grey.shade300,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -150,10 +154,10 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'Edit Community Details',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: isDark ? Colors.white : Colors.black87,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -173,7 +177,7 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                         height: 108,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.grey.shade900,
+                          color: isDark ? Colors.grey.shade900 : Colors.grey.shade200,
                           border: Border.all(color: const Color(0xff00F5A0), width: 3),
                         ),
                         child: _pickedImage != null
@@ -192,9 +196,9 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                                       width: 108,
                                       height: 108,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const Icon(
+                                      errorBuilder: (_, __, ___) => Icon(
                                         Icons.groups_rounded,
-                                        color: Colors.white60,
+                                        color: isDark ? Colors.white60 : Colors.grey.shade600,
                                         size: 48,
                                       ),
                                       loadingBuilder: (_, child, loadingProgress) {
@@ -208,9 +212,9 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                                       },
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.groups_rounded,
-                                    color: Colors.white60,
+                                    color: isDark ? Colors.white60 : Colors.grey.shade600,
                                     size: 48,
                                   )),
                       ),
@@ -220,10 +224,10 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                       right: 0,
                       child: GestureDetector(
                         onTap: _pickImage,
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           radius: 18,
-                          backgroundColor: const Color(0xff00F5A0),
-                          child: const Icon(Icons.camera_alt_rounded,
+                          backgroundColor: Color(0xff00F5A0),
+                          child: Icon(Icons.camera_alt_rounded,
                               color: Colors.black, size: 18),
                         ),
                       ),
@@ -234,12 +238,13 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
               const SizedBox(height: 24),
 
               // ── Name field ───────────────────────────────────────
-              _label('Community Name'),
+              _label('Community Name', isDark),
               const SizedBox(height: 8),
               _inputField(
                 controller: _nameCtrl,
                 hint: 'e.g. Flutter Devs India',
                 maxLength: 50,
+                isDark: isDark,
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Name is required';
                   if (v.trim().length < 3) return 'Must be at least 3 characters';
@@ -249,13 +254,14 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
               const SizedBox(height: 16),
 
               // ── Description field ────────────────────────────────
-              _label('Description'),
+              _label('Description', isDark),
               const SizedBox(height: 8),
               _inputField(
                 controller: _descCtrl,
                 hint: 'Tell people what this community is about...',
                 maxLength: 200,
                 maxLines: 3,
+                isDark: isDark,
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Description is required';
                   return null;
@@ -264,14 +270,14 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
               const SizedBox(height: 16),
 
               // ── Category picker ──────────────────────────────────
-              _label('Category'),
+              _label('Category', isDark),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
+                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: Obx(() {
@@ -289,14 +295,14 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
                     return DropdownButton<String>(
                       value: _selectedCategory,
                       isExpanded: true,
-                      dropdownColor: const Color(0xff1A1A1A),
-                      style: const TextStyle(color: Colors.white, fontSize: 15),
+                      dropdownColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
+                      style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
                       icon: const Icon(Icons.keyboard_arrow_down_rounded,
                           color: Colors.grey),
                       items: categories
                           .map((c) => DropdownMenuItem(
                                 value: c,
-                                child: Text(c),
+                                child: Text(c, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                               ))
                           .toList(),
                       onChanged: (v) => setState(() => _selectedCategory = v!),
@@ -349,10 +355,10 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
     );
   }
 
-  Widget _label(String text) => Text(
+  Widget _label(String text, bool isDark) => Text(
         text,
-        style: const TextStyle(
-          color: Colors.white70,
+        style: TextStyle(
+          color: isDark ? Colors.white70 : Colors.black54,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.3,
@@ -365,28 +371,29 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
     int maxLines = 1,
     int? maxLength,
     String? Function(String?)? validator,
+    required bool isDark,
   }) =>
       TextFormField(
         controller: controller,
         maxLines: maxLines,
         maxLength: maxLength,
-        style: const TextStyle(color: Colors.white, fontSize: 15),
+        style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
         validator: validator,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 14),
-          counterStyle: const TextStyle(color: Colors.grey),
+          hintStyle: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade400, fontSize: 14),
+          counterStyle: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
           filled: true,
-          fillColor: Colors.white.withOpacity(0.05),
+          fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Colors.white12),
+            borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.grey.shade300),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Colors.white12),
+            borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.grey.shade300),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
@@ -400,7 +407,6 @@ class _EditCommunitySheetState extends State<EditCommunitySheet> {
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: Color(0xffFF4C6A)),
           ),
-          errorStyle: const TextStyle(color: Color(0xffFF4C6A)),
         ),
       );
 }
