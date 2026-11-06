@@ -2,20 +2,25 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import '../../core/controllers/auth_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:get/get.dart';
 
 
 class _EPColors {
-  static const bg = Color(0xFF0A0A0A);
-  static const surface = Color(0xFF141416);
-  static const cardBorder = Color(0x17FFFFFF); // white @ ~9%, same as profile screen's glass border
+  static bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
 
-  // Primary accent pair — identical to ProfileScreenState._accent / _accent2
+  static Color get bg => _isDark ? const Color(0xFF0A0A0A) : Colors.white;
+  static Color get surface => _isDark ? const Color(0xFF141416) : Colors.white;
+  static Color get cardBorder => _isDark ? const Color(0x17FFFFFF) : Colors.grey.shade300;
+
   static const accent = Color(0xff00F5A0);
   static const accent2 = Color(0xff00D9F5);
-
   static const danger = Color(0xFFFF4C6A);
 
   static const gradientPrimary = LinearGradient(
@@ -30,12 +35,10 @@ class _EPColors {
     end: Alignment.bottomRight,
   );
 
-  static const textPrimary = CupertinoColors.white;
-  static const textSecondary = CupertinoColors.systemGrey;
-  static const textTertiary = CupertinoColors.systemGrey2;
+  static Color get textPrimary => _isDark ? CupertinoColors.white : Colors.black;
+  static Color get textSecondary => _isDark ? CupertinoColors.systemGrey : Colors.grey.shade800;
+  static Color get textTertiary => _isDark ? CupertinoColors.systemGrey2 : Colors.grey.shade600;
 }
-
-const _noDecoration = TextStyle(decoration: TextDecoration.none);
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -46,6 +49,7 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen>
     with SingleTickerProviderStateMixin {
+
   final _nameController = TextEditingController();
   final _linksController = TextEditingController();
   final _usernameController = TextEditingController();
@@ -346,7 +350,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
         decoration: BoxDecoration(
           color: _EPColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: const Border(top: BorderSide(color: _EPColors.cardBorder)),
+          border: Border(top: BorderSide(color: _EPColors.cardBorder)),
           boxShadow: [
             BoxShadow(color: _EPColors.accent.withOpacity(0.06), blurRadius: 30, offset: const Offset(0, -6)),
           ],
@@ -362,8 +366,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.only(top: 14),
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
               child: Text(
                 'Select Gender',
                 style: TextStyle(
@@ -383,7 +387,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 onSelectedItemChanged: (i) => setState(() => _gender = options[i]),
                 children: options
                     .map((e) => Center(
-                  child: Text(e, style: const TextStyle(color: CupertinoColors.white, fontSize: 17)),
+                  child: Text(e, style: TextStyle(color: _EPColors.textPrimary, fontSize: 17)),
                 ))
                     .toList(),
               ),
@@ -439,7 +443,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
                       children: [
-                        const Column(
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -451,7 +455,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                                 decoration: TextDecoration.none,
                               ),
                             ),
-                            SizedBox(height: 2),
+                            const SizedBox(height: 2),
                             Text(
                               'Select up to $_maxInterests interests',
                               style: TextStyle(
@@ -477,19 +481,19 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Divider(height: 0.5, color: _EPColors.cardBorder),
+                  Divider(height: 0.5, color: _EPColors.cardBorder),
                   Expanded(
                     child: allInterests.isEmpty
                         ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const CupertinoActivityIndicator(color: CupertinoColors.white),
+                          CupertinoActivityIndicator(color: _EPColors.textPrimary),
                           const SizedBox(height: 12),
                           Text(
                             'Loading interests...',
                             style: TextStyle(
-                              color: CupertinoColors.white.withOpacity(0.6),
+                              color: _EPColors.textSecondary,
                               fontSize: 13,
                               decoration: TextDecoration.none,
                             ),
@@ -536,7 +540,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                                   _EPColors.accent2.withOpacity(0.10),
                                 ])
                                     : null,
-                                color: isSelected ? null : CupertinoColors.white.withOpacity(0.06),
+                                color: isSelected ? null : (_EPColors._isDark ? CupertinoColors.white.withOpacity(0.06) : Colors.grey.shade200),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: isSelected ? _EPColors.accent.withOpacity(0.55) : _EPColors.cardBorder,
@@ -556,8 +560,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         color: isSelected
-                                            ? CupertinoColors.white
-                                            : CupertinoColors.white.withOpacity(0.7),
+                                            ? _EPColors.textPrimary
+                                            : _EPColors.textSecondary,
                                         fontSize: 14,
                                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                                         decoration: TextDecoration.none,
@@ -596,9 +600,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     return CupertinoPageScaffold(
       backgroundColor: _EPColors.bg,
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: CupertinoColors.black.withOpacity(0.4),
-        border: const Border(bottom: BorderSide(color: _EPColors.cardBorder, width: 0.5)),
-        middle: const Text(
+        backgroundColor: (_EPColors._isDark ? CupertinoColors.black : CupertinoColors.white).withOpacity(0.85),
+        border: Border(bottom: BorderSide(color: _EPColors.cardBorder, width: 0.5)),
+        middle: Text(
           'Edit Profile',
           style: TextStyle(color: _EPColors.textPrimary, fontWeight: FontWeight.w600),
         ),
@@ -607,7 +611,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
           child: Text(
             'Cancel',
-            style: TextStyle(color: CupertinoColors.white.withOpacity(_isSaving ? 0.3 : 0.65)),
+            style: TextStyle(color: _EPColors.textSecondary.withOpacity(_isSaving ? 0.3 : 0.85)),
           ),
         ),
         trailing: CupertinoButton(
@@ -620,15 +624,21 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       ),
       child: Stack(
         children: [
-          // Same layered backdrop as ProfileScreen: bg image + dark scrim + two soft accent glows
-          Positioned.fill(
-            child: Image.asset('assets/background_skilltok.png', fit: BoxFit.cover),
-          ),
-          Positioned.fill(
-            child: Container(color: Colors.black.withOpacity(0.82)),
-          ),
-          Positioned(top: -60, left: -50, child: _glowBlob(_EPColors.accent, 180)),
-          Positioned(top: 140, right: -60, child: _glowBlob(_EPColors.accent2, 160)),
+          // Same layered backdrop as ProfileScreen: bg image + dark scrim + two soft accent glows in dark mode, clean white in light mode
+          if (_EPColors._isDark) ...[
+            Positioned.fill(
+              child: Image.asset('assets/background_skilltok.png', fit: BoxFit.cover),
+            ),
+            Positioned.fill(
+              child: Container(color: Colors.black.withOpacity(0.82)),
+            ),
+            Positioned(top: -60, left: -50, child: _glowBlob(_EPColors.accent, 180)),
+            Positioned(top: 140, right: -60, child: _glowBlob(_EPColors.accent2, 160)),
+          ] else ...[
+            Positioned.fill(
+              child: Container(color: Colors.white),
+            ),
+          ],
           SafeArea(
             child: _isLoadingProfile ? _buildLoadingState() : _buildContent(),
           ),
@@ -651,15 +661,15 @@ class _EditProfileScreenState extends State<EditProfileScreen>
   }
 
   Widget _buildLoadingState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CupertinoActivityIndicator(color: CupertinoColors.white, radius: 14),
-          SizedBox(height: 14),
+          CupertinoActivityIndicator(color: _EPColors.textPrimary, radius: 14),
+          const SizedBox(height: 14),
           Text(
             'Loading your profile...',
-            style: TextStyle(color: CupertinoColors.systemGrey, fontSize: 13, decoration: TextDecoration.none),
+            style: TextStyle(color: _EPColors.textSecondary, fontSize: 13, decoration: TextDecoration.none),
           ),
         ],
       ),
@@ -786,7 +796,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   ),
                   child: Container(
                     padding: const EdgeInsets.all(2.5),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: _EPColors.bg),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: _EPColors.bg),
                     child: Obx(() {
                       final url = _authController.avatarUrl.value;
                       ImageProvider? provider;
@@ -834,7 +844,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: _EPColors.gradientPrimary,
-                  border: const Border.fromBorderSide(BorderSide(color: _EPColors.bg, width: 2.5)),
+                  border: Border.fromBorderSide(BorderSide(color: _EPColors.bg, width: 2.5)),
                   boxShadow: [
                     BoxShadow(color: _EPColors.accent.withOpacity(0.5), blurRadius: 10, spreadRadius: 0.5),
                   ],
@@ -880,7 +890,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             children: [
               Icon(CupertinoIcons.bolt_fill, size: 13, color: _EPColors.accent.withOpacity(0.85)),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'Profile strength',
                 style: TextStyle(
                   color: _EPColors.textSecondary,
@@ -940,7 +950,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               children: [
                 Icon(CupertinoIcons.text_quote, color: _EPColors.accent, size: 16),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'Bio',
                   style: TextStyle(
                     color: _EPColors.textPrimary,
@@ -988,8 +998,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             CupertinoTextField(
               controller: _bioController,
               placeholder: 'Tell us about yourself...',
-              placeholderStyle: const TextStyle(color: CupertinoColors.systemGrey, fontSize: 14),
-              style: const TextStyle(color: CupertinoColors.white, fontSize: 14, height: 1.4, decoration: TextDecoration.none),
+              placeholderStyle: TextStyle(color: _EPColors.textSecondary, fontSize: 14),
+              style: TextStyle(color: _EPColors.textPrimary, fontSize: 14, height: 1.4, decoration: TextDecoration.none),
               decoration: const BoxDecoration(color: CupertinoColors.transparent),
               maxLines: 3,
               maxLength: _bioMaxLength,
@@ -1020,7 +1030,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   child: Icon(Icons.interests_rounded, color: _EPColors.accent, size: 16),
                 ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   'Your Interests',
                   style: TextStyle(
                     color: _EPColors.textPrimary,
@@ -1096,7 +1106,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                         const SizedBox(width: 6),
                         Text(
                           name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _EPColors.textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -1139,7 +1149,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Creator Account',
                         style: TextStyle(
                           color: _EPColors.textPrimary,
@@ -1151,7 +1161,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       const SizedBox(height: 2),
                       Text(
                         _isCreatorAccount ? 'Pro tools active' : 'Unlock pro tools',
-                        style: const TextStyle(color: _EPColors.textSecondary, fontSize: 12, decoration: TextDecoration.none),
+                        style: TextStyle(color: _EPColors.textSecondary, fontSize: 12, decoration: TextDecoration.none),
                       ),
                     ],
                   ),
@@ -1170,7 +1180,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               _isCreatorAccount
                   ? 'Access insights, analytics, and creator tools to grow your audience.'
                   : 'Unlock creator features like insights, promotions, and audience analytics.',
-              style: const TextStyle(
+              style: TextStyle(
                 color: _EPColors.textTertiary,
                 fontSize: 12.5,
                 height: 1.45,
@@ -1210,7 +1220,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           ],
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               color: _EPColors.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -1279,7 +1289,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             width: 92,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _EPColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -1291,8 +1301,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             child: CupertinoTextField(
               controller: controller,
               placeholder: placeholder,
-              placeholderStyle: const TextStyle(color: CupertinoColors.systemGrey, fontSize: 14),
-              style: const TextStyle(color: CupertinoColors.white, fontSize: 14, decoration: TextDecoration.none),
+              placeholderStyle: TextStyle(color: _EPColors.textSecondary, fontSize: 14),
+              style: TextStyle(color: _EPColors.textPrimary, fontSize: 14, decoration: TextDecoration.none),
               decoration: const BoxDecoration(color: CupertinoColors.transparent),
               cursorColor: _EPColors.accent,
               textAlign: TextAlign.right,
@@ -1327,7 +1337,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           const SizedBox(width: 12),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: _EPColors.textPrimary,
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -1340,7 +1350,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               value,
               textAlign: TextAlign.right,
               style: TextStyle(
-                color: isPlaceholder ? _EPColors.accent : CupertinoColors.systemGrey,
+                color: isPlaceholder ? _EPColors.accent : _EPColors.textSecondary,
                 fontSize: 14,
                 fontWeight: isPlaceholder ? FontWeight.w600 : FontWeight.w400,
                 decoration: TextDecoration.none,
@@ -1349,7 +1359,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             ),
           ),
           const SizedBox(width: 6),
-          const Icon(CupertinoIcons.chevron_right, color: CupertinoColors.systemGrey, size: 13),
+          Icon(CupertinoIcons.chevron_right, color: _EPColors.textSecondary, size: 13),
         ],
       ),
     );

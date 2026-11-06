@@ -5,6 +5,7 @@ import '../provider/explore_provider.dart';
 import '../model/explore_models.dart';
 import 'package:get/get.dart';
 import '../core/controllers/like_controller.dart';
+import '../core/controllers/theme_controller.dart';
 import '../screens/mainapp/video_reel_screen.dart';
 import '../screens/mainapp/profile_screen.dart';
 
@@ -55,6 +56,9 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(exploreProvider);
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
 
     return Column(
       children: [
@@ -64,20 +68,21 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
           child: Container(
             height: 45,
             decoration: BoxDecoration(
-              color: Colors.grey.shade900,
+              color: isDark ? Colors.grey.shade900 : Colors.grey.shade100,
               borderRadius: BorderRadius.circular(12),
+              border: isDark ? null : Border.all(color: Colors.grey.shade300),
             ),
             child: TextField(
               controller: _searchController,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 16),
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
                 hintText: "Search creators or videos",
-                hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 16),
-                prefixIcon: Icon(Icons.search, color: Colors.grey.shade600, size: 22),
+                hintStyle: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade500, fontSize: 16),
+                prefixIcon: Icon(Icons.search, color: isDark ? Colors.grey.shade600 : Colors.grey.shade500, size: 22),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.grey, size: 20),
+                        icon: Icon(Icons.clear, color: isDark ? Colors.grey : Colors.grey.shade700, size: 20),
                         onPressed: () {
                           _searchController.clear();
                           ref.read(exploreProvider.notifier).search('');
@@ -114,15 +119,19 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: isSelected ? Colors.white : Colors.grey.shade900,
+                      color: isSelected
+                          ? (isDark ? Colors.white : Colors.black87)
+                          : (isDark ? Colors.grey.shade900 : Colors.grey.shade100),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white24),
+                      border: Border.all(color: isDark ? Colors.white24 : Colors.grey.shade300),
                     ),
                     child: Center(
                       child: Text(
                         interest.name,
                         style: TextStyle(
-                          color: isSelected ? Colors.black : Colors.white,
+                          color: isSelected
+                              ? (isDark ? Colors.black : Colors.white)
+                              : (isDark ? Colors.white : Colors.black87),
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -143,7 +152,7 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
                 await ref.read(exploreProvider.notifier).fetchExploreFeed(isRefresh: true);
               }
             },
-            child: state.isSearching ? _buildSearchResults(state) : _buildGeneralFeed(state),
+            child: state.isSearching ? _buildSearchResults(state, isDark) : _buildGeneralFeed(state),
           ),
         ),
       ],
@@ -191,22 +200,34 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
     );
   }
 
-  Widget _buildSearchResults(ExploreState state) {
+  Widget _buildSearchResults(ExploreState state, bool isDark) {
     if (state.searchVideos.isEmpty && state.searchCreators.isEmpty && state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (state.searchVideos.isEmpty && state.searchCreators.isEmpty && !state.isLoading) {
-      return const Center(child: Text("No results found", style: TextStyle(color: Colors.white)));
+      return Center(
+        child: Text(
+          "No results found",
+          style: TextStyle(color: isDark ? Colors.white70 : Colors.grey.shade600),
+        ),
+      );
     }
 
     return ListView(
       controller: _scrollController,
       children: [
         if (state.searchCreators.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.all(16.0),
-            child: Text("Creators", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Text(
+              "Creators",
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           SizedBox(
             height: 150,
@@ -216,15 +237,22 @@ class _ExploreTabState extends ConsumerState<ExploreTab> {
               itemCount: state.searchCreators.length,
               itemBuilder: (context, index) {
                 final creator = state.searchCreators[index];
-                return _CreatorItem(creator: creator);
+                return _CreatorItem(creator: creator, isDark: isDark);
               },
             ),
           ),
         ],
         if (state.searchVideos.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.all(16.0),
-            child: Text("Videos", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Text(
+              "Videos",
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           GridView.builder(
             shrinkWrap: true,
@@ -329,7 +357,8 @@ class _VideoGridItem extends StatelessWidget {
 
 class _CreatorItem extends StatelessWidget {
   final ExploreCreator creator;
-  const _CreatorItem({required this.creator});
+  final bool isDark;
+  const _CreatorItem({required this.creator, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -365,7 +394,11 @@ class _CreatorItem extends StatelessWidget {
               creator.username,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),

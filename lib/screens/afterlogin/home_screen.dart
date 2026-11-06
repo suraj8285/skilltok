@@ -23,6 +23,7 @@ import '../widgets/creator_studio_tab.dart';
 import '../notification/notification_screen.dart';
 import '../../core/constants/app_colors.dart';
 import 'package:get/get.dart';
+import '../../core/controllers/theme_controller.dart';
 
 enum FollowingFilter { all, community, favourites }
 class HomeScreen extends ConsumerStatefulWidget {
@@ -276,58 +277,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     onProfileTap: () => _switchTab(4),
                     onStoryTap: () => _switchTab(3),
                   )
-                : Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Image.asset(
-                          'assets/background_skilltok.png',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: Container(color: Colors.black.withValues(alpha: 0.74)),
-                      ),
-                      SafeArea(
-                        bottom: false,
-                        child: NotificationListener<ScrollNotification>(
-                          onNotification: _onScrollNotification,
-                          child: Column(
-                            children: [
-                              SizedBox(
-                                height: (_kHeaderMaxHeight - _rawHide).clamp(0.0, _kHeaderMaxHeight),
-                                child: ClipRect(
-                                  child: OverflowBox(
-                                    alignment: Alignment.topCenter,
-                                    maxHeight: _kHeaderMaxHeight,
-                                    minHeight: 0,
-                                    child: Transform.translate(
-                                      offset: Offset(0, -_rawHide),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _buildHeader(context),
-                                          _buildTabRow(),
-                                        ],
+                : Obx(() {
+                    final isDark = Get.isRegistered<ThemeController>()
+                        ? ThemeController.to.isDarkMode.value
+                        : true;
+                    return Stack(
+                      children: [
+                        if (isDark)
+                          Positioned.fill(
+                            child: Image.asset(
+                              'assets/background_skilltok.png',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        if (isDark)
+                          Positioned.fill(
+                            child: Container(color: Colors.black.withValues(alpha: 0.74)),
+                          ),
+                        if (!isDark)
+                          Positioned.fill(
+                            child: Container(color: Colors.white),
+                          ),
+                        SafeArea(
+                          bottom: false,
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: _onScrollNotification,
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  height: (_kHeaderMaxHeight - _rawHide).clamp(0.0, _kHeaderMaxHeight),
+                                  child: ClipRect(
+                                    child: OverflowBox(
+                                      alignment: Alignment.topCenter,
+                                      maxHeight: _kHeaderMaxHeight,
+                                      minHeight: 0,
+                                      child: Transform.translate(
+                                        offset: Offset(0, -_rawHide),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _buildHeader(context),
+                                            _buildTabRow(),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                child: TabBarView(
-                                  controller: _tabController,
-                                  children: [
-                                    _buildFollowingArea(),
-                                    const ExploreTab(),
-                                  ],
+                                Expanded(
+                                  child: TabBarView(
+                                    controller: _tabController,
+                                    children: [
+                                      _buildFollowingArea(),
+                                      const ExploreTab(),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    );
+                  }),
             _visitedIndices.contains(1)
                 ? (_isCreator
                     ? const _CreatorCommunityView()
@@ -351,6 +363,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
   Widget _buildHeader(BuildContext context) {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
@@ -369,10 +385,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
           ),
           const SizedBox(width: 8),
-          const Text(
+          Text(
             "SkillTok",
             style: TextStyle(
-              color: Colors.white,
+              color: isDark ? Colors.white : Colors.black87,
               fontSize: 22,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.2,
@@ -381,7 +397,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           const Spacer(),
           GestureDetector(
             onTap: () => Get.to(() => const NotificationScreen()),
-            child: topIcon(Icons.notifications_none_rounded, showDot: true),
+            child: topIcon(Icons.notifications_none_rounded, showDot: true, isDark: isDark),
           ),
           const SizedBox(width: 8),
           GestureDetector(
@@ -407,11 +423,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
           const SizedBox(width: 8),
           PopupMenuButton<String>(
-            color: AppColors.surfaceMenu,
+            color: isDark ? AppColors.surfaceMenu : Colors.white,
             elevation: 12,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: Colors.white10),
+              side: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300),
             ),
             offset: const Offset(0, 45),
             onSelected: (value) async {
@@ -448,27 +464,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               }
             },
             itemBuilder: (context) => [
-              _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen),
+              _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen, isDark: isDark),
               const PopupMenuDivider(),
-              _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent),
+              _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent, isDark: isDark),
               const PopupMenuDivider(),
-              _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent),
+              _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent, isDark: isDark),
               const PopupMenuDivider(),
-              _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold),
+              _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold, isDark: isDark),
               const PopupMenuDivider(),
-              _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen),
+              _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen, isDark: isDark),
               const PopupMenuDivider(),
-              _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent),
+              _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent, isDark: isDark),
               const PopupMenuDivider(),
-              _menuItem("logout", Icons.logout, "Logout", AppColors.error, textColor: AppColors.error),
+              _menuItem("logout", Icons.logout, "Logout", AppColors.error, textColor: AppColors.error, isDark: isDark),
             ],
             child: Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
+                color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(13),
+                border: isDark ? null : Border.all(color: Colors.grey.shade300),
               ),
-              child: const Icon(Icons.menu_rounded, color: Colors.white, size: 18),
+              child: Icon(Icons.menu_rounded, color: isDark ? Colors.white : Colors.black87, size: 18),
             ),
           ),
         ],
@@ -482,6 +499,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       String label,
       Color iconColor, {
         Color textColor = Colors.white,
+        required bool isDark,
       }) {
     return PopupMenuItem(
       value: value,
@@ -496,7 +514,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             child: Icon(icon, color: iconColor, size: 18),
           ),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: textColor)),
+          Text(label, style: TextStyle(color: isDark ? textColor : Colors.black87)),
         ],
       ),
     );
@@ -551,6 +569,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Widget _tabText(int index, String label, {Widget? trailing, bool isDropdown = false}) {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
     final selected = _tabIndex == index;
     final textStyle = TextStyle(
       fontSize: selected ? 16 : 15,
@@ -568,7 +589,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 180),
               style: textStyle.copyWith(
-                color: selected ? Colors.white : Colors.grey,
+                color: selected
+                    ? (isDark ? Colors.white : Colors.black87)
+                    : (isDark ? Colors.grey : Colors.grey.shade600),
               ),
               child: Text(label),
             ),
@@ -611,14 +634,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   Widget _followingDropdown({required Widget child}) {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
     return PopupMenuButton<FollowingFilter>(
-      color: AppColors.surfaceMenu,
+      color: isDark ? AppColors.surfaceMenu : Colors.white,
       elevation: 12,
       tooltip: '',
       offset: const Offset(0, 28),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Colors.white10),
+        side: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300),
       ),
       onSelected: (filter) {
         setState(() {
@@ -628,26 +654,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         _tabController.animateTo(0);
       },
       itemBuilder: (context) => [
-        _filterItem(FollowingFilter.all, Icons.dynamic_feed_rounded, "Following"),
-        _filterItem(FollowingFilter.community, Icons.groups_2_rounded, "Community"),
-        _filterItem(FollowingFilter.favourites, Icons.star_rounded, "Favourites"),
+        _filterItem(FollowingFilter.all, Icons.dynamic_feed_rounded, "Following", isDark),
+        _filterItem(FollowingFilter.community, Icons.groups_2_rounded, "Community", isDark),
+        _filterItem(FollowingFilter.favourites, Icons.star_rounded, "Favourites", isDark),
       ],
       child: child,
     );
   }
 
-  PopupMenuItem<FollowingFilter> _filterItem(FollowingFilter filter, IconData icon, String label) {
+  PopupMenuItem<FollowingFilter> _filterItem(FollowingFilter filter, IconData icon, String label, bool isDark) {
     final selected = _followingFilter == filter;
     return PopupMenuItem(
       value: filter,
       child: Row(
         children: [
-          Icon(icon, color: selected ? AppColors.accent : Colors.white70, size: 18),
+          Icon(icon, color: selected ? AppColors.accent : (isDark ? Colors.white70 : Colors.grey.shade700), size: 18),
           const SizedBox(width: 10),
           Text(
             label,
             style: TextStyle(
-              color: selected ? AppColors.accent : Colors.white,
+              color: selected ? AppColors.accent : (isDark ? Colors.white : Colors.black87),
               fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
@@ -674,14 +700,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
 
 
-  Widget topIcon(IconData icon, {bool showDot = false}) {
+  Widget topIcon(IconData icon, {bool showDot = false, required bool isDark}) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
         Container(
           padding: const EdgeInsets.all(11),
-          decoration: BoxDecoration(color: AppColors.surfaceCard, borderRadius: BorderRadius.circular(13)),
-          child: Icon(icon, color: Colors.white, size: 20),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(13),
+            border: isDark ? null : Border.all(color: Colors.grey.shade300),
+          ),
+          child: Icon(icon, color: isDark ? Colors.white : Colors.black87, size: 20),
         ),
         if (showDot)
           Positioned(
@@ -693,7 +723,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               decoration: BoxDecoration(
                 color: AppColors.error,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.black, width: 1.5),
+                border: Border.all(color: isDark ? Colors.black : Colors.white, width: 1.5),
               ),
             ),
           ),
@@ -775,6 +805,9 @@ class _NotchedDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
     final double systemBottomPadding = MediaQuery.of(context).padding.bottom;
     final bool hasNotch = systemBottomPadding > 0;
 
@@ -800,24 +833,31 @@ class _NotchedDock extends StatelessWidget {
                   child: Container(
                     height: 62,
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
+                      color: isDark ? Colors.black.withValues(alpha: 0.55) : Colors.white,
                       borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: Colors.white10),
+                      border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
+                      boxShadow: isDark ? [] : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         if (isCreator) ...[
-                          _dockIcon(Icons.dashboard_rounded, 0),
-                          _dockIcon(Icons.groups_2_rounded, 1),
+                          _dockIcon(Icons.dashboard_rounded, 0, isDark),
+                          _dockIcon(Icons.groups_2_rounded, 1, isDark),
                           const SizedBox(width: 56),
-                          _dockIcon(Icons.update, 3),
-                          _dockIcon(Icons.person_rounded, 4),
+                          _dockIcon(Icons.update, 3, isDark),
+                          _dockIcon(Icons.person_rounded, 4, isDark),
                         ] else ...[
-                          _dockIcon(_items[0], _realIndexes[0]),
-                          _dockIcon(_items[1], _realIndexes[1]),
-                          _dockIcon(_items[2], _realIndexes[2]),
-                          _dockIcon(_items[3], _realIndexes[3]),
+                          _dockIcon(_items[0], _realIndexes[0], isDark),
+                          _dockIcon(_items[1], _realIndexes[1], isDark),
+                          _dockIcon(_items[2], _realIndexes[2], isDark),
+                          _dockIcon(_items[3], _realIndexes[3], isDark),
                         ],
                       ],
                     ),
@@ -840,7 +880,7 @@ class _NotchedDock extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      border: Border.all(color: Colors.black, width: 2),
+                      border: Border.all(color: isDark ? Colors.black : Colors.white, width: 2),
                       boxShadow: [
                         BoxShadow(
                           color: AppColors.primaryGreen.withValues(alpha: 0.5),
@@ -851,7 +891,7 @@ class _NotchedDock extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.add_rounded,
-                      color: Colors.black,
+                      color: isDark ? Colors.black : Colors.white,
                       size: currentIndex == 2 ? 35 : 30,
                     ),
                   ),
@@ -863,7 +903,7 @@ class _NotchedDock extends StatelessWidget {
     );
   }
 
-  Widget _dockIcon(IconData icon, int index) {
+  Widget _dockIcon(IconData icon, int index, bool isDark) {
     final selected = currentIndex == index;
 
     return GestureDetector(
@@ -879,12 +919,13 @@ class _NotchedDock extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          color: selected ? AppColors.accent : Colors.grey,
+          color: selected ? AppColors.accent : (isDark ? Colors.grey : Colors.grey.shade600),
           size: 24,
         ),
       ),
     );
-  }}
+  }
+}
 
 class _DockNotchClipper extends CustomClipper<Path> {
   @override

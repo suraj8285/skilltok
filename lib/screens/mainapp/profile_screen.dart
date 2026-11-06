@@ -94,9 +94,9 @@ class ProfileScreenState extends State<ProfileScreen> {
         : true;
   }
 
-  Color get _textColor => _isDark ? Colors.white : Colors.black87;
-  Color get _subTextColor => _isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade600;
-  Color get _cardBgColor => _isDark ? Colors.white.withValues(alpha: 0.03) : Colors.grey.shade100;
+  Color get _textColor => _isDark ? Colors.white : Colors.black;
+  Color get _subTextColor => _isDark ? Colors.white.withValues(alpha: 0.85) : Colors.grey.shade800;
+  Color get _cardBgColor => _isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white;
   Color get _borderColor => _isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300;
 
   Future<Map<String, dynamic>> _loadProfile() async {
@@ -524,7 +524,7 @@ class ProfileScreenState extends State<ProfileScreen> {
         child: Container(
           padding: padding ?? const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _isDark ? null : Colors.grey.shade100,
+            color: _isDark ? null : Colors.white,
             gradient: _isDark ? LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
