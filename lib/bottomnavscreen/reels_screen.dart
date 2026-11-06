@@ -14,6 +14,7 @@ import '../screens/mainapp/profile_screen.dart';
 import '../widgets/tagged_users_sheet.dart';
 import '../../core/constants/app_colors.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/controllers/theme_controller.dart';
 
 class ReelsScreen extends StatefulWidget {
   final bool isActive;
@@ -575,77 +576,83 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: _accent)),
-      );
-    }
-    if (_error.isNotEmpty) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.wifi_off_rounded, color: Colors.white38, size: 56),
-              const SizedBox(height: 14),
-              Text(_error,
-                  style: const TextStyle(color: Colors.white60),
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 18),
-              ElevatedButton(
-                onPressed: _loadFeed,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _accent,
-                  foregroundColor: Colors.black,
-                ),
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    if (_videos.isEmpty) {
-      return Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.interests_outlined, color: Colors.white38, size: 56),
-              const SizedBox(height: 14),
-              const Text(
-                'No reels related to your interest',
-                style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w600),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 18),
-              ElevatedButton(
-                onPressed: _loadFeed,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _accent,
-                  foregroundColor: Colors.black,
-                ),
-                child: const Text('Refresh'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: PageView.builder(
-        controller: _pageController,
-        scrollDirection: Axis.vertical,
-        itemCount: _videos.length,
-        onPageChanged: _onPageChanged,
-        itemBuilder: (context, index) => RepaintBoundary(child: _buildReelPage(index)),
-      ),
-    );
+      if (_loading) {
+        return Scaffold(
+          backgroundColor: isDark ? Colors.black : Colors.white,
+          body: Center(child: CircularProgressIndicator(color: _accent)),
+        );
+      }
+      if (_error.isNotEmpty) {
+        return Scaffold(
+          backgroundColor: isDark ? Colors.black : Colors.white,
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.wifi_off_rounded, color: isDark ? Colors.white38 : Colors.grey.shade400, size: 56),
+                const SizedBox(height: 14),
+                Text(_error,
+                    style: TextStyle(color: isDark ? Colors.white60 : Colors.grey.shade700),
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  onPressed: _loadFeed,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _accent,
+                    foregroundColor: Colors.black,
+                  ),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      if (_videos.isEmpty) {
+        return Scaffold(
+          backgroundColor: isDark ? Colors.black : Colors.white,
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.interests_outlined, color: isDark ? Colors.white38 : Colors.grey.shade400, size: 56),
+                const SizedBox(height: 14),
+                Text(
+                  'No reels related to your interest',
+                  style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 16, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  onPressed: _loadFeed,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _accent,
+                    foregroundColor: Colors.black,
+                  ),
+                  child: const Text('Refresh'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+
+      return Scaffold(
+        backgroundColor: isDark ? Colors.black : Colors.white,
+        body: PageView.builder(
+          controller: _pageController,
+          scrollDirection: Axis.vertical,
+          itemCount: _videos.length,
+          onPageChanged: _onPageChanged,
+          itemBuilder: (context, index) => RepaintBoundary(child: _buildReelPage(index)),
+        ),
+      );
+    });
   }
 
   Widget _buildReelPage(int index) {

@@ -5,7 +5,6 @@ import 'dart:ui';
 import 'package:http_parser/http_parser.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
@@ -19,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 import '../api_Constant/api_Constant.dart';
 import '../core/constants/app_colors.dart';
 import '../core/controllers/auth_controller.dart';
+import '../core/controllers/theme_controller.dart';
 import '../core/services/image_export_service.dart';
 import '../core/services/location_service.dart';
 import '../core/services/explore_repository.dart';
@@ -59,6 +59,20 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   String? _selectedInterestId;
   String? _selectedInterestName;
   final AuthController _auth = Get.find<AuthController>();
+
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
+  Color get _bgColor => _isDark ? AppColors.background : Colors.white;
+  Color get _surfaceColor => _isDark ? AppColors.surface : Colors.grey.shade100;
+  Color get _surfaceHiColor => _isDark ? AppColors.surfaceHi : Colors.grey.shade200;
+  Color get _textColor => _isDark ? Colors.white : Colors.black87;
+  Color get _textDimColor => _isDark ? AppColors.textDim : Colors.grey.shade600;
+  Color get _textMutedColor => _isDark ? AppColors.textMuted : Colors.grey.shade700;
+  Color get _borderColor => _isDark ? AppColors.border : Colors.grey.shade300;
 
   @override
   void initState() {
@@ -110,6 +124,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     List<ExploreCreator> searchResults = [];
     bool isSearching = false;
     Timer? searchTimer;
+    final isDark = _isDark;
 
     showModalBottomSheet(
       context: context,
@@ -153,9 +168,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             return Container(
               height: MediaQuery.of(context).size.height * 0.75,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: isDark ? AppColors.surface : Colors.white,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border.all(color: Colors.white10),
+                border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
               ),
               child: Column(
                 children: [
@@ -175,10 +190,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                       children: [
                         const Icon(Icons.person_add_alt_1_rounded, color: AppColors.accent, size: 22),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Tag People',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: isDark ? Colors.white : Colors.black87,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -196,15 +211,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
                       controller: searchCtrl,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
                       cursorColor: AppColors.accent,
                       onChanged: performSearch,
                       decoration: InputDecoration(
                         hintText: 'Search creators by username...',
-                        hintStyle: const TextStyle(color: AppColors.textDim, fontSize: 14),
-                        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textDim, size: 20),
+                        hintStyle: TextStyle(color: isDark ? AppColors.textDim : Colors.grey.shade600, fontSize: 14),
+                        prefixIcon: Icon(Icons.search_rounded, color: isDark ? AppColors.textDim : Colors.grey.shade600, size: 20),
                         filled: true,
-                        fillColor: AppColors.surfaceHi,
+                        fillColor: isDark ? AppColors.surfaceHi : Colors.grey.shade100,
                         contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -227,16 +242,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             margin: const EdgeInsets.only(right: 8),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: AppColors.accent.withOpacity(0.18),
+                              color: AppColors.accent.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: AppColors.accent.withOpacity(0.4)),
+                              border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   '@${user['username']}',
-                                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 12, fontWeight: FontWeight.w600),
                                 ),
                                 const SizedBox(width: 4),
                                 GestureDetector(
@@ -246,7 +261,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                     });
                                     setState(() {});
                                   },
-                                  child: const Icon(Icons.close_rounded, color: Colors.white70, size: 14),
+                                  child: Icon(Icons.close_rounded, color: isDark ? Colors.white70 : Colors.black54, size: 14),
                                 ),
                               ],
                             ),
@@ -256,7 +271,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     ),
                   ],
                   const SizedBox(height: 10),
-                  const Divider(height: 1, color: Colors.white10),
+                  Divider(height: 1, color: isDark ? Colors.white10 : Colors.grey.shade300),
                   Expanded(
                     child: isSearching
                         ? const Center(child: CircularProgressIndicator(color: AppColors.accent))
@@ -266,13 +281,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                   searchCtrl.text.isEmpty
                                       ? 'Search creators above to tag them'
                                       : 'No creators found',
-                                  style: const TextStyle(color: AppColors.textDim, fontSize: 13),
+                                  style: TextStyle(color: isDark ? AppColors.textDim : Colors.grey.shade600, fontSize: 13),
                                 ),
                               )
                             : ListView.separated(
                                 padding: const EdgeInsets.all(12),
                                 itemCount: searchResults.length,
-                                separatorBuilder: (_, __) => const Divider(height: 1, color: Colors.white10),
+                                separatorBuilder: (_, __) => Divider(height: 1, color: isDark ? Colors.white10 : Colors.grey.shade300),
                                 itemBuilder: (context, index) {
                                   final creator = searchResults[index];
                                   final isSelected = _taggedUsers.any((u) => u['id'] == creator.id || u['username'] == creator.username);
@@ -288,19 +303,19 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                   return ListTile(
                                     leading: CircleAvatar(
                                       backgroundImage: creator.avatarUrl.isNotEmpty ? NetworkImage(creator.avatarUrl) : null,
-                                      child: creator.avatarUrl.isEmpty ? const Icon(Icons.person, color: Colors.white) : null,
+                                      child: creator.avatarUrl.isEmpty ? Icon(Icons.person, color: isDark ? Colors.white : Colors.black87) : null,
                                     ),
                                     title: Text(
                                       displayName.isNotEmpty ? displayName : creator.username,
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                                      style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.w600, fontSize: 14),
                                     ),
                                     subtitle: Text(
                                       '@${creator.username}',
-                                      style: const TextStyle(color: AppColors.textDim, fontSize: 12),
+                                      style: TextStyle(color: isDark ? AppColors.textDim : Colors.grey.shade600, fontSize: 12),
                                     ),
                                     trailing: Icon(
                                       isSelected ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
-                                      color: isSelected ? AppColors.accent : Colors.white38,
+                                      color: isSelected ? AppColors.accent : (isDark ? Colors.white38 : Colors.grey.shade400),
                                     ),
                                     onTap: () {
                                       setModalState(() {
@@ -361,7 +376,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           Get.snackbar(
             'Video too long',
             'Please select a video under 120 seconds (2 minutes).',
-            backgroundColor: AppColors.surface,
+            backgroundColor: _surfaceColor,
             colorText: Colors.orangeAccent,
             snackPosition: SnackPosition.BOTTOM,
             margin: const EdgeInsets.all(14),
@@ -388,7 +403,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         Get.snackbar(
           'Invalid Video',
           'Could not load this video file. Please try another one.',
-          backgroundColor: AppColors.surface,
+          backgroundColor: _surfaceColor,
           colorText: Colors.redAccent,
           snackPosition: SnackPosition.BOTTOM,
           margin: const EdgeInsets.all(14),
@@ -499,119 +514,58 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         if (mounted) setState(() => _thumbnailFile = thumb);
       }
     } catch (e) {
-      debugPrint('Error processing video crop & edit: $e');
+      debugPrint('Error processing video edit: $e');
     }
   }
 
-  Future<void> _pickVideo() async {
+  void _pickVideo() async {
     final XFile? file = await _picker.pickVideo(source: ImageSource.gallery);
     if (file != null) {
       await _processAndSetVideo(File(file.path));
     }
   }
 
-  Future<void> _openMediaEditor() async {
-    if (_selectedMedia == null) {
-      Get.snackbar(
-        'Select Media First',
-        'Please select a photo or video before editing.',
-        backgroundColor: AppColors.surface,
-        colorText: Colors.orangeAccent,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(14),
-        borderRadius: 14,
-      );
-      return;
-    }
-
+  void _openMediaEditor() async {
+    if (_selectedMedia == null) return;
     if (_isVideo) {
-      _videoController?.pause();
-
-      final result = await VideoEditor.open(
-        context,
-        videoFile: _selectedMedia!,
-        initialSettings: _videoEditResult,
-        isVideo: true,
-      );
-
-      if (result != null && mounted) {
-        final File? exportedFile = await VideoExportDialog.show(
-          context,
-          videoPath: _selectedMedia!.path,
-          editResult: result,
-        );
-
-        if (exportedFile != null && mounted) {
-          await _videoController?.dispose();
-          _videoController = null;
-          setState(() {
-            _selectedMedia = exportedFile;
-            _videoEditResult = result;
-            _isVideoInitialized = false;
-          });
-          await _initVideo(exportedFile);
-          final thumb = await _generateThumbnail(exportedFile.path);
-          if (mounted) setState(() => _thumbnailFile = thumb);
-        }
-      }
-    } else {
-      final sourcePhoto = _originalPhotoFile ?? _selectedMedia!;
-      final result = await VideoEditor.open(
-        context,
-        videoFile: sourcePhoto,
-        initialSettings: _videoEditResult,
-        isVideo: false,
-      );
-
-      if (result != null && mounted) {
-        final File? exportedFile = await ImageExportService.exportPhoto(
-          photoPath: sourcePhoto.path,
-          editResult: result,
-        );
-
-        if (exportedFile != null && mounted) {
-          setState(() {
-            _originalPhotoFile = sourcePhoto;
-            _selectedMedia = exportedFile;
-            _thumbnailFile = exportedFile;
-            _videoEditResult = result;
-          });
-        }
-      }
+      await _processAndSetVideo(_selectedMedia!);
+    } else if (_originalPhotoFile != null) {
+      await _processAndSetImage(_originalPhotoFile!);
     }
   }
 
   void _showMediaPicker() {
-    HapticFeedback.selectionClick();
+    final isDark = _isDark;
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.surface : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
+        ),
+        child: SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 42,
+                width: 38,
                 height: 4,
                 margin: const EdgeInsets.only(top: 8, bottom: 18),
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: isDark ? Colors.white24 : Colors.grey.shade400,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(left: 20, bottom: 12, right: 20),
+              Padding(
+                padding: const EdgeInsets.only(left: 20, bottom: 12, right: 20),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Add media',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: isDark ? Colors.white : Colors.black87,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
@@ -686,7 +640,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       Get.snackbar(
         'Nothing to post',
         'Please select a photo or video first.',
-        backgroundColor: AppColors.surface,
+        backgroundColor: _surfaceColor,
         colorText: Colors.orangeAccent,
         snackPosition: SnackPosition.BOTTOM,
         margin: const EdgeInsets.all(14),
@@ -699,7 +653,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       Get.snackbar(
         'Select an interest',
         'Please select an interest before posting.',
-        backgroundColor: AppColors.surface,
+        backgroundColor: _surfaceColor,
         colorText: Colors.orangeAccent,
         snackPosition: SnackPosition.BOTTOM,
         margin: const EdgeInsets.all(14),
@@ -787,7 +741,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           _selectedTab == 1
               ? 'Your reel is live!'
               : 'Your post has been shared.',
-          backgroundColor: AppColors.surface,
+          backgroundColor: _surfaceColor,
           colorText: AppColors.accent,
           snackPosition: SnackPosition.BOTTOM,
           margin: const EdgeInsets.all(14),
@@ -803,7 +757,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         Get.snackbar(
           'Upload Failed (${response.statusCode})',
           _uploadErrorMessage(response),
-          backgroundColor: AppColors.surface,
+          backgroundColor: _surfaceColor,
           colorText: Colors.redAccent,
           duration: const Duration(seconds: 5),
           snackPosition: SnackPosition.BOTTOM,
@@ -825,7 +779,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       Get.snackbar(
         'Upload Failed',
         errorMsg,
-        backgroundColor: AppColors.surface,
+        backgroundColor: _surfaceColor,
         colorText: Colors.redAccent,
         duration: const Duration(seconds: 5),
         snackPosition: SnackPosition.BOTTOM,
@@ -877,630 +831,634 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isReel = _selectedTab == 1;
-    final canPost = !isUploading && _selectedMedia != null;
+    return Obx(() {
+      final isDark = _isDark;
+      final isReel = _selectedTab == 1;
+      final canPost = !isUploading && _selectedMedia != null;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          Positioned(
-            top: -120,
-            left: -80,
-            child: _GlowBlob(color: AppColors.accent.withOpacity(0.10), size: 320),
-          ),
-          Positioned(
-            bottom: -140,
-            right: -100,
-            child: _GlowBlob(color: AppColors.accent.withOpacity(0.06), size: 360),
-          ),
+      return Scaffold(
+        backgroundColor: _bgColor,
+        body: Stack(
+          children: [
+            if (isDark) ...[
+              Positioned(
+                top: -120,
+                left: -80,
+                child: _GlowBlob(color: AppColors.accent.withValues(alpha: 0.10), size: 320),
+              ),
+              Positioned(
+                bottom: -140,
+                right: -100,
+                child: _GlowBlob(color: AppColors.accent.withValues(alpha: 0.06), size: 360),
+              ),
+            ],
 
-          SafeArea(
-            child: Column(
-              children: [
-                _AppBar(
-                  canPost: canPost,
-                  isUploading: isUploading,
-                  isReel: isReel,
-                  onPost: uploadPost,
-                  onCancel: () {
-                    if (_selectedMedia != null || _captionController.text.isNotEmpty) {
-                      _resetUploadForm();
-                    } else {
-                      if (Navigator.canPop(context)) Navigator.pop(context);
-                    }
-                  },
-                ),
-                // Tabs
-                Padding(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                  child: Container(
-                    height: 50,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _TabItem(
-                          label: 'Post',
-                          icon: Icons.grid_on_rounded,
-                          selected: _selectedTab == 0,
-                          onTap: isUploading
-                              ? () {}
-                              : () async {
-                            await _videoController?.dispose();
-                            _videoController = null;
-                            setState(() {
-                              _selectedTab = 0;
-                              _selectedMedia = null;
-                              _thumbnailFile = null;
-                              _isVideoInitialized = false;
-                              _taggedUsers = [];
-                            });
-                          },
-                        ),
-                        _TabItem(
-                          label: 'Reel',
-                          icon: Icons.play_circle_outline_rounded,
-                          selected: _selectedTab == 1,
-                          onTap: isUploading
-                              ? () {}
-                              : () async {
-                            await _videoController?.dispose();
-                            _videoController = null;
-                            setState(() {
-                              _selectedTab = 1;
-                              _selectedMedia = null;
-                              _thumbnailFile = null;
-                              _isVideoInitialized = false;
-                              _taggedUsers = [];
-                            });
-                          },
-                        ),
-                      ],
+            SafeArea(
+              child: Column(
+                children: [
+                  _AppBar(
+                    canPost: canPost,
+                    isUploading: isUploading,
+                    isReel: isReel,
+                    onPost: uploadPost,
+                    onCancel: () {
+                      if (_selectedMedia != null || _captionController.text.isNotEmpty) {
+                        _resetUploadForm();
+                      } else {
+                        if (Navigator.canPop(context)) Navigator.pop(context);
+                      }
+                    },
+                  ),
+                  // Tabs
+                  Padding(
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                    child: Container(
+                      height: 50,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: _surfaceColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: _borderColor),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _TabItem(
+                            label: 'Post',
+                            icon: Icons.grid_on_rounded,
+                            selected: _selectedTab == 0,
+                            onTap: isUploading
+                                ? () {}
+                                : () async {
+                              await _videoController?.dispose();
+                              _videoController = null;
+                              setState(() {
+                                _selectedTab = 0;
+                                _selectedMedia = null;
+                                _thumbnailFile = null;
+                                _isVideoInitialized = false;
+                                _taggedUsers = [];
+                              });
+                            },
+                          ),
+                          _TabItem(
+                            label: 'Reel',
+                            icon: Icons.play_circle_outline_rounded,
+                            selected: _selectedTab == 1,
+                            onTap: isUploading
+                                ? () {}
+                                : () async {
+                              await _videoController?.dispose();
+                              _videoController = null;
+                              setState(() {
+                                _selectedTab = 1;
+                                _selectedMedia = null;
+                                _thumbnailFile = null;
+                                _isVideoInitialized = false;
+                                _taggedUsers = [];
+                              });
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 14),
+                  const SizedBox(height: 14),
 
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding:
-                    const EdgeInsets.fromLTRB(18, 4, 18, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // ── Media area ──
-                        GestureDetector(
-                          onTap: isUploading
-                              ? null
-                              : (_isVideo && _isVideoInitialized
-                              ? _togglePlayPause
-                              : _showMediaPicker),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOutCubic,
-                            width: double.infinity,
-                            height: isReel ? 480 : 250,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              color: AppColors.surface,
-                              border: Border.all(
-                                color: _selectedMedia != null
-                                    ? AppColors.accent.withOpacity(0.35)
-                                    : AppColors.border,
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding:
+                      const EdgeInsets.fromLTRB(18, 4, 18, 32),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // ── Media area ──
+                          GestureDetector(
+                            onTap: isUploading
+                                ? null
+                                : (_isVideo && _isVideoInitialized
+                                ? _togglePlayPause
+                                : _showMediaPicker),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOutCubic,
+                              width: double.infinity,
+                              height: isReel ? 480 : 250,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(22),
+                                color: _surfaceColor,
+                                border: Border.all(
+                                  color: _selectedMedia != null
+                                      ? AppColors.accent.withValues(alpha: 0.35)
+                                      : _borderColor,
+                                ),
                               ),
+                              clipBehavior: Clip.antiAlias,
+                              child: _selectedMedia != null
+                                  ? (_isVideo
+                                  ? _buildVideoPreview()
+                                  : _buildImagePreview())
+                                  : _buildUploadPlaceholder(isReel),
                             ),
-                            clipBehavior: Clip.antiAlias,
-                            child: _selectedMedia != null
-                                ? (_isVideo
-                                ? _buildVideoPreview()
-                                : _buildImagePreview())
-                                : _buildUploadPlaceholder(isReel),
                           ),
-                        ),
 
-                        const SizedBox(height: 16),
+                          const SizedBox(height: 16),
 
-                        // ── Caption ──
-                        _Panel(
-                          padding: const EdgeInsets.all(14),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
-                                    colors: [AppColors.accent, AppColors.accentDark],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.accent.withOpacity(0.35),
-                                      blurRadius: 14,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: const Icon(Icons.person,
-                                    color: Colors.black, size: 22),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: TextField(
-                                  controller: _captionController,
-                                  maxLines: null,
-                                  minLines: 1,
-                                  enabled: !isUploading,
-                                  cursorColor: AppColors.accent,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      height: 1.4),
-                                  onChanged: (_) => setState(() {}),
-                                  decoration: InputDecoration(
-                                    hintText: isReel
-                                        ? 'Describe your reel…'
-                                        : "What's on your mind?",
-                                    hintStyle: const TextStyle(
-                                      color: AppColors.textDim,
-                                      fontSize: 15,
-                                    ),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding:
-                                    const EdgeInsets.symmetric(vertical: 8),
-                                    counterText: "",
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        // ── Interest dropdown ──
-                        _Panel(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 4),
-                          child: Obx(() {
-                            if (_auth.isLoadingInterests.value) {
-                              return const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 18),
-                                child: Center(
-                                  child: SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2, color: AppColors.accent),
-                                  ),
-                                ),
-                              );
-                            }
-                            final items = _auth.userInterests.isNotEmpty
-                                ? _auth.userInterests
-                                : _auth.interests;
-                            return Row(
+                          // ── Caption ──
+                          _Panel(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  width: 36,
-                                  height: 36,
+                                  width: 40,
+                                  height: 40,
                                   decoration: BoxDecoration(
-                                    color: AppColors.accent.withOpacity(0.12),
-                                    borderRadius: BorderRadius.circular(10),
+                                    shape: BoxShape.circle,
+                                    gradient: const LinearGradient(
+                                      colors: [AppColors.accent, AppColors.accentDark],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.accent.withValues(alpha: 0.35),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
                                   ),
-                                  child: const Icon(Icons.interests_outlined,
-                                      color: AppColors.accent, size: 20),
+                                  child: Icon(Icons.person,
+                                      color: isDark ? Colors.black : Colors.white, size: 22),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      isExpanded: true,
-                                      dropdownColor: AppColors.surfaceHi,
-                                      borderRadius: BorderRadius.circular(12),
-                                      value: _selectedInterestId,
-                                      hint: Text(
-                                        items.isEmpty
-                                            ? 'No interests available'
-                                            : 'Select Interest',
-                                        style: const TextStyle(
-                                          color: AppColors.textDim,
-                                          fontSize: 15,
-                                        ),
+                                  child: TextField(
+                                    controller: _captionController,
+                                    maxLines: null,
+                                    minLines: 1,
+                                    enabled: !isUploading,
+                                    cursorColor: AppColors.accent,
+                                    style: TextStyle(
+                                        color: _textColor,
+                                        fontSize: 15,
+                                        height: 1.4),
+                                    onChanged: (_) => setState(() {}),
+                                    decoration: InputDecoration(
+                                      hintText: isReel
+                                          ? 'Describe your reel…'
+                                          : "What's on your mind?",
+                                      hintStyle: TextStyle(
+                                        color: _textDimColor,
+                                        fontSize: 15,
                                       ),
-                                      icon: const Icon(
-                                          Icons.keyboard_arrow_down_rounded,
-                                          color: AppColors.textMuted),
-                                      style: const TextStyle(
-                                          color: Colors.white, fontSize: 15),
-                                      items: items.map((i) {
-                                        final id =
-                                        (i['_id'] ?? i['id'] ?? '')
-                                            .toString();
-                                        final name = (i['name'] ??
-                                            i['title'] ??
-                                            'Unnamed')
-                                            .toString();
-                                        return DropdownMenuItem<String>(
-                                          value: id,
-                                          child: Text(name,
-                                              style: const TextStyle(
-                                                  color: Colors.white)),
-                                        );
-                                      }).toList(),
-                                      onChanged: isUploading
-                                          ? null
-                                          : (val) {
-                                        final picked = items.firstWhere(
-                                              (e) =>
-                                          (e['_id'] ?? e['id'])
-                                              .toString() ==
-                                              val,
-                                          orElse: () => {},
-                                        );
-                                        setState(() {
-                                          _selectedInterestId = val;
-                                          _selectedInterestName =
-                                              (picked['name'] ??
-                                                  picked['title'] ??
-                                                  '')
-                                                  .toString();
-                                        });
-                                      },
+                                      border: InputBorder.none,
+                                      isDense: true,
+                                      contentPadding:
+                                      const EdgeInsets.symmetric(vertical: 8),
+                                      counterText: "",
                                     ),
                                   ),
                                 ),
                               ],
-                            );
-                          }),
-                        ),
+                            ),
+                          ),
 
-                        const SizedBox(height: 14),
+                          const SizedBox(height: 14),
 
-                        // ── Location Selector ──
-                        _Panel(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                          // ── Interest dropdown ──
+                          _Panel(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 4),
+                            child: Obx(() {
+                              if (_auth.isLoadingInterests.value) {
+                                return const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 18),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: AppColors.accent),
+                                    ),
+                                  ),
+                                );
+                              }
+                              final items = _auth.userInterests.isNotEmpty
+                                  ? _auth.userInterests
+                                  : _auth.interests;
+                              return Row(
                                 children: [
-                                  const Icon(Icons.location_on_rounded,
-                                      color: AppColors.accent, size: 20),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _locationController,
-                                      focusNode: _locationFocusNode,
-                                      enabled: !isUploading,
-                                      cursorColor: AppColors.accent,
-                                      style: const TextStyle(
-                                          color: Colors.white, fontSize: 14),
-                                      onChanged: (val) => _onLocationQueryChanged(val),
-                                      decoration: const InputDecoration(
-                                        hintText: 'Add Location (e.g. Mumbai, India)…',
-                                        hintStyle: TextStyle(
-                                            color: AppColors.textDim, fontSize: 14),
-                                        border: InputBorder.none,
-                                        isDense: true,
-                                        contentPadding:
-                                            EdgeInsets.symmetric(vertical: 6),
-                                      ),
-                                    ),
-                                  ),
-                                  if (_isSearchingLocation)
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 4),
-                                      child: SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.accent,
-                                        ),
-                                      ),
-                                    )
-                                  else if (_locationController.text.isNotEmpty)
-                                    GestureDetector(
-                                      onTap: () {
-                                        _locationController.clear();
-                                        _locationDebounceTimer?.cancel();
-                                        setState(() {
-                                          _locationSuggestions = [];
-                                          _showLocationSuggestions = false;
-                                        });
-                                      },
-                                      child: const Icon(Icons.close_rounded,
-                                          color: Colors.white54, size: 18),
-                                    ),
-                                ],
-                              ),
-                              if (_showLocationSuggestions && _locationController.text.trim().length >= 2) ...[
-                                const SizedBox(height: 6),
-                                if (_locationSuggestions.isNotEmpty)
                                   Container(
-                                    constraints: const BoxConstraints(maxHeight: 180),
-                                    margin: const EdgeInsets.only(top: 4, bottom: 6),
+                                    width: 36,
+                                    height: 36,
                                     decoration: BoxDecoration(
-                                      color: AppColors.surfaceHi,
+                                      color: AppColors.accent.withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: Colors.white12),
                                     ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
-                                      child: ListView.separated(
-                                        shrinkWrap: true,
-                                        padding: EdgeInsets.zero,
-                                        itemCount: _locationSuggestions.length,
-                                        separatorBuilder: (_, __) =>
-                                            const Divider(height: 1, color: Colors.white10),
-                                        itemBuilder: (context, index) {
-                                          final item = _locationSuggestions[index];
-                                          return InkWell(
-                                            onTap: () {
-                                              _locationController.text = item.fullAddress;
-                                              _locationDebounceTimer?.cancel();
-                                              setState(() {
-                                                _locationSuggestions = [];
-                                                _showLocationSuggestions = false;
-                                              });
-                                              FocusScope.of(context).unfocus();
-                                            },
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 12, vertical: 8),
-                                              child: Row(
-                                                children: [
-                                                  const Icon(Icons.location_on_outlined,
-                                                      color: AppColors.accent, size: 16),
-                                                  const SizedBox(width: 8),
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                                      children: [
-                                                        Text(
-                                                          item.title,
-                                                          style: const TextStyle(
-                                                              color: Colors.white,
-                                                              fontSize: 13,
-                                                              fontWeight: FontWeight.w600),
-                                                        ),
-                                                        if (item.subtitle.isNotEmpty)
-                                                          Text(
-                                                            item.subtitle,
-                                                            style: const TextStyle(
-                                                                color: AppColors.textDim,
-                                                                fontSize: 11),
-                                                            maxLines: 1,
-                                                            overflow: TextOverflow.ellipsis,
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  )
-                                else if (!_isSearchingLocation)
-                                  const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 6),
-                                    child: Text(
-                                      'No locations found',
-                                      style: TextStyle(
-                                          color: AppColors.textDim, fontSize: 12),
-                                    ),
+                                    child: const Icon(Icons.interests_outlined,
+                                        color: AppColors.accent, size: 20),
                                   ),
-                              ],
-                              const SizedBox(height: 8),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    'Mumbai',
-                                    'Delhi',
-                                    'Bengaluru',
-                                    'Goa',
-                                    'Dubai',
-                                    'New York'
-                                  ].map((city) {
-                                    final isSelected =
-                                        _locationController.text.contains(city);
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 6),
-                                      child: ChoiceChip(
-                                        label: Text(city,
-                                            style: TextStyle(
-                                                fontSize: 11,
-                                                color: isSelected
-                                                    ? Colors.black
-                                                    : Colors.white70)),
-                                        selected: isSelected,
-                                        selectedColor: AppColors.accent,
-                                        backgroundColor: AppColors.surfaceHi,
-                                        onSelected: (selected) {
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: DropdownButtonHideUnderline(
+                                      child: DropdownButton<String>(
+                                        isExpanded: true,
+                                        dropdownColor: _surfaceHiColor,
+                                        borderRadius: BorderRadius.circular(12),
+                                        value: _selectedInterestId,
+                                        hint: Text(
+                                          items.isEmpty
+                                              ? 'No interests available'
+                                              : 'Select Interest',
+                                          style: TextStyle(
+                                            color: _textDimColor,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                        icon: Icon(
+                                            Icons.keyboard_arrow_down_rounded,
+                                            color: _textMutedColor),
+                                        style: TextStyle(
+                                            color: _textColor, fontSize: 15),
+                                        items: items.map((i) {
+                                          final id =
+                                          (i['_id'] ?? i['id'] ?? '')
+                                              .toString();
+                                          final name = (i['name'] ??
+                                              i['title'] ??
+                                              'Unnamed')
+                                              .toString();
+                                          return DropdownMenuItem<String>(
+                                            value: id,
+                                            child: Text(name,
+                                                style: TextStyle(
+                                                    color: _textColor)),
+                                          );
+                                        }).toList(),
+                                        onChanged: isUploading
+                                            ? null
+                                            : (val) {
+                                          final picked = items.firstWhere(
+                                                (e) =>
+                                            (e['_id'] ?? e['id'])
+                                                .toString() ==
+                                                val,
+                                            orElse: () => {},
+                                          );
                                           setState(() {
-                                            _locationDebounceTimer?.cancel();
-                                            _locationSuggestions = [];
-                                            _showLocationSuggestions = false;
-                                            if (selected) {
-                                              _locationController.text =
-                                                  '$city, India';
-                                            } else {
-                                              _locationController.clear();
-                                            }
+                                            _selectedInterestId = val;
+                                            _selectedInterestName =
+                                                (picked['name'] ??
+                                                    picked['title'] ??
+                                                    '')
+                                                    .toString();
                                           });
                                         },
                                       ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        // ── Options ──
-                        _Panel(
-                          padding: EdgeInsets.zero,
-                          child: Column(
-                            children: [
-                              _OptionTile(
-                                icon: Icons.person_add_alt_1_outlined,
-                                label: _taggedUsers.isNotEmpty
-                                    ? 'Tag People (${_taggedUsers.length})'
-                                    : 'Tag People',
-                                onTap: _openTagPeopleSheet,
-                              ),
-                              if (_taggedUsers.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                                  child: SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: _taggedUsers.map((user) {
-                                        return Container(
-                                          margin: const EdgeInsets.only(right: 6),
-                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.accent.withOpacity(0.18),
-                                            borderRadius: BorderRadius.circular(16),
-                                            border: Border.all(color: AppColors.accent.withOpacity(0.35)),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                '@${user['username']}',
-                                                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
-                                              ),
-                                              const SizedBox(width: 4),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  setState(() {
-                                                    _taggedUsers.remove(user);
-                                                  });
-                                                },
-                                                child: const Icon(Icons.close_rounded, color: Colors.white70, size: 14),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }).toList(),
                                     ),
                                   ),
+                                ],
+                              );
+                            }),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          // ── Location Selector ──
+                          _Panel(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.location_on_rounded,
+                                        color: AppColors.accent, size: 20),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _locationController,
+                                        focusNode: _locationFocusNode,
+                                        enabled: !isUploading,
+                                        cursorColor: AppColors.accent,
+                                        style: TextStyle(
+                                            color: _textColor, fontSize: 14),
+                                        onChanged: (val) => _onLocationQueryChanged(val),
+                                        decoration: InputDecoration(
+                                          hintText: 'Add Location (e.g. Mumbai, India)…',
+                                          hintStyle: TextStyle(
+                                              color: _textDimColor, fontSize: 14),
+                                          border: InputBorder.none,
+                                          isDense: true,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(vertical: 6),
+                                        ),
+                                      ),
+                                    ),
+                                    if (_isSearchingLocation)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 4),
+                                        child: SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppColors.accent,
+                                          ),
+                                        ),
+                                      )
+                                    else if (_locationController.text.isNotEmpty)
+                                      GestureDetector(
+                                        onTap: () {
+                                          _locationController.clear();
+                                          _locationDebounceTimer?.cancel();
+                                          setState(() {
+                                            _locationSuggestions = [];
+                                            _showLocationSuggestions = false;
+                                          });
+                                        },
+                                        child: Icon(Icons.close_rounded,
+                                            color: isDark ? Colors.white54 : Colors.black54, size: 18),
+                                      ),
+                                  ],
                                 ),
-                              const _OptionDivider(),
-                              _OptionTile(
-                                icon: Icons.location_on_outlined,
-                                label: 'Add Location',
-                                onTap: () {
-                                  _locationFocusNode.requestFocus();
-                                },
-                              ),
-                              const _OptionDivider(),
-                              if (_isVideo) ...[
+                                if (_showLocationSuggestions && _locationController.text.trim().length >= 2) ...[
+                                  const SizedBox(height: 6),
+                                  if (_locationSuggestions.isNotEmpty)
+                                    Container(
+                                      constraints: const BoxConstraints(maxHeight: 180),
+                                      margin: const EdgeInsets.only(top: 4, bottom: 6),
+                                      decoration: BoxDecoration(
+                                        color: _surfaceHiColor,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: ListView.separated(
+                                          shrinkWrap: true,
+                                          padding: EdgeInsets.zero,
+                                          itemCount: _locationSuggestions.length,
+                                          separatorBuilder: (_, __) =>
+                                              Divider(height: 1, color: isDark ? Colors.white10 : Colors.grey.shade300),
+                                          itemBuilder: (context, index) {
+                                            final item = _locationSuggestions[index];
+                                            return InkWell(
+                                              onTap: () {
+                                                _locationController.text = item.fullAddress;
+                                                _locationDebounceTimer?.cancel();
+                                                setState(() {
+                                                  _locationSuggestions = [];
+                                                  _showLocationSuggestions = false;
+                                                });
+                                                FocusScope.of(context).unfocus();
+                                              },
+                                              child: Padding(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 12, vertical: 8),
+                                                child: Row(
+                                                  children: [
+                                                    const Icon(Icons.location_on_outlined,
+                                                        color: AppColors.accent, size: 16),
+                                                    const SizedBox(width: 8),
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Text(
+                                                            item.title,
+                                                            style: TextStyle(
+                                                                color: _textColor,
+                                                                fontSize: 13,
+                                                                fontWeight: FontWeight.w600),
+                                                          ),
+                                                          if (item.subtitle.isNotEmpty)
+                                                            Text(
+                                                              item.subtitle,
+                                                              style: TextStyle(
+                                                                  color: _textDimColor,
+                                                                  fontSize: 11),
+                                                              maxLines: 1,
+                                                              overflow: TextOverflow.ellipsis,
+                                                            ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    )
+                                  else if (!_isSearchingLocation)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      child: Text(
+                                        'No locations found',
+                                        style: TextStyle(
+                                            color: _textDimColor, fontSize: 12),
+                                      ),
+                                    ),
+                                ],
+                                const SizedBox(height: 8),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      'Mumbai',
+                                      'Delhi',
+                                      'Bengaluru',
+                                      'Goa',
+                                      'Dubai',
+                                      'New York'
+                                    ].map((city) {
+                                      final isSelected =
+                                          _locationController.text.contains(city);
+                                      return Padding(
+                                        padding: const EdgeInsets.only(right: 6),
+                                        child: ChoiceChip(
+                                          label: Text(city,
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: isSelected
+                                                      ? Colors.black
+                                                      : (isDark ? Colors.white70 : Colors.grey.shade800))),
+                                          selected: isSelected,
+                                          selectedColor: AppColors.accent,
+                                          backgroundColor: _surfaceHiColor,
+                                          onSelected: (selected) {
+                                            setState(() {
+                                              _locationDebounceTimer?.cancel();
+                                              _locationSuggestions = [];
+                                              _showLocationSuggestions = false;
+                                              if (selected) {
+                                                _locationController.text =
+                                                    '$city, India';
+                                              } else {
+                                                _locationController.clear();
+                                              }
+                                            });
+                                          },
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 14),
+
+                          // ── Options ──
+                          _Panel(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
                                 _OptionTile(
-                                  icon: Icons.music_note_outlined,
-                                  label: _videoEditResult?.music != null
-                                      ? 'Music: ${_videoEditResult!.music!.title}'
-                                      : 'Add Music',
+                                  icon: Icons.person_add_alt_1_outlined,
+                                  label: _taggedUsers.isNotEmpty
+                                      ? 'Tag People (${_taggedUsers.length})'
+                                      : 'Tag People',
+                                  onTap: _openTagPeopleSheet,
+                                ),
+                                if (_taggedUsers.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: _taggedUsers.map((user) {
+                                          return Container(
+                                            margin: const EdgeInsets.only(right: 6),
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.accent.withValues(alpha: 0.18),
+                                              borderRadius: BorderRadius.circular(16),
+                                              border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  '@${user['username']}',
+                                                  style: TextStyle(color: _textColor, fontSize: 12, fontWeight: FontWeight.w600),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    setState(() {
+                                                      _taggedUsers.remove(user);
+                                                    });
+                                                  },
+                                                  child: Icon(Icons.close_rounded, color: isDark ? Colors.white70 : Colors.black54, size: 14),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                  ),
+                                const _OptionDivider(),
+                                _OptionTile(
+                                  icon: Icons.location_on_outlined,
+                                  label: 'Add Location',
+                                  onTap: () {
+                                    _locationFocusNode.requestFocus();
+                                  },
+                                ),
+                                const _OptionDivider(),
+                                if (_isVideo) ...[
+                                  _OptionTile(
+                                    icon: Icons.music_note_outlined,
+                                    label: _videoEditResult?.music != null
+                                        ? 'Music: ${_videoEditResult!.music!.title}'
+                                        : 'Add Music',
+                                    onTap: _openMediaEditor,
+                                  ),
+                                  const _OptionDivider(),
+                                ],
+                                _OptionTile(
+                                  icon: Icons.closed_caption_outlined,
+                                  label: _videoEditResult?.textOverlays.isNotEmpty == true
+                                      ? 'Text Overlays (${_videoEditResult!.textOverlays.length})'
+                                      : 'Add Text / Overlays',
                                   onTap: _openMediaEditor,
                                 ),
                                 const _OptionDivider(),
+                                _OptionTile(
+                                  icon: Icons.auto_awesome_outlined,
+                                  label: _videoEditResult != null
+                                      ? 'Edit ${_isVideo ? 'Clip' : 'Photo'} (Filter: ${_videoEditResult!.filter.name})'
+                                      : 'Edit ${_isVideo ? 'Clip' : 'Photo'} & Filters ✨',
+                                  onTap: _openMediaEditor,
+                                ),
+                                const _OptionDivider(),
+                                _OptionTile(
+                                  icon: Icons.tune_rounded,
+                                  label: 'Advanced Settings',
+                                  onTap: () {},
+                                ),
                               ],
-                              _OptionTile(
-                                icon: Icons.closed_caption_outlined,
-                                label: _videoEditResult?.textOverlays.isNotEmpty == true
-                                    ? 'Text Overlays (${_videoEditResult!.textOverlays.length})'
-                                    : 'Add Text / Overlays',
-                                onTap: _openMediaEditor,
-                              ),
-                              const _OptionDivider(),
-                              _OptionTile(
-                                icon: Icons.auto_awesome_outlined,
-                                label: _videoEditResult != null
-                                    ? 'Edit ${_isVideo ? 'Clip' : 'Photo'} (Filter: ${_videoEditResult!.filter.name})'
-                                    : 'Edit ${_isVideo ? 'Clip' : 'Photo'} & Filters ✨',
-                                onTap: _openMediaEditor,
-                              ),
-                              const _OptionDivider(),
-                              _OptionTile(
-                                icon: Icons.tune_rounded,
-                                label: 'Advanced Settings',
-                                onTap: () {},
-
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
 
-          if (isUploading)
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                child: Container(
-                  color: Colors.black.withOpacity(0.55),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3,
-                            valueColor:
-                            const AlwaysStoppedAnimation<Color>(AppColors.accent),
+            if (isUploading)
+              Positioned.fill(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                  child: Container(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 56,
+                            height: 56,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              valueColor:
+                              AlwaysStoppedAnimation<Color>(AppColors.accent),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          isReel ? 'Uploading Reel…' : 'Posting…',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                          const SizedBox(height: 18),
+                          Text(
+                            isReel ? 'Uploading Reel…' : 'Posting…',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          "Don't close this screen",
-                          style: TextStyle(color: AppColors.textDim, fontSize: 13),
-                        ),
-                      ],
+                          const SizedBox(height: 6),
+                          const Text(
+                            "Don't close this screen",
+                            style: TextStyle(color: AppColors.textDim, fontSize: 13),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 
   // ───────────────────────────── Previews ─────────────────────────────
@@ -1560,7 +1518,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                         color: item.bgMode == 1
                             ? item.bgColor
                             : item.bgMode == 2
-                                ? item.bgColor.withOpacity(0.4)
+                                ? item.bgColor.withValues(alpha: 0.4)
                                 : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: item.bgMode == 3 ? Border.all(color: item.textColor, width: 2) : null,
@@ -1610,7 +1568,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.7),
+                  Colors.black.withValues(alpha: 0.7),
                   Colors.transparent,
                 ],
               ),
@@ -1624,7 +1582,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.65),
+                color: Colors.black.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.accent, width: 1.0),
               ),
@@ -1654,7 +1612,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  Colors.black.withOpacity(0.75),
+                  Colors.black.withValues(alpha: 0.75),
                   Colors.transparent,
                 ],
               ),
@@ -1677,7 +1635,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.accent.withOpacity(0.4),
+                      color: AppColors.accent.withValues(alpha: 0.4),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -1716,8 +1674,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   height: 62,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.black.withOpacity(0.55),
-                    border: Border.all(color: AppColors.accent.withOpacity(0.5), width: 1.5),
+                    color: Colors.black.withValues(alpha: 0.55),
+                    border: Border.all(color: AppColors.accent.withValues(alpha: 0.5), width: 1.5),
                   ),
                   child: const Icon(Icons.play_arrow_rounded,
                       color: Colors.white, size: 34),
@@ -1744,7 +1702,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: progress.clamp(0.0, 1.0),
-                      backgroundColor: Colors.white.withOpacity(0.18),
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
                       valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accent),
                       minHeight: 3,
                     ),
@@ -1784,6 +1742,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   Widget _buildUploadPlaceholder(bool isReel) {
+    final isDark = _isDark;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -1792,8 +1751,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           height: 72,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.accent.withOpacity(0.12),
-            border: Border.all(color: AppColors.accent.withOpacity(0.35)),
+            color: AppColors.accent.withValues(alpha: 0.12),
+            border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
           ),
           child: Icon(
             isReel
@@ -1806,8 +1765,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         const SizedBox(height: 14),
         Text(
           isReel ? 'Upload your reel' : 'Upload a photo or video',
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black87,
             fontSize: 16,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
@@ -1818,7 +1777,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           isReel
               ? 'Short videos up to 2 minutes'
               : 'Tap to select from gallery or camera',
-          style: const TextStyle(color: AppColors.textDim, fontSize: 13),
+          style: TextStyle(color: _textDimColor, fontSize: 13),
         ),
         if (isReel) ...[
           const SizedBox(height: 16),
@@ -1826,7 +1785,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.accent.withOpacity(0.4)),
+              border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
             ),
             child: const Text(
               'Max 120 sec · MP4 / MOV',
@@ -1848,6 +1807,28 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     return '$m:$s';
   }
 }
+
+class _GlowBlob extends StatelessWidget {
+  final Color color;
+  final double size;
+
+  const _GlowBlob({required this.color, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
 class _AppBar extends StatelessWidget {
   final bool canPost;
   final bool isUploading;
@@ -1863,23 +1844,30 @@ class _AppBar extends StatelessWidget {
     required this.onCancel,
   });
 
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = _isDark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
           IconButton(
             onPressed: isUploading ? null : onCancel,
-            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+            icon: Icon(Icons.close_rounded, color: isDark ? Colors.white : Colors.black87, size: 28),
             splashRadius: 24,
           ),
           Expanded(
             child: Center(
               child: Text(
                 isReel ? 'Create Reel' : 'Create Post',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black87,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
@@ -1898,14 +1886,14 @@ class _AppBar extends StatelessWidget {
                 gradient: canPost
                     ? const LinearGradient(colors: [AppColors.accent, AppColors.accentDark])
                     : null,
-                color: canPost ? null : AppColors.surface,
+                color: canPost ? null : (isDark ? AppColors.surface : Colors.grey.shade200),
                 border: Border.all(
-                  color: canPost ? Colors.transparent : AppColors.border,
+                  color: canPost ? Colors.transparent : (isDark ? AppColors.border : Colors.grey.shade300),
                 ),
                 boxShadow: canPost
                     ? [
                   BoxShadow(
-                    color: AppColors.accent.withOpacity(0.35),
+                    color: AppColors.accent.withValues(alpha: 0.35),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -1915,7 +1903,7 @@ class _AppBar extends StatelessWidget {
               child: Text(
                 'Post',
                 style: TextStyle(
-                  color: canPost ? Colors.black : AppColors.textDim,
+                  color: canPost ? Colors.black : (isDark ? AppColors.textDim : Colors.grey.shade600),
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   letterSpacing: 0.1,
@@ -1942,8 +1930,15 @@ class _TabItem extends StatelessWidget {
     required this.onTap,
   });
 
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = _isDark;
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -1959,7 +1954,7 @@ class _TabItem extends StatelessWidget {
             boxShadow: selected
                 ? [
               BoxShadow(
-                color: AppColors.accent.withOpacity(0.28),
+                color: AppColors.accent.withValues(alpha: 0.28),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -1970,12 +1965,12 @@ class _TabItem extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon,
-                  color: selected ? Colors.black : AppColors.textMuted, size: 18),
+                  color: selected ? Colors.black : (isDark ? AppColors.textMuted : Colors.grey.shade700), size: 18),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: TextStyle(
-                  color: selected ? Colors.black : AppColors.textMuted,
+                  color: selected ? Colors.black : (isDark ? AppColors.textMuted : Colors.grey.shade700),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.1,
@@ -1994,14 +1989,21 @@ class _Panel extends StatelessWidget {
   final EdgeInsets padding;
   const _Panel({required this.child, this.padding = EdgeInsets.zero});
 
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = _isDark;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
+        color: isDark ? AppColors.surface : Colors.grey.shade100,
+        border: Border.all(color: isDark ? AppColors.border : Colors.grey.shade300),
       ),
       child: child,
     );
@@ -2010,9 +2012,16 @@ class _Panel extends StatelessWidget {
 
 class _OptionDivider extends StatelessWidget {
   const _OptionDivider();
+
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
   @override
   Widget build(BuildContext context) =>
-      Container(height: 1, color: AppColors.border);
+      Container(height: 1, color: _isDark ? AppColors.border : Colors.grey.shade300);
 }
 
 class _OptionTile extends StatelessWidget {
@@ -2026,8 +2035,15 @@ class _OptionTile extends StatelessWidget {
     required this.onTap,
   });
 
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = _isDark;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -2039,7 +2055,7 @@ class _OptionTile extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.accent.withOpacity(0.12),
+                color: AppColors.accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, color: AppColors.accent, size: 20),
@@ -2048,15 +2064,15 @@ class _OptionTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black87,
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
-                color: AppColors.textDim, size: 22),
+            Icon(Icons.chevron_right_rounded,
+                color: isDark ? AppColors.textDim : Colors.grey.shade600, size: 22),
           ],
         ),
       ),
@@ -2075,8 +2091,15 @@ class _BottomSheetOption extends StatelessWidget {
     required this.onTap,
   });
 
+  bool get _isDark {
+    return Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = _isDark;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -2087,7 +2110,7 @@ class _BottomSheetOption extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: AppColors.accent.withOpacity(0.12),
+                color: AppColors.accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: AppColors.accent, size: 22),
@@ -2095,8 +2118,8 @@ class _BottomSheetOption extends StatelessWidget {
             const SizedBox(width: 14),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
@@ -2122,9 +2145,9 @@ class _ChangeChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.55),
+            color: Colors.black.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.accent.withOpacity(0.4)),
+            border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
           ),
           child: const Row(
             children: [
@@ -2138,26 +2161,6 @@ class _ChangeChip extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _GlowBlob extends StatelessWidget {
-  final Color color;
-  final double size;
-  const _GlowBlob({required this.color, required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(color: color, blurRadius: size * 0.8, spreadRadius: 0),
-        ],
       ),
     );
   }

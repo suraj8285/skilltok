@@ -15,6 +15,7 @@ import '../../api_Constant/api_Constant.dart';
 import '../widgets/comments_sheet.dart';
 import '../../widgets/tagged_users_sheet.dart';
 import 'profile_screen.dart';
+import '../../core/controllers/theme_controller.dart';
 
 class VideoReelScreen extends StatefulWidget {
   final List<Map<String, dynamic>> videos;
@@ -462,78 +463,84 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_videos.isEmpty) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Text('No videos yet',
-              style: TextStyle(color: Colors.white54, fontSize: 16)),
-        ),
-      );
-    }
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            scrollDirection: Axis.vertical,
-            itemCount: _videos.length,
-            onPageChanged: _onPageChanged,
-            itemBuilder: (context, index) => RepaintBoundary(child: _buildReelPage(index)),
+      if (_videos.isEmpty) {
+        return Scaffold(
+          backgroundColor: isDark ? Colors.black : Colors.white,
+          body: Center(
+            child: Text('No videos yet',
+                style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 16)),
           ),
+        );
+      }
 
-          // ── TOP HEADER (Instagram Style) ──────────────────────────
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: EdgeInsets.only(
-                top: MediaQuery.of(context).padding.top + 8,
-                bottom: 12,
-              ),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.6, 1.0],
-                  colors: [
-                    Colors.black.withOpacity(0.8),
-                    Colors.black.withOpacity(0.4),
-                    Colors.transparent,
+      return Scaffold(
+        backgroundColor: isDark ? Colors.black : Colors.white,
+        body: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              scrollDirection: Axis.vertical,
+              itemCount: _videos.length,
+              onPageChanged: _onPageChanged,
+              itemBuilder: (context, index) => RepaintBoundary(child: _buildReelPage(index)),
+            ),
+
+            // ── TOP HEADER (Instagram Style) ──────────────────────────
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.of(context).padding.top + 8,
+                  bottom: 12,
+                ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.6, 1.0],
+                    colors: [
+                      Colors.black.withOpacity(0.8),
+                      Colors.black.withOpacity(0.4),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                          color: Colors.white, size: 24),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const Expanded(
+                      child: Text(
+                        'Posts',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                        ),
+                        textAlign: TextAlign.left,
+                      ),
+                    ),
+                    const SizedBox(width: 52),
                   ],
                 ),
               ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white, size: 24),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'Posts',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                      ),
-                      textAlign: TextAlign.left,
-                    ),
-                  ),
-                  const SizedBox(width: 52),
-                ],
-              ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildReelPage(int index) {

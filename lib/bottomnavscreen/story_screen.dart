@@ -302,9 +302,13 @@ class StoryScreenState extends State<StoryScreen> {
   }
 
   Future<void> _pickAndUploadStory() async {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+
     final choice = await showModalBottomSheet<_PickChoice>(
       context: context,
-      backgroundColor: Colors.grey.shade900,
+      backgroundColor: isDark ? Colors.grey.shade900 : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -313,23 +317,23 @@ class StoryScreenState extends State<StoryScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.camera_alt, color: Colors.white),
-              title: const Text('Photo - Camera', style: TextStyle(color: Colors.white)),
+              leading: Icon(Icons.camera_alt, color: isDark ? Colors.white : Colors.black87),
+              title: Text('Photo - Camera', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
               onTap: () => Navigator.pop(ctx, _PickChoice(ImageSource.camera, isVideo: false)),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library, color: Colors.white),
-              title: const Text('Photo - Gallery', style: TextStyle(color: Colors.white)),
+              leading: Icon(Icons.photo_library, color: isDark ? Colors.white : Colors.black87),
+              title: Text('Photo - Gallery', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
               onTap: () => Navigator.pop(ctx, _PickChoice(ImageSource.gallery, isVideo: false)),
             ),
             ListTile(
-              leading: const Icon(Icons.videocam, color: Colors.white),
-              title: const Text('Video - Camera', style: TextStyle(color: Colors.white)),
+              leading: Icon(Icons.videocam, color: isDark ? Colors.white : Colors.black87),
+              title: Text('Video - Camera', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
               onTap: () => Navigator.pop(ctx, _PickChoice(ImageSource.camera, isVideo: true)),
             ),
             ListTile(
-              leading: const Icon(Icons.video_library, color: Colors.white),
-              title: const Text('Video - Gallery', style: TextStyle(color: Colors.white)),
+              leading: Icon(Icons.video_library, color: isDark ? Colors.white : Colors.black87),
+              title: Text('Video - Gallery', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
               onTap: () => Navigator.pop(ctx, _PickChoice(ImageSource.gallery, isVideo: true)),
             ),
           ],

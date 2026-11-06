@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../api_Constant/api_Constant.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/like_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../mainapp/profile_screen.dart';
 
 class CommentsSheet extends StatefulWidget {
@@ -312,148 +313,162 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      initialChildSize: 0.7,
-      minChildSize: 0.4,
-      maxChildSize: 0.95,
-      builder: (_, scrollController) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xff141418),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          ),
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '${_comments.length} Comments',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Divider(color: Colors.white10, height: 1),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(color: _accent))
-                    : _comments.isEmpty
-                        ? const Center(
-                            child: Text('Be the first to comment',
-                                style: TextStyle(
-                                    color: Colors.white54, fontSize: 14)),
-                          )
-                        : ListView.builder(
-                            controller: scrollController,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            itemCount: _comments.length,
-                            itemBuilder: (_, i) => _buildCommentTile(i),
-                          ),
-              ),
-              const Divider(color: Colors.white10, height: 1),
-              if (_replyToUsername != null)
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+
+      return DraggableScrollableSheet(
+        initialChildSize: 0.7,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        builder: (_, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xff141418) : Colors.white,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  color: Colors.white.withAlpha(13),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.white24 : Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${_comments.length} Comments',
+                  style: TextStyle(
+                    color: isDark ? Colors.white : Colors.black87,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Divider(color: isDark ? Colors.white10 : Colors.grey.shade300, height: 1),
+                Expanded(
+                  child: _loading
+                      ? const Center(
+                          child: CircularProgressIndicator(color: _accent))
+                      : _comments.isEmpty
+                          ? Center(
+                              child: Text('Be the first to comment',
+                                  style: TextStyle(
+                                      color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 14)),
+                            )
+                          : ListView.builder(
+                              controller: scrollController,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              itemCount: _comments.length,
+                              itemBuilder: (_, i) => _buildCommentTile(i, isDark),
+                            ),
+                ),
+                Divider(color: isDark ? Colors.white10 : Colors.grey.shade300, height: 1),
+                if (_replyToUsername != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    color: isDark ? Colors.white.withAlpha(13) : Colors.grey.shade100,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.reply, color: _accent, size: 16),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Replying to @$_replyToUsername',
+                          style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 12, fontWeight: FontWeight.w500),
+                        ),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            _replyToCommentId = null;
+                            _replyToUsername = null;
+                          }),
+                          child: Icon(Icons.close, color: isDark ? Colors.white54 : Colors.grey.shade600, size: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 12,
+                    top: 10,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 12,
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.reply, color: _accent, size: 16),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Replying to @$_replyToUsername',
-                        style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
+                      Expanded(
+                        child: TextField(
+                          controller: _commentCtrl,
+                          focusNode: _commentFocus,
+                          enabled: Get.find<AuthController>().isLoggedIn,
+                          style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+                          maxLines: null,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: InputDecoration(
+                            hintText: Get.find<AuthController>().isLoggedIn
+                                ? (_replyToUsername != null
+                                    ? 'Reply to @$_replyToUsername...'
+                                    : 'Add a comment...')
+                                : 'Login to comment...',
+                            hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey.shade500),
+                            filled: true,
+                            fillColor: isDark ? Colors.white.withAlpha(15) : Colors.grey.shade100,
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 12),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(28),
+                              borderSide: BorderSide(
+                                color: isDark ? Colors.transparent : Colors.grey.shade300,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(28),
+                              borderSide: BorderSide(
+                                color: isDark ? Colors.transparent : Colors.grey.shade300,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: () => setState(() {
-                          _replyToCommentId = null;
-                          _replyToUsername = null;
-                        }),
-                        child: const Icon(Icons.close, color: Colors.white54, size: 16),
-                      ),
+                      if (Get.find<AuthController>().isLoggedIn) ...[
+                        const SizedBox(width: 10),
+                        GestureDetector(
+                          onTap: _postComment,
+                          child: Container(
+                            padding: const EdgeInsets.all(11),
+                            decoration: const BoxDecoration(
+                              color: _accent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: _posting
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.black,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.arrow_upward_rounded,
+                                    color: Colors.black, size: 20),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 12,
-                  top: 10,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 12,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _commentCtrl,
-                        focusNode: _commentFocus,
-                        enabled: Get.find<AuthController>().isLoggedIn,
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 14),
-                        maxLines: null,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          hintText: Get.find<AuthController>().isLoggedIn
-                              ? (_replyToUsername != null
-                                  ? 'Reply to @$_replyToUsername...'
-                                  : 'Add a comment...')
-                              : 'Login to comment...',
-                          hintStyle: const TextStyle(color: Colors.white38),
-                          filled: true,
-                          fillColor: Colors.white.withAlpha(15),
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 18, vertical: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(28),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (Get.find<AuthController>().isLoggedIn) ...[
-                      const SizedBox(width: 10),
-                      GestureDetector(
-                        onTap: _postComment,
-                        child: Container(
-                          padding: const EdgeInsets.all(11),
-                          decoration: const BoxDecoration(
-                            color: _accent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: _posting
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.black,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.arrow_upward_rounded,
-                                  color: Colors.black, size: 20),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+              ],
+            ),
+          );
+        },
+      );
+    });
   }
 
   void _openAuthorProfile(String authorId) {
@@ -467,7 +482,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     );
   }
 
-  Widget _buildCommentTile(int index) {
+  Widget _buildCommentTile(int index, bool isDark) {
     final comment = _comments[index];
     final username = (comment['username'] ?? comment['user_name'] ?? 'User').toString();
     final avatar = (comment['avatar_url'] ?? comment['avatarUrl'] ?? comment['avatar'] ?? '').toString();
@@ -498,11 +513,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
             onTap: () => _openAuthorProfile(commentUserId),
             child: CircleAvatar(
               radius: parentId != null ? 13 : 16,
-              backgroundColor: Colors.grey[800],
+              backgroundColor: isDark ? Colors.grey[800]! : Colors.grey.shade300,
               backgroundImage:
                   avatar.isNotEmpty ? NetworkImage(avatar) : null,
               child: avatar.isEmpty
-                  ? Icon(Icons.person, color: Colors.white, size: parentId != null ? 15 : 18)
+                  ? Icon(Icons.person, color: isDark ? Colors.white : Colors.grey.shade700, size: parentId != null ? 15 : 18)
                   : null,
             ),
           ),
@@ -518,7 +533,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       child: Text(
                         username,
                         style: TextStyle(
-                          color: Colors.white70,
+                          color: isDark ? Colors.white70 : Colors.black87,
                           fontSize: parentId != null ? 12 : 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -528,8 +543,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       const SizedBox(width: 6),
                       Text(
                         createdAt,
-                        style: const TextStyle(
-                            color: Colors.white38, fontSize: 11),
+                        style: TextStyle(
+                            color: isDark ? Colors.white38 : Colors.grey.shade500, fontSize: 11),
                       ),
                     ]
                   ],
@@ -538,7 +553,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 Text(
                   content,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : Colors.black87,
                     fontSize: parentId != null ? 13 : 14,
                     height: 1.3,
                   ),
@@ -548,10 +563,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   children: [
                     GestureDetector(
                       onTap: () => _startReply(commentId, username),
-                      child: const Text(
+                      child: Text(
                         'Reply',
                         style: TextStyle(
-                          color: Colors.white54,
+                          color: isDark ? Colors.white54 : Colors.grey.shade600,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -561,9 +576,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       const SizedBox(width: 16),
                       GestureDetector(
                         onTap: () => _deleteComment(commentId, index),
-                        child: const Icon(
+                        child: Icon(
                           Icons.delete_outline,
-                          color: Colors.white38,
+                          color: isDark ? Colors.white38 : Colors.grey.shade500,
                           size: 16,
                         ),
                       ),
@@ -580,7 +595,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
               children: [
                 Icon(
                   isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: isLiked ? Colors.red : Colors.white38,
+                  color: isLiked ? Colors.red : (isDark ? Colors.white38 : Colors.grey.shade500),
                   size: 18,
                 ),
                 if (likesCount > 0)
@@ -588,7 +603,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       likesCount.toString(),
-                      style: const TextStyle(color: Colors.white38,fontSize: 10),
+                      style: TextStyle(color: isDark ? Colors.white38 : Colors.grey.shade500, fontSize: 10),
                     ),
                   ),
               ],
