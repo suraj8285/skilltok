@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/auth_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../core/services/auth_service.dart';
 import '../../routes/app_routes.dart';
 import '../communities/communities_screen.dart';
@@ -114,53 +115,59 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.black,
-      child: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
-          color: AppColors.accent,
-          backgroundColor: AppColors.surface,
-          onRefresh: loadVideos,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-            slivers: [
-              SliverToBoxAdapter(child: _buildHeader(context)),
-              SliverToBoxAdapter(child: _buildPerformanceOverview()),
-              SliverToBoxAdapter(child: _buildUploadBanner()),
-              SliverToBoxAdapter(child: _buildCommunityBanner()),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'My Uploaded Videos (${_myVideos.length})',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+
+      return Container(
+        color: isDark ? Colors.black : Colors.white,
+        child: SafeArea(
+          bottom: false,
+          child: RefreshIndicator(
+            color: AppColors.accent,
+            backgroundColor: isDark ? AppColors.surface : Colors.white,
+            onRefresh: loadVideos,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+              slivers: [
+                SliverToBoxAdapter(child: _buildHeader(context, isDark)),
+                SliverToBoxAdapter(child: _buildPerformanceOverview(isDark)),
+                SliverToBoxAdapter(child: _buildUploadBanner(isDark)),
+                SliverToBoxAdapter(child: _buildCommunityBanner(isDark)),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'My Uploaded Videos (${_myVideos.length})',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.refresh_rounded, color: Colors.white54, size: 20),
-                        onPressed: loadVideos,
-                      ),
-                    ],
+                        IconButton(
+                          icon: Icon(Icons.refresh_rounded, color: isDark ? Colors.white54 : Colors.grey.shade600, size: 20),
+                          onPressed: loadVideos,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              _buildVideosGridSliver(),
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
-            ],
+                _buildVideosGridSliver(isDark),
+                const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, bool isDark) {
     String username = 'Creator';
     if (Get.isRegistered<AuthController>()) {
       final name = Get.find<AuthController>().username.value;
@@ -177,7 +184,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceCard,
+                  color: isDark ? AppColors.surfaceCard : Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Image.asset(
@@ -193,10 +200,10 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                 children: [
                   Row(
                     children: [
-                      const Text(
+                      Text(
                         'SkillTok',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: isDark ? Colors.white : Colors.black87,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),
@@ -224,8 +231,8 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                   ),
                   Text(
                     '@$username',
-                    style: const TextStyle(
-                      color: Colors.white54,
+                    style: TextStyle(
+                      color: isDark ? Colors.white54 : Colors.grey.shade600,
                       fontSize: 12,
                     ),
                   ),
@@ -241,10 +248,10 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                 child: Container(
                   padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
+                    color: isDark ? AppColors.surfaceCard : Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 20),
+                  child: Icon(Icons.notifications_none_rounded, color: isDark ? Colors.white : Colors.black87, size: 20),
                 ),
               ),
               const SizedBox(width: 8),
@@ -268,17 +275,17 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                     ),
                     child: CircleAvatar(
                       radius: 16,
-                      backgroundColor: Colors.grey.shade800,
+                      backgroundColor: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
                       backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                       child: avatarUrl.isEmpty
-                          ? const Icon(Icons.person, color: Colors.white, size: 16)
+                          ? Icon(Icons.person, color: isDark ? Colors.white : Colors.black87, size: 16)
                           : null,
                     ),
                   );
                 }),
               ),
               const SizedBox(width: 8),
-              _buildMenuButton(context),
+              _buildMenuButton(context, isDark),
             ],
           ),
         ],
@@ -286,13 +293,13 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildMenuButton(BuildContext context) {
+  Widget _buildMenuButton(BuildContext context, bool isDark) {
     return PopupMenuButton<String>(
-      color: AppColors.surfaceMenu,
+      color: isDark ? AppColors.surfaceMenu : Colors.white,
       elevation: 12,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Colors.white10),
+        side: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300),
       ),
       offset: const Offset(0, 45),
       onSelected: (value) async {
@@ -333,27 +340,27 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
         }
       },
       itemBuilder: (context) => [
-        _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen),
+        _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen, isDark),
         const PopupMenuDivider(),
-        _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent),
+        _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent, isDark),
         const PopupMenuDivider(),
-        _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent),
+        _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent, isDark),
         const PopupMenuDivider(),
-        _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold),
+        _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold, isDark),
         const PopupMenuDivider(),
-        _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen),
+        _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen, isDark),
         const PopupMenuDivider(),
-        _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent),
+        _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent, isDark),
         const PopupMenuDivider(),
-        _menuItem("logout", Icons.logout, "Logout", AppColors.error, textColor: AppColors.error),
+        _menuItem("logout", Icons.logout, "Logout", AppColors.error, isDark, textColor: AppColors.error),
       ],
       child: Container(
         padding: const EdgeInsets.all(11),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: isDark ? AppColors.surfaceCard : Colors.grey.shade200,
           borderRadius: BorderRadius.circular(13),
         ),
-        child: const Icon(Icons.menu_rounded, color: Colors.white, size: 18),
+        child: Icon(Icons.menu_rounded, color: isDark ? Colors.white : Colors.black87, size: 18),
       ),
     );
   }
@@ -362,9 +369,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     String value,
     IconData icon,
     String label,
-    Color iconColor, {
-    Color textColor = Colors.white,
+    Color iconColor,
+    bool isDark, {
+    Color? textColor,
   }) {
+    final resolvedTextColor = textColor ?? (isDark ? Colors.white : Colors.black87);
     return PopupMenuItem<String>(
       value: value,
       child: Row(
@@ -378,7 +387,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
             child: Icon(icon, color: iconColor, size: 18),
           ),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: textColor, fontWeight: FontWeight.w500)),
+          Text(label, style: TextStyle(color: resolvedTextColor, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -434,18 +443,18 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildPerformanceOverview() {
+  Widget _buildPerformanceOverview(bool isDark) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white10),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
+              color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.04),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -458,10 +467,10 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               children: [
                 const Icon(Icons.analytics_outlined, color: AppColors.accent, size: 18),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'Channel Analytics',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : Colors.black87,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -471,11 +480,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
             const SizedBox(height: 16),
             Row(
               children: [
-                _buildStatColumn('Total Videos', _formatNumber(_myVideos.length), Icons.video_collection_outlined),
-                _buildDivider(),
-                _buildStatColumn('Total Views', _formatNumber(_totalViews), Icons.remove_red_eye_outlined),
-                _buildDivider(),
-                _buildStatColumn('Total Likes', _formatNumber(_totalLikes), Icons.favorite_border_rounded),
+                _buildStatColumn('Total Videos', _formatNumber(_myVideos.length), Icons.video_collection_outlined, isDark),
+                _buildDivider(isDark),
+                _buildStatColumn('Total Views', _formatNumber(_totalViews), Icons.remove_red_eye_outlined, isDark),
+                _buildDivider(isDark),
+                _buildStatColumn('Total Likes', _formatNumber(_totalLikes), Icons.favorite_border_rounded, isDark),
               ],
             ),
           ],
@@ -484,24 +493,24 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(bool isDark) {
     return Container(
       width: 1,
       height: 38,
-      color: Colors.white12,
+      color: isDark ? Colors.white12 : Colors.grey.shade300,
     );
   }
 
-  Widget _buildStatColumn(String label, String value, IconData icon) {
+  Widget _buildStatColumn(String label, String value, IconData icon, bool isDark) {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: Colors.white38, size: 18),
+          Icon(icon, color: isDark ? Colors.white38 : Colors.grey.shade600, size: 18),
           const SizedBox(height: 6),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: isDark ? Colors.white : Colors.black87,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -509,8 +518,8 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white54,
+            style: TextStyle(
+              color: isDark ? Colors.white54 : Colors.grey.shade600,
               fontSize: 11,
             ),
           ),
@@ -519,7 +528,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildUploadBanner() {
+  Widget _buildUploadBanner(bool isDark) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: GestureDetector(
@@ -585,18 +594,18 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildCommunityBanner() {
+  Widget _buildCommunityBanner(bool isDark) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white10),
+          border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -616,23 +625,23 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                   child: const Icon(Icons.groups_2_rounded, color: AppColors.accent, size: 22),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Creator Communities',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: isDark ? Colors.white : Colors.black87,
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'View & manage communities or build a new one',
                         style: TextStyle(
-                          color: Colors.white54,
+                          color: isDark ? Colors.white54 : Colors.grey.shade600,
                           fontSize: 12,
                         ),
                       ),
@@ -647,8 +656,8 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white24),
+                      foregroundColor: isDark ? Colors.white : Colors.black87,
+                      side: BorderSide(color: isDark ? Colors.white24 : Colors.grey.shade400),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
@@ -693,7 +702,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildVideosGridSliver() {
+  Widget _buildVideosGridSliver(bool isDark) {
     if (_isLoading) {
       return const SliverToBoxAdapter(
         child: Padding(
@@ -710,7 +719,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           child: Center(
             child: Text(
               _errorMessage,
-              style: const TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 13),
             ),
           ),
         ),
@@ -726,21 +735,21 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
+                  color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade200,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.video_library_outlined, color: Colors.white38, size: 40),
+                child: Icon(Icons.video_library_outlined, color: isDark ? Colors.white38 : Colors.grey.shade600, size: 40),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'No Videos Uploaded Yet',
-                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Upload videos to showcase your skills to Skilltok viewers.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54, fontSize: 13),
+                style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 13),
               ),
               const SizedBox(height: 18),
               ElevatedButton.icon(
@@ -786,9 +795,9 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceCard,
+                  color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -799,14 +808,14 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                         thumbUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
-                          color: AppColors.surfaceHi,
-                          child: const Icon(Icons.movie_creation_outlined, color: Colors.white30, size: 32),
+                          color: isDark ? AppColors.surfaceHi : Colors.grey.shade200,
+                          child: Icon(Icons.movie_creation_outlined, color: isDark ? Colors.white30 : Colors.grey.shade600, size: 32),
                         ),
                       )
                     else
                       Container(
-                        color: AppColors.surfaceHi,
-                        child: const Icon(Icons.movie_creation_outlined, color: Colors.white30, size: 32),
+                        color: isDark ? AppColors.surfaceHi : Colors.grey.shade200,
+                        child: Icon(Icons.movie_creation_outlined, color: isDark ? Colors.white30 : Colors.grey.shade600, size: 32),
                       ),
                     // Gradient shadow
                     Positioned.fill(

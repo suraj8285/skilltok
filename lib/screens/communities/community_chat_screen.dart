@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 import '../../core/controllers/community_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../model/community_model.dart';
 import '../../model/community_message_model.dart';
 import '../../widgets/full_screen_image_viewer.dart';
@@ -111,10 +112,10 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     }
   }
 
-  void _showAttachmentMenu() {
+  void _showAttachmentMenu(bool isDark) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xff111111),
+      backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -124,10 +125,10 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Share Media',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: isDark ? Colors.white : Colors.black87,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -140,6 +141,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                     icon: Icons.image_rounded,
                     label: 'Image',
                     color: Colors.blueAccent,
+                    isDark: isDark,
                     onTap: () {
                       Navigator.pop(context);
                       _pickAndUploadMedia(false);
@@ -149,6 +151,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                     icon: Icons.video_collection_rounded,
                     label: 'Video',
                     color: Colors.purpleAccent,
+                    isDark: isDark,
                     onTap: () {
                       Navigator.pop(context);
                       _pickAndUploadMedia(true);
@@ -167,6 +170,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     required IconData icon,
     required String label,
     required Color color,
+    required bool isDark,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
@@ -179,17 +183,17 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
             child: Icon(icon, color: color, size: 28),
           ),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+          Text(label, style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 13)),
         ],
       ),
     );
   }
 
-  void _showSettingsMenu() {
+  void _showSettingsMenu(bool isDark) {
     final isOwner = _ctrl.isOwner(_currentCommunity);
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xff161616),
+      backgroundColor: isDark ? const Color(0xff161616) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -207,10 +211,10 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Group Settings',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: isDark ? Colors.white : Colors.black87,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -219,13 +223,13 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                     if (isOwner) ...[
                       SwitchListTile(
                         activeColor: const Color(0xff00F5A0),
-                        title: const Text(
+                        title: Text(
                           'Restrict Messaging',
-                          style: TextStyle(color: Colors.white, fontSize: 15),
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
                         ),
-                        subtitle: const Text(
+                        subtitle: Text(
                           'Only admins can send messages to the group',
-                          style: TextStyle(color: Colors.white54, fontSize: 12),
+                          style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 12),
                         ),
                         value: liveCommunity.onlyAdminsCanMessage,
                         onChanged: (val) async {
@@ -237,9 +241,9 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                         },
                       ),
                     ] else ...[
-                      const Text(
+                      Text(
                         'Only the owner of this community can modify settings.',
-                        style: TextStyle(color: Colors.white54, fontSize: 14),
+                        style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 14),
                       ),
                     ],
                   ],
@@ -252,11 +256,11 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     );
   }
 
-  void _showReactionPicker(CommunityMessageModel message) {
+  void _showReactionPicker(CommunityMessageModel message, bool isDark) {
     final emojis = ['👍', '❤️', '😂', '😮', '😢', '🙏', '🔥', '👏'];
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xff1A1A1A),
+      backgroundColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -267,10 +271,10 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'React to Message',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: isDark ? Colors.white : Colors.black87,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -289,7 +293,9 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isMyReaction ? const Color(0xff00F5A0).withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.08),
+                          color: isMyReaction
+                              ? const Color(0xff00F5A0).withValues(alpha: 0.25)
+                              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200),
                           shape: BoxShape.circle,
                           border: isMyReaction ? Border.all(color: const Color(0xff00F5A0)) : null,
                         ),
@@ -309,14 +315,14 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     );
   }
 
-  Widget _chatBubble(CommunityMessageModel message, bool isMe) {
+  Widget _chatBubble(CommunityMessageModel message, bool isMe, bool isDark) {
     final timeStr = "${message.createdAt.hour.toString().padLeft(2, '0')}:${message.createdAt.minute.toString().padLeft(2, '0')}";
     final showSenderName = !isMe;
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
-        onLongPress: () => _showReactionPicker(message),
+        onLongPress: () => _showReactionPicker(message, isDark),
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -324,7 +330,9 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
             maxWidth: MediaQuery.of(context).size.width * 0.78,
           ),
           decoration: BoxDecoration(
-            color: isMe ? const Color(0xff00402b) : const Color(0xff1A1A1A),
+            color: isMe
+                ? (isDark ? const Color(0xff00402b) : const Color(0xffE6F9F0))
+                : (isDark ? const Color(0xff1A1A1A) : Colors.grey.shade100),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(16),
               topRight: const Radius.circular(16),
@@ -334,7 +342,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
             border: Border.all(
               color: isMe
                   ? const Color(0xff00F5A0).withValues(alpha: 0.15)
-                  : Colors.white.withValues(alpha: 0.05),
+                  : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade300),
             ),
           ),
           child: Column(
@@ -352,22 +360,22 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                 ),
                 const SizedBox(height: 4),
               ],
-              _bubbleContent(message),
+              _bubbleContent(message, isDark),
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: () => _showReactionPicker(message),
-                    child: const Icon(
+                    onTap: () => _showReactionPicker(message, isDark),
+                    child: Icon(
                       Icons.add_reaction_outlined,
-                      color: Colors.white38,
+                      color: isDark ? Colors.white38 : Colors.grey.shade500,
                       size: 16,
                     ),
                   ),
                   Text(
                     timeStr,
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    style: TextStyle(color: isDark ? Colors.white38 : Colors.grey.shade500, fontSize: 10),
                   ),
                 ],
               ),
@@ -384,12 +392,12 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                         decoration: BoxDecoration(
                           color: r.isMyReaction
                               ? const Color(0xff00F5A0).withValues(alpha: 0.2)
-                              : Colors.white.withValues(alpha: 0.1),
+                              : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.shade200),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: r.isMyReaction
                                 ? const Color(0xff00F5A0)
-                                : Colors.white24,
+                                : (isDark ? Colors.white24 : Colors.grey.shade400),
                             width: 1,
                           ),
                         ),
@@ -401,7 +409,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                             Text(
                               '${r.count}',
                               style: TextStyle(
-                                color: r.isMyReaction ? const Color(0xff00F5A0) : Colors.white70,
+                                color: r.isMyReaction ? const Color(0xff00F5A0) : (isDark ? Colors.white70 : Colors.black87),
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -420,7 +428,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     );
   }
 
-  Widget _bubbleContent(CommunityMessageModel message) {
+  Widget _bubbleContent(CommunityMessageModel message, bool isDark) {
     if (message.messageType == 'image') {
       return GestureDetector(
         onTap: () => _openFullScreenMedia(message.content, false),
@@ -456,7 +464,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
       return Text(
         message.content,
         style: TextStyle(
-          color: isUrl ? const Color(0xff00F5A0) : Colors.white,
+          color: isUrl ? const Color(0xff00F5A0) : (isDark ? Colors.white : Colors.black87),
           fontSize: 14.5,
           decoration: isUrl ? TextDecoration.underline : TextDecoration.none,
         ),
@@ -464,30 +472,30 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     }
   }
 
-  Widget _inputBar() {
+  Widget _inputBar(bool isDark) {
     return Row(
       children: [
         IconButton(
-          icon: const Icon(Icons.add_circle_outline_rounded, color: Colors.white70, size: 26),
-          onPressed: _showAttachmentMenu,
+          icon: Icon(Icons.add_circle_outline_rounded, color: isDark ? Colors.white70 : Colors.black54, size: 26),
+          onPressed: () => _showAttachmentMenu(isDark),
         ),
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade100,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
               controller: _messageCtrl,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
               maxLines: null,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Type a message...',
-                hintStyle: TextStyle(color: Colors.white30, fontSize: 14),
+                hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.grey.shade400, fontSize: 14),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
               ),
             ),
           ),
@@ -505,25 +513,25 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
     );
   }
 
-  Widget _restrictedBanner() {
+  Widget _restrictedBanner(bool isDark) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.lock_outline_rounded, color: Colors.grey.shade400, size: 18),
+          Icon(Icons.lock_outline_rounded, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Only admins can send messages. Tap any post to react.',
               style: TextStyle(
-                color: Colors.grey.shade400,
+                color: isDark ? Colors.grey.shade400 : Colors.grey.shade700,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
@@ -570,6 +578,9 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
       final liveCommunity = _ctrl.communities.firstWhere(
         (c) => c.id == _currentCommunity.id,
         orElse: () => _currentCommunity,
@@ -577,13 +588,13 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
       final allowedToMessage = _ctrl.canMessage(liveCommunity);
 
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: isDark ? Colors.black : Colors.white,
         appBar: AppBar(
-          backgroundColor: const Color(0xff111111),
+          backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
           elevation: 1,
           titleSpacing: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: isDark ? Colors.white : Colors.black87, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
           title: Row(
@@ -607,14 +618,14 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                   tag: 'community-avatar-${liveCommunity.id}',
                   child: CircleAvatar(
                     radius: 18,
-                    backgroundColor: Colors.grey.shade800,
+                    backgroundColor: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
                     backgroundImage: liveCommunity.avatar.isNotEmpty
                         ? NetworkImage(liveCommunity.avatar)
                         : null,
                     child: liveCommunity.avatar.isEmpty
                         ? Text(
                             liveCommunity.name.isNotEmpty ? liveCommunity.name[0].toUpperCase() : 'C',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold),
                           )
                         : null,
                   ),
@@ -637,7 +648,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                     children: [
                       Text(
                         liveCommunity.name,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -655,8 +666,8 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.settings_rounded, color: Colors.white70),
-              onPressed: _showSettingsMenu,
+              icon: Icon(Icons.settings_rounded, color: isDark ? Colors.white70 : Colors.black54),
+              onPressed: () => _showSettingsMenu(isDark),
             ),
           ],
         ),
@@ -676,24 +687,21 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.forum_outlined, color: Colors.white30, size: 60),
+                        Icon(Icons.forum_outlined, color: isDark ? Colors.white30 : Colors.grey.shade400, size: 60),
                         const SizedBox(height: 12),
                         Text(
                           'No announcements or posts in this community yet',
-                          style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                          style: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade500, fontSize: 14),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           allowedToMessage ? 'Share something with your community members!' : 'Wait for admins to post updates.',
-                          style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
+                          style: TextStyle(color: isDark ? Colors.grey.shade700 : Colors.grey.shade600, fontSize: 12),
                         ),
                       ],
                     ),
                   );
                 }
-
-                // removed: Automatically scroll to bottom when new messages load
-                // WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
 
                 return ListView.builder(
                   controller: _scrollController,
@@ -703,7 +711,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                   itemBuilder: (context, index) {
                     final message = _ctrl.chatMessages[index];
                     final isMe = message.senderId == _ctrl.myUserId;
-                    return _chatBubble(message, isMe);
+                    return _chatBubble(message, isMe, isDark);
                   },
                 );
               }),
@@ -712,17 +720,17 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
             if (_isUploadingFile)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                color: const Color(0xff111111),
-                child: const Row(
+                color: isDark ? const Color(0xff111111) : Colors.grey.shade100,
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       height: 16,
                       width: 16,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xff00F5A0)),
                     ),
-                    SizedBox(width: 12),
-                    Text('Uploading media file...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const SizedBox(width: 12),
+                    Text('Uploading media file...', style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 13)),
                   ],
                 ),
               ),
@@ -732,13 +740,13 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
               top: false,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: const BoxDecoration(
-                  color: Color(0xff111111),
-                  border: Border(top: BorderSide(color: Colors.white10)),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xff111111) : Colors.white,
+                  border: Border(top: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300)),
                 ),
                 child: allowedToMessage
-                    ? _inputBar()
-                    : _restrictedBanner(),
+                    ? _inputBar(isDark)
+                    : _restrictedBanner(isDark),
               ),
             ),
           ],
@@ -900,39 +908,7 @@ class _CommunityFullScreenVideoPlayerState extends State<CommunityFullScreenVide
         child: _isInitialized
             ? AspectRatio(
                 aspectRatio: _controller.value.aspectRatio > 0 ? _controller.value.aspectRatio : 16 / 9,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    VideoPlayer(_controller),
-                    VideoProgressIndicator(
-                      _controller,
-                      allowScrubbing: true,
-                      colors: const VideoProgressColors(
-                        playedColor: Color(0xff00F5A0),
-                        bufferedColor: Colors.white24,
-                        backgroundColor: Colors.grey,
-                      ),
-                    ),
-                    Center(
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _controller.value.isPlaying ? _controller.pause() : _controller.play();
-                          });
-                        },
-                        child: CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Colors.black.withValues(alpha: 0.5),
-                          child: Icon(
-                            _controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 36,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                child: VideoPlayer(_controller),
               )
             : const CircularProgressIndicator(color: Color(0xff00F5A0)),
       ),

@@ -33,6 +33,7 @@ class ApiConstants {
   static const String deactivateAccount = '$baseUrl/api/users/me/deactivate';
   static const String reactivateAccount = '$baseUrl/api/users/me/reactivate';
   static String userById(String id) => '$baseUrl/api/users/$id';
+  static String getUserProfile(String id) => userById(id);
 
   // Creator
   static String creatorProfile(String userId) => '$baseUrl/api/creator/$userId';

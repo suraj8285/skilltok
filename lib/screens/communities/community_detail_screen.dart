@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/controllers/community_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../model/community_model.dart';
 import '../../widgets/full_screen_image_viewer.dart';
 import 'community_chat_screen.dart';
@@ -130,343 +131,350 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isOwner = _ctrl.isOwner(_community);
-    debugPrint('👥 Community Details - isOwner: $isOwner (Community ownerId: "${_community.ownerId}", myUserId: "${_ctrl.myUserId}")');
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+      final isOwner = _ctrl.isOwner(_community);
+      debugPrint('👥 Community Details - isOwner: $isOwner (Community ownerId: "${_community.ownerId}", myUserId: "${_ctrl.myUserId}")');
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: CustomScrollView(
-        slivers: [
-          // ── App Bar / Header ─────────────────────────────────
-          SliverAppBar(
-            expandedHeight: 220,
-            pinned: true,
-            backgroundColor: const Color(0xff111111),
-            leading: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                margin: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(12),
+      return Scaffold(
+        backgroundColor: isDark ? Colors.black : Colors.white,
+        body: CustomScrollView(
+          slivers: [
+            // ── App Bar / Header ─────────────────────────────────
+            SliverAppBar(
+              expandedHeight: 220,
+              pinned: true,
+              backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
+              leading: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.black54 : Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.arrow_back_ios_new_rounded,
+                      color: isDark ? Colors.white : Colors.black87, size: 18),
                 ),
-                child: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white, size: 18),
               ),
-            ),
-            actions: [
-              if (isOwner)
-                PopupMenuButton<String>(
-                  color: const Color(0xff1A1A1A),
-                  elevation: 10,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  onSelected: (v) {
-                    if (v == 'delete') _confirmDelete();
-                    if (v == 'edit') _openEditSheet();
-                  },
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(Icons.edit_outlined, color: Colors.white70),
-                          SizedBox(width: 8),
-                          Text('Edit Details',
-                              style: TextStyle(color: Colors.white)),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuDivider(),
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete_outline, color: Color(0xffFF4C6A)),
-                          SizedBox(width: 8),
-                          Text('Delete Community',
-                              style: TextStyle(color: Color(0xffFF4C6A))),
-                        ],
-                      ),
-                    ),
-                  ],
-                  child: Container(
-                    margin: const EdgeInsets.all(8),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.more_vert_rounded,
-                        color: Colors.white, size: 20),
-                  ),
-                ),
-            ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Background gradient
-                  Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xff003D2B), Color(0xff0D0D0D)],
-                      ),
-                    ),
-                  ),
-                  // Avatar + info overlay
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withOpacity(0.85),
+              actions: [
+                if (isOwner)
+                  PopupMenuButton<String>(
+                    color: isDark ? const Color(0xff1A1A1A) : Colors.white,
+                    elevation: 10,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                    onSelected: (v) {
+                      if (v == 'delete') _confirmDelete();
+                      if (v == 'edit') _openEditSheet();
+                    },
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_outlined, color: isDark ? Colors.white70 : Colors.black87),
+                            const SizedBox(width: 8),
+                            Text('Edit Details',
+                                style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                           ],
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          _avatar(_community, radius: 40),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _community.name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    if (_community.category.isNotEmpty) ...[
-                                      _categoryChip(_community.category),
-                                      const SizedBox(width: 8),
-                                    ],
-                                    Icon(Icons.people_rounded,
-                                        color: Colors.grey.shade400, size: 14),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${_community.memberCount} members',
-                                      style: TextStyle(
-                                          color: Colors.grey.shade400,
-                                          fontSize: 13),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      const PopupMenuDivider(),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_outline, color: Color(0xffFF4C6A)),
+                            SizedBox(width: 8),
+                            Text('Delete Community',
+                                style: TextStyle(color: Color(0xffFF4C6A))),
+                          ],
+                        ),
                       ),
+                    ],
+                    child: Container(
+                      margin: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.black54 : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.more_vert_rounded,
+                          color: isDark ? Colors.white : Colors.black87, size: 20),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-
-          // ── Body ─────────────────────────────────────────────
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ── Chat Room & Join/Leave controls ──────────
-                  Obx(() {
-                    final loading = _ctrl.isActionLoading.value == _community.id;
-                    final joinedOrOwner = _community.isJoined || isOwner;
-
-                    return Column(
-                      children: [
-                        if (joinedOrOwner) ...[
-                          SizedBox(
-                            width: double.infinity,
-                            height: 50,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xff00F5A0),
-                                foregroundColor: Colors.black,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                elevation: 0,
-                              ),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => CommunityChatScreen(
-                                      community: _community,
+              ],
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Background gradient
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isDark
+                              ? [const Color(0xff003D2B), const Color(0xff0D0D0D)]
+                              : [const Color(0xffE6F9F0), Colors.grey.shade100],
+                        ),
+                      ),
+                    ),
+                    // Avatar + info overlay
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              (isDark ? Colors.black : Colors.white).withOpacity(0.85),
+                            ],
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            _avatar(_community, radius: 40),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _community.name,
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white : Colors.black87,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                );
-                              },
-                              icon: const Icon(Icons.chat_bubble_rounded, size: 20),
-                              label: const Text(
-                                'Open Chat Room',
-                                style: TextStyle(
-                                    fontSize: 15, fontWeight: FontWeight.w800),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        if (!isOwner) ...[
-                          SizedBox(
-                            width: double.infinity,
-                            height: 44,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white.withOpacity(0.08),
-                                foregroundColor: Colors.white70,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  side: const BorderSide(color: Colors.white10),
-                                ),
-                                elevation: 0,
-                              ),
-                              onPressed: loading ? null : _toggleJoin,
-                              icon: loading
-                                  ? const SizedBox(
-                                      height: 18,
-                                      width: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      if (_community.category.isNotEmpty) ...[
+                                        _categoryChip(_community.category),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      Icon(Icons.people_rounded,
+                                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600, size: 14),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${_community.memberCount} members',
+                                        style: TextStyle(
+                                            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                                            fontSize: 13),
                                       ),
-                                    )
-                                  : Icon(
-                                      _community.isJoined
-                                          ? Icons.logout_rounded
-                                          : Icons.group_add_rounded,
-                                      size: 18,
-                                    ),
-                              label: Text(
-                                _community.isJoined ? 'Leave Community' : 'Join Community',
-                                style: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.w700),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-                      ],
-                    );
-                  }),
-
-                  // ── Description ──────────────────────────────
-                  if (_community.description.isNotEmpty) ...[
-                    const Text(
-                      'About',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _community.description,
-                      style: TextStyle(
-                        color: Colors.grey.shade300,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
                   ],
+                ),
+              ),
+            ),
 
-                  // ── Members ───────────────────────────────────
-                  Row(
-                    children: [
-                      const Text(
-                        'Members',
+            // ── Body ─────────────────────────────────────────────
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ── Chat Room & Join/Leave controls ──────────
+                    Obx(() {
+                      final loading = _ctrl.isActionLoading.value == _community.id;
+                      final joinedOrOwner = _community.isJoined || isOwner;
+
+                      return Column(
+                        children: [
+                          if (joinedOrOwner) ...[
+                            SizedBox(
+                              width: double.infinity,
+                              height: 50,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xff00F5A0),
+                                  foregroundColor: Colors.black,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => CommunityChatScreen(
+                                        community: _community,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.chat_bubble_rounded, size: 20),
+                                label: const Text(
+                                  'Open Chat Room',
+                                  style: TextStyle(
+                                      fontSize: 15, fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          if (!isOwner) ...[
+                            SizedBox(
+                              width: double.infinity,
+                              height: 44,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                                  foregroundColor: isDark ? Colors.white70 : Colors.black87,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    side: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                onPressed: loading ? null : _toggleJoin,
+                                icon: loading
+                                    ? SizedBox(
+                                        height: 18,
+                                        width: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: isDark ? Colors.white : Colors.black87,
+                                        ),
+                                      )
+                                    : Icon(
+                                        _community.isJoined
+                                            ? Icons.logout_rounded
+                                            : Icons.group_add_rounded,
+                                        size: 18,
+                                      ),
+                                label: Text(
+                                  _community.isJoined ? 'Leave Community' : 'Join Community',
+                                  style: TextStyle(
+                                      fontSize: 14, fontWeight: FontWeight.w700, color: isDark ? Colors.white70 : Colors.black87),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        ],
+                      );
+                    }),
+
+                    // ── Description ──────────────────────────────
+                    if (_community.description.isNotEmpty) ...[
+                      Text(
+                        'About',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: isDark ? Colors.white : Colors.black87,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: const Color(0xff00F5A0).withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(8),
+                      const SizedBox(height: 8),
+                      Text(
+                        _community.description,
+                        style: TextStyle(
+                          color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                          fontSize: 14,
+                          height: 1.5,
                         ),
-                        child: Text(
-                          _membersLoading
-                              ? '...'
-                              : _members.length.toString(),
-                          style: const TextStyle(
-                            color: Color(0xff00F5A0),
-                            fontSize: 12,
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    // ── Members ───────────────────────────────────
+                    Row(
+                      children: [
+                        Text(
+                          'Members',
+                          style: TextStyle(
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                ],
-              ),
-            ),
-          ),
-
-          // ── Members list ──────────────────────────────────────
-          if (_membersLoading)
-            const SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(color: Color(0xff00F5A0)),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xff00F5A0).withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            _membersLoading
+                                ? '...'
+                                : _members.length.toString(),
+                            style: const TextStyle(
+                              color: Color(0xff00F5A0),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ),
-              ),
-            )
-          else if (_members.isEmpty)
-            SliverToBoxAdapter(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    'No members found.',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ),
-              ),
-            )
-          else
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => _memberTile(_members[i]),
-                childCount: _members.length,
               ),
             ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 60)),
-        ],
-      ),
-    );
+            // ── Members list ──────────────────────────────────────
+            if (_membersLoading)
+              const SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(color: Color(0xff00F5A0)),
+                  ),
+                ),
+              )
+            else if (_members.isEmpty)
+              SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      'No members found.',
+                      style: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade500),
+                    ),
+                  ),
+                ),
+              )
+            else
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => _memberTile(_members[i], isDark),
+                  childCount: _members.length,
+                ),
+              ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 60)),
+          ],
+        ),
+      );
+    });
   }
 
-  Widget _memberTile(Map<String, dynamic> member) {
+  Widget _memberTile(Map<String, dynamic> member, bool isDark) {
     final avatarUrl = (member['avatar_url'] ??
             member['avatarUrl'] ??
             member['avatar'] ??
@@ -491,22 +499,22 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.04),
+        color: isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 22,
-            backgroundColor: Colors.grey.shade800,
+            backgroundColor: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
             backgroundImage:
                 avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
             child: avatarUrl.isEmpty
                 ? Text(
                     name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.w700),
                   )
                 : null,
           ),
@@ -517,8 +525,8 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: isDark ? Colors.white : Colors.black87,
                       fontWeight: FontWeight.w600,
                       fontSize: 14),
                 ),
@@ -526,7 +534,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
                   Text(
                     '@$username',
                     style: TextStyle(
-                        color: Colors.grey.shade500, fontSize: 12),
+                        color: isDark ? Colors.grey.shade500 : Colors.grey.shade600, fontSize: 12),
                   ),
               ],
             ),
@@ -571,8 +579,8 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
           if (canManageRole) ...[
             const SizedBox(width: 8),
             PopupMenuButton<String>(
-              icon: const Icon(Icons.more_horiz_rounded, color: Colors.white70),
-              color: const Color(0xff1A1A1A),
+              icon: Icon(Icons.more_horiz_rounded, color: isDark ? Colors.white70 : Colors.black87),
+              color: isDark ? const Color(0xff1A1A1A) : Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onSelected: (val) async {
                 final success = await _ctrl.changeMemberRole(_community.id, memberId, val);
@@ -582,14 +590,14 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
               },
               itemBuilder: (_) => [
                 if (!isAdminM)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'admin',
-                    child: Text('Make Admin', style: TextStyle(color: Colors.white)),
+                    child: Text('Make Admin', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                   )
                 else
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'member',
-                    child: Text('Dismiss as Admin', style: TextStyle(color: Colors.white)),
+                    child: Text('Dismiss as Admin', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                   ),
               ],
             ),
