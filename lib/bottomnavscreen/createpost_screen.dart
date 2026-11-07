@@ -1321,6 +1321,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             padding: EdgeInsets.zero,
                             child: Column(
                               children: [
+                                /*
+                                // Tag People option (commented out for now)
                                 _OptionTile(
                                   icon: Icons.person_add_alt_1_outlined,
                                   label: _taggedUsers.isNotEmpty
@@ -1366,6 +1368,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                     ),
                                   ),
                                 const _OptionDivider(),
+                                */
                                 _OptionTile(
                                   icon: Icons.location_on_outlined,
                                   label: 'Add Location',
