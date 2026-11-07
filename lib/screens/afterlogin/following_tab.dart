@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../api_Constant/api_Constant.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/like_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../provider/video_provider.dart';
 import '../../core/services/video_cache_service.dart';
 import '../mainapp/video_reel_screen.dart';
@@ -1494,38 +1495,58 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
     final token = auth.token.value;
     if (token.isEmpty) return;
 
-    var userObj = _userList[index];
+    var rawItem = _userList[index];
+    Map<String, dynamic>? itemMap;
+    if (rawItem is Map) {
+      itemMap = Map<String, dynamic>.from(rawItem);
+    }
     Map<String, dynamic>? targetMap;
-    if (userObj is Map) {
-      if (widget.isFollowers && userObj['followerId'] is Map) {
-        targetMap = Map<String, dynamic>.from(userObj['followerId'] as Map);
-      } else if (!widget.isFollowers && userObj['followingId'] is Map) {
-        targetMap = Map<String, dynamic>.from(userObj['followingId'] as Map);
-      } else if (userObj['user'] is Map) {
-        targetMap = Map<String, dynamic>.from(userObj['user'] as Map);
+
+    if (itemMap != null) {
+      if (widget.isFollowers && itemMap['followerId'] is Map) {
+        targetMap = Map<String, dynamic>.from(itemMap['followerId'] as Map);
+      } else if (!widget.isFollowers && itemMap['followingId'] is Map) {
+        targetMap = Map<String, dynamic>.from(itemMap['followingId'] as Map);
+      } else if (itemMap['user'] is Map) {
+        targetMap = Map<String, dynamic>.from(itemMap['user'] as Map);
       } else {
-        targetMap = Map<String, dynamic>.from(userObj as Map);
+        targetMap = Map<String, dynamic>.from(itemMap);
       }
     }
 
     if (targetMap == null) return;
 
-    final bool isCurrentlyFollowing = targetMap['is_following'] == true || 
-                                       targetMap['following'] == true || 
-                                       targetMap['isFollowing'] == true;
+    final bool isCurrentlyFollowing = !widget.isFollowers || (
+      (itemMap != null && (
+        itemMap['is_following'] == true || 
+        itemMap['following'] == true || 
+        itemMap['isFollowing'] == true ||
+        itemMap['is_follower'] == true ||
+        itemMap['isFollower'] == true
+      )) ||
+      targetMap['is_following'] == true || 
+      targetMap['following'] == true || 
+      targetMap['isFollowing'] == true ||
+      targetMap['is_follower'] == true ||
+      targetMap['isFollower'] == true
+    );
     
     final bool willFollow = !isCurrentlyFollowing;
 
     setState(() {
       targetMap!['is_following'] = willFollow;
-      if (_userList[index] is Map) {
-        final original = _userList[index] as Map;
-        if (widget.isFollowers && original['followerId'] is Map) {
-          original['followerId'] = targetMap;
-        } else if (!widget.isFollowers && original['followingId'] is Map) {
-          original['followingId'] = targetMap;
-        } else if (original['user'] is Map) {
-          original['user'] = targetMap;
+      targetMap['following'] = willFollow;
+      targetMap['isFollowing'] = willFollow;
+      if (itemMap != null) {
+        itemMap['is_following'] = willFollow;
+        itemMap['following'] = willFollow;
+        itemMap['isFollowing'] = willFollow;
+        if (widget.isFollowers && itemMap['followerId'] is Map) {
+          itemMap['followerId'] = targetMap;
+        } else if (!widget.isFollowers && itemMap['followingId'] is Map) {
+          itemMap['followingId'] = targetMap;
+        } else if (itemMap['user'] is Map) {
+          itemMap['user'] = targetMap;
         } else {
           _userList[index] = targetMap;
         }
@@ -1549,13 +1570,27 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
 
       if (res.statusCode != 200 && res.statusCode != 201) {
         setState(() {
-          targetMap!['is_following'] = isCurrentlyFollowing;
+          targetMap!['is_following'] = !willFollow;
+          targetMap['following'] = !willFollow;
+          targetMap['isFollowing'] = !willFollow;
+          if (itemMap != null) {
+            itemMap['is_following'] = !willFollow;
+            itemMap['following'] = !willFollow;
+            itemMap['isFollowing'] = !willFollow;
+          }
         });
       }
     } catch (e) {
       debugPrint("Error toggling follow in list: $e");
       setState(() {
-        targetMap!['is_following'] = isCurrentlyFollowing;
+        targetMap!['is_following'] = !willFollow;
+        targetMap['following'] = !willFollow;
+        targetMap['isFollowing'] = !willFollow;
+        if (itemMap != null) {
+          itemMap['is_following'] = !willFollow;
+          itemMap['following'] = !willFollow;
+          itemMap['isFollowing'] = !willFollow;
+        }
       });
     }
   }
@@ -1564,18 +1599,28 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
   Widget build(BuildContext context) {
     final title = widget.isFollowers ? "Followers" : "Following";
     final emptyMsg = widget.isFollowers ? "No followers yet" : "Not following anyone yet";
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.7,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [const Color(0xff181818), const Color(0xff0D0D0D)],
-        ),
+        gradient: isDark
+            ? const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xff181818), Color(0xff0D0D0D)],
+              )
+            : null,
+        color: isDark ? null : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+          top: BorderSide(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.grey.shade300,
+          ),
         ),
       ),
       child: Column(
@@ -1585,22 +1630,29 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.18)
+                  : Colors.grey.shade400,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: isDark ? Colors.white : Colors.black87,
               fontSize: 17,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.1,
             ),
           ),
           const SizedBox(height: 12),
-          Divider(color: Colors.white.withValues(alpha: 0.06), height: 1),
+          Divider(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.grey.shade200,
+            height: 1,
+          ),
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -1612,7 +1664,9 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                 ? Center(
                 child: Text(_errorMessage!,
                     style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.45))))
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.45)
+                            : Colors.grey.shade600)))
                 : _userList.isEmpty
                 ? Center(
               child: Column(
@@ -1622,13 +1676,17 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                     widget.isFollowers
                         ? Icons.people_outline_rounded
                         : Icons.person_search_rounded,
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.2)
+                        : Colors.grey.shade400,
                     size: 36,
                   ),
                   const SizedBox(height: 12),
                   Text(emptyMsg,
                       style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.45))),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.45)
+                              : Colors.grey.shade600)),
                 ],
               ),
             )
@@ -1636,7 +1694,8 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               itemCount: _userList.length,
               itemBuilder: (context, index) {
-                var user = _userList[index];
+                var rawItem = _userList[index];
+                var user = rawItem;
 
                 // Handle nested user object
                 if (user is Map) {
@@ -1659,15 +1718,32 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                     user['avatar'] ??
                     '';
                 final avatar = _ensureFullUrl(avatarRaw.toString());
+                final targetId = (user['_id'] ?? user['id'] ?? user['userId'] ?? '').toString();
+                final currentUserId = Get.find<AuthController>().userId.value;
+                final bool isMe = currentUserId.isNotEmpty && targetId.isNotEmpty && targetId == currentUserId;
 
-                final bool isFollowingAction = !widget.isFollowers;
+                final bool isCurrentlyFollowing = !widget.isFollowers || (
+                  (rawItem is Map && (
+                    rawItem['is_following'] == true || 
+                    rawItem['following'] == true || 
+                    rawItem['isFollowing'] == true ||
+                    rawItem['is_follower'] == true ||
+                    rawItem['isFollower'] == true
+                  )) ||
+                  (user is Map && (
+                    user['is_following'] == true || 
+                    user['following'] == true || 
+                    user['isFollowing'] == true ||
+                    user['is_follower'] == true ||
+                    user['isFollower'] == true
+                  ))
+                );
 
                 return Material(
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
                     onTap: () {
-                      final targetId = (user['_id'] ?? user['id'] ?? user['userId'] ?? '').toString();
                       if (targetId.isNotEmpty) {
                         Navigator.pop(context);
                         Navigator.push(
@@ -1699,58 +1775,80 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                           ),
                           child: CircleAvatar(
                             radius: 22,
-                            backgroundColor:
-                            const Color(0xff1E1E1E),
+                            backgroundColor: isDark
+                                ? const Color(0xff1E1E1E)
+                                : Colors.grey.shade200,
                             backgroundImage: avatar.isNotEmpty
                                 ? NetworkImage(avatar)
                                 : null,
                             child: avatar.isEmpty
-                                ? const Icon(Icons.person,
-                                color: Colors.white54,
+                                ? Icon(Icons.person,
+                                color: isDark
+                                    ? Colors.white54
+                                    : Colors.grey.shade600,
                                 size: 20)
                                 : null,
                           ),
                         ),
                         title: Text(name,
-                            style: const TextStyle(
-                                color: Colors.white,
+                            style: TextStyle(
+                                color: isDark
+                                    ? Colors.white
+                                    : Colors.black87,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14.5)),
                         subtitle: Text("@$handle",
                             style: TextStyle(
-                                color: Colors.white
-                                    .withValues(alpha: 0.45),
+                                color: isDark
+                                    ? Colors.white
+                                        .withValues(alpha: 0.45)
+                                    : Colors.grey.shade600,
                                 fontSize: 12)),
-                        trailing: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            gradient: isFollowingAction
-                                ? null
-                                : const LinearGradient(
-                              colors: [
-                                Color(0xff00F5A0),
-                                Color(0xff00D2FF),
-                              ],
+                        trailing: isMe 
+                            ? null 
+                            : GestureDetector(
+                          onTap: () {
+                            if (targetId.isNotEmpty) {
+                              _toggleFollow(targetId, index);
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
+                              gradient: isCurrentlyFollowing
+                                  ? null
+                                  : const LinearGradient(
+                                colors: [
+                                  Color(0xff00F5A0),
+                                  Color(0xff00D2FF),
+                                ],
+                              ),
+                              color: isCurrentlyFollowing
+                                  ? (isDark
+                                      ? Colors.white.withValues(alpha: 0.06)
+                                      : Colors.grey.shade200)
+                                  : null,
+                              border: isCurrentlyFollowing
+                                  ? Border.all(
+                                  color: isDark
+                                      ? Colors.white
+                                          .withValues(alpha: 0.15)
+                                      : Colors.grey.shade300)
+                                  : null,
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            color: isFollowingAction
-                                ? Colors.white.withValues(alpha: 0.06)
-                                : null,
-                            border: isFollowingAction
-                                ? Border.all(
-                                color: Colors.white
-                                    .withValues(alpha: 0.15))
-                                : null,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            isFollowingAction ? "Following" : "Follow",
-                            style: TextStyle(
-                              color: isFollowingAction
-                                  ? Colors.white.withValues(alpha: 0.8)
-                                  : Colors.black,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                            child: Text(
+                              isCurrentlyFollowing ? "Following" : "Follow",
+                              style: TextStyle(
+                                color: isCurrentlyFollowing
+                                    ? (isDark
+                                        ? Colors.white.withValues(alpha: 0.8)
+                                        : Colors.black87)
+                                    : Colors.black,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),

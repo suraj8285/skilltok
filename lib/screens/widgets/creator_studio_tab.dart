@@ -416,27 +416,55 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
   }
 
   void _confirmLogout(BuildContext context) {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xff1A1A1A),
+        backgroundColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Colors.white10),
+          side: BorderSide(
+            color: isDark ? Colors.white10 : Colors.grey.shade300,
+          ),
         ),
-        title: const Text("Logout", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: const Text("Are you sure you want to logout?", style: TextStyle(color: Colors.white70)),
+        title: Text(
+          "Logout",
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black87,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          "Are you sure you want to logout?",
+          style: TextStyle(
+            color: isDark ? Colors.white70 : Colors.grey.shade700,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+            child: Text(
+              "Cancel",
+              style: TextStyle(
+                color: isDark ? Colors.grey : Colors.grey.shade600,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
               await Get.find<AuthController>().logout();
             },
-            child: const Text("Logout", style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+            child: const Text(
+              "Logout",
+              style: TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
