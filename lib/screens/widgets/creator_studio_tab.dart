@@ -120,10 +120,24 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           ? ThemeController.to.isDarkMode.value
           : true;
 
-      return Container(
-        color: isDark ? Colors.black : Colors.white,
-        child: SafeArea(
-          bottom: false,
+      return Stack(
+        children: [
+          if (isDark)
+            Positioned.fill(
+              child: Image.asset(
+                'assets/background_skilltok.png',
+                fit: BoxFit.cover,
+              ),
+            )
+          else
+            Positioned.fill(
+              child: Image.asset(
+                'assets/light_theme.jpeg',
+                fit: BoxFit.cover,
+              ),
+            ),
+          SafeArea(
+            bottom: false,
           child: RefreshIndicator(
             color: AppColors.accent,
             backgroundColor: isDark ? AppColors.surface : Colors.white,
@@ -162,7 +176,8 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               ],
             ),
           ),
-        ),
+          ),
+        ],
       );
     });
   }

@@ -139,20 +139,42 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
       debugPrint('👥 Community Details - isOwner: $isOwner (Community ownerId: "${_community.ownerId}", myUserId: "${_ctrl.myUserId}")');
 
       return Scaffold(
-        backgroundColor: isDark ? Colors.black : Colors.white,
-        body: CustomScrollView(
-          slivers: [
-            // ── App Bar / Header ─────────────────────────────────
-            SliverAppBar(
-              expandedHeight: 220,
-              pinned: true,
-              backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
-              leading: GestureDetector(
-                onTap: () => Navigator.pop(context),
+        backgroundColor: Colors.transparent,
+        body: Stack(
+          children: [
+            if (isDark)
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/background_skilltok.png',
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            if (isDark)
+              Positioned.fill(
                 child: Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.black54 : Colors.grey.shade200,
+                  color: Colors.black.withOpacity(0.78),
+                ),
+              ),
+            CustomScrollView(
+              slivers: [
+                // ── App Bar / Header ─────────────────────────────────
+                SliverAppBar(
+                  expandedHeight: 220,
+                  pinned: true,
+                  backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
+                  leading: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      margin: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.black54 : Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(Icons.arrow_back_ios_new_rounded,
@@ -468,6 +490,8 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
               ),
 
             const SliverToBoxAdapter(child: SizedBox(height: 60)),
+          ],
+        ),
           ],
         ),
       );

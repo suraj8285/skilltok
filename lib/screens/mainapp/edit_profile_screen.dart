@@ -636,7 +636,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             Positioned(top: 140, right: -60, child: _glowBlob(_EPColors.accent2, 160)),
           ] else ...[
             Positioned.fill(
-              child: Container(color: Colors.white),
+              child: Image.asset('assets/light_theme.jpeg', fit: BoxFit.cover),
             ),
           ],
           SafeArea(
@@ -1104,13 +1104,16 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       children: [
                         Icon(CupertinoIcons.tag_fill, color: _EPColors.accent, size: 12),
                         const SizedBox(width: 6),
-                        Text(
-                          name,
-                          style: TextStyle(
-                            color: _EPColors.textPrimary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.none,
+                        Flexible(
+                          child: Text(
+                            name,
+                            style: TextStyle(
+                              color: _EPColors.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.none,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -1246,15 +1249,21 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withOpacity(0.07),
-                Colors.white.withOpacity(0.03),
-              ],
+              colors: _EPColors._isDark 
+                ? [
+                    Colors.white.withOpacity(0.07),
+                    Colors.white.withOpacity(0.03),
+                  ]
+                : [
+                    Colors.white.withOpacity(0.8),
+                    Colors.white.withOpacity(0.5),
+                  ],
             ),
             borderRadius: br,
-            border: Border.all(color: _EPColors.cardBorder),
+            border: Border.all(color: _EPColors._isDark ? _EPColors.cardBorder : Colors.black12),
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12)),
+              if (_EPColors._isDark)
+                BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12)),
             ],
           ),
           child: Stack(
@@ -1325,41 +1334,50 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       onPressed: onTap,
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              color: _EPColors.accent.withOpacity(0.14),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, color: _EPColors.accent, size: 15),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            label,
-            style: TextStyle(
-              color: _EPColors.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              decoration: TextDecoration.none,
-            ),
-          ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                color: isPlaceholder ? _EPColors.accent : _EPColors.textSecondary,
-                fontSize: 14,
-                fontWeight: isPlaceholder ? FontWeight.w600 : FontWeight.w400,
-                decoration: TextDecoration.none,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: _EPColors.accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon, color: _EPColors.accent, size: 15),
               ),
-              overflow: TextOverflow.ellipsis,
-            ),
+              const SizedBox(width: 12),
+              Text(
+                label,
+                style: TextStyle(
+                  color: _EPColors.textPrimary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 6),
-          Icon(CupertinoIcons.chevron_right, color: _EPColors.textSecondary, size: 13),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: isPlaceholder ? _EPColors.accent : _EPColors.textSecondary,
+                    fontSize: 14,
+                    fontWeight: isPlaceholder ? FontWeight.w600 : FontWeight.w400,
+                    decoration: TextDecoration.none,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(CupertinoIcons.chevron_right, color: _EPColors.textSecondary, size: 13),
+            ],
+          ),
         ],
       ),
     );

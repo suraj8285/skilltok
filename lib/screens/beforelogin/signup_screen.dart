@@ -209,7 +209,7 @@ class _SignupScreenState extends State<SignupScreen>
           : true;
 
       return Scaffold(
-        backgroundColor: isDark ? AppColors.backgroundDark : Colors.white,
+        backgroundColor: isDark ? AppColors.backgroundDark : Colors.transparent,
         body: Stack(
           children: [
             if (isDark) ...[
@@ -227,6 +227,13 @@ class _SignupScreenState extends State<SignupScreen>
                 child: _GlowBlob(
                   color: AppColors.primaryPurple.withOpacity(0.14),
                   size: 300,
+                ),
+              ),
+            ] else ...[
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
                 ),
               ),
             ],
