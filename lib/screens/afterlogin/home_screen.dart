@@ -12,6 +12,7 @@ import '../../bottomnavscreen/createpost_screen.dart';
 import '../../bottomnavscreen/reels_screen.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/community_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../screens/communities/create_community_sheet.dart';
 import '../../screens/communities/communities_screen.dart';
 import '../../widgets/exploretab.dart';
@@ -755,27 +756,55 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   void _confirmLogout(BuildContext context) {
+    final isDark = Get.isRegistered<ThemeController>()
+        ? ThemeController.to.isDarkMode.value
+        : true;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xff1A1A1A),
+        backgroundColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Colors.white10),
+          side: BorderSide(
+            color: isDark ? Colors.white10 : Colors.grey.shade300,
+          ),
         ),
-        title: const Text("Logout", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: const Text("Are you sure you want to logout?", style: TextStyle(color: Colors.white70)),
+        title: Text(
+          "Logout",
+          style: TextStyle(
+            color: isDark ? Colors.white : Colors.black87,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          "Are you sure you want to logout?",
+          style: TextStyle(
+            color: isDark ? Colors.white70 : Colors.grey.shade700,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+            child: Text(
+              "Cancel",
+              style: TextStyle(
+                color: isDark ? Colors.grey : Colors.grey.shade600,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
               await Get.find<AuthController>().logout();
             },
-            child: const Text("Logout", style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
+            child: const Text(
+              "Logout",
+              style: TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -805,102 +834,104 @@ class _NotchedDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Get.isRegistered<ThemeController>()
-        ? ThemeController.to.isDarkMode.value
-        : true;
-    final double systemBottomPadding = MediaQuery.of(context).padding.bottom;
-    final bool hasNotch = systemBottomPadding > 0;
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+      final double systemBottomPadding = MediaQuery.of(context).padding.bottom;
+      final bool hasNotch = systemBottomPadding > 0;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 10,
-        right: 10,
-        bottom: hasNotch ? systemBottomPadding : 12,
-      ),
-      child: SizedBox(
-        height: 62,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            // Using ClipRRect or ClipPath to ensure BackdropFilter is contained
-            ClipPath(
-              clipper: isCreator ? _DockNotchClipper() : null,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                  child: Container(
-                    height: 62,
-                    decoration: BoxDecoration(
-                      color: isDark ? Colors.black.withValues(alpha: 0.55) : Colors.white,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
-                      boxShadow: isDark ? [] : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        if (isCreator) ...[
-                          _dockIcon(Icons.dashboard_rounded, 0, isDark),
-                          _dockIcon(Icons.groups_2_rounded, 1, isDark),
-                          const SizedBox(width: 56),
-                          _dockIcon(Icons.update, 3, isDark),
-                          _dockIcon(Icons.person_rounded, 4, isDark),
-                        ] else ...[
-                          _dockIcon(_items[0], _realIndexes[0], isDark),
-                          _dockIcon(_items[1], _realIndexes[1], isDark),
-                          _dockIcon(_items[2], _realIndexes[2], isDark),
-                          _dockIcon(_items[3], _realIndexes[3], isDark),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (isCreator)
-              Positioned(
-                top: -12, // Adjusted to match the new 62 height container
-                child: GestureDetector(
-                  onTap: () => onTap(2),
-                  child: Container(
-                    width: 55,
-                    height: 55,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: [AppColors.primaryGreen, AppColors.accent],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      border: Border.all(color: isDark ? Colors.black : Colors.white, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryGreen.withValues(alpha: 0.5),
-                          blurRadius: 20,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.add_rounded,
-                      color: isDark ? Colors.black : Colors.white,
-                      size: currentIndex == 2 ? 35 : 30,
-                    ),
-                  ),
-                ),
-              ),
-          ],
+      return Padding(
+        padding: EdgeInsets.only(
+          left: 10,
+          right: 10,
+          bottom: hasNotch ? systemBottomPadding : 12,
         ),
-      ),
-    );
+        child: SizedBox(
+          height: 62,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              // Using ClipRRect or ClipPath to ensure BackdropFilter is contained
+              ClipPath(
+                clipper: isCreator ? _DockNotchClipper() : null,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                    child: Container(
+                      height: 62,
+                      decoration: BoxDecoration(
+                        color: isDark ? Colors.black.withValues(alpha: 0.55) : Colors.white,
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
+                        boxShadow: isDark ? [] : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          if (isCreator) ...[
+                            _dockIcon(Icons.dashboard_rounded, 0, isDark),
+                            _dockIcon(Icons.groups_2_rounded, 1, isDark),
+                            const SizedBox(width: 56),
+                            _dockIcon(Icons.update, 3, isDark),
+                            _dockIcon(Icons.person_rounded, 4, isDark),
+                          ] else ...[
+                            _dockIcon(_items[0], _realIndexes[0], isDark),
+                            _dockIcon(_items[1], _realIndexes[1], isDark),
+                            _dockIcon(_items[2], _realIndexes[2], isDark),
+                            _dockIcon(_items[3], _realIndexes[3], isDark),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (isCreator)
+                Positioned(
+                  top: -12, // Adjusted to match the new 62 height container
+                  child: GestureDetector(
+                    onTap: () => onTap(2),
+                    child: Container(
+                      width: 55,
+                      height: 55,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          colors: [AppColors.primaryGreen, AppColors.accent],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        border: Border.all(color: isDark ? Colors.black : Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryGreen.withValues(alpha: 0.5),
+                            blurRadius: 20,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        color: isDark ? Colors.black : Colors.white,
+                        size: currentIndex == 2 ? 35 : 30,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _dockIcon(IconData icon, int index, bool isDark) {

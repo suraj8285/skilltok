@@ -13,6 +13,7 @@ import '../services/token_interceptor.dart';
 import '../utils/curl_logger.dart';
 import 'like_controller.dart';
 import 'community_controller.dart';
+import 'theme_controller.dart';
 
 class AuthController extends GetxController with WidgetsBindingObserver {
   final isLoading = false.obs;
@@ -489,7 +490,12 @@ class AuthController extends GetxController with WidgetsBindingObserver {
       } catch (_) {}
     }
 
+    final isDarkTheme = prefs.getBool(ThemeController.themeKey) ?? true;
     await prefs.clear();
+    await prefs.setBool(ThemeController.themeKey, isDarkTheme);
+    if (Get.isRegistered<ThemeController>()) {
+      Get.find<ThemeController>().isDarkMode.value = isDarkTheme;
+    }
 
     try {
       await storyMediaCacheManager.emptyCache();
