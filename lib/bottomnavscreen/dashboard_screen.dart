@@ -23,6 +23,13 @@ class DashboardScreen extends StatelessWidget {
                   'assets/background_skilltok.png',
                   fit: BoxFit.cover,
                 ),
+              )
+            else
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
+                ),
               ),
             if (isDark)
               Positioned.fill(

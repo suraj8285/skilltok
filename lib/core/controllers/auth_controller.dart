@@ -1000,15 +1000,6 @@ class AuthController extends GetxController with WidgetsBindingObserver {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('username', this.username.value);
 
-        Get.snackbar(
-          'Saved',
-          'Profile updated successfully.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xff4CFFCF).withOpacity(0.9),
-          colorText: Colors.black,
-          borderRadius: 12,
-          margin: const EdgeInsets.all(16),
-        );
         return true;
       } else {
         _showError(_extractError(response.data, 'Profile update failed. Please try again'));

@@ -16,7 +16,7 @@ class CommunitiesScreen extends StatelessWidget {
           : true;
 
       return Scaffold(
-        backgroundColor: isDark ? Colors.black : Colors.white,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: isDark ? Colors.black : Colors.white,
           elevation: 0,

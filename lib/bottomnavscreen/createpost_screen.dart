@@ -837,21 +837,23 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       final canPost = !isUploading && _selectedMedia != null;
 
       return Scaffold(
-        backgroundColor: _bgColor,
+        backgroundColor: isDark ? Colors.black : Colors.white,
         body: Stack(
           children: [
-            if (isDark) ...[
-              Positioned(
-                top: -120,
-                left: -80,
-                child: _GlowBlob(color: AppColors.accent.withValues(alpha: 0.10), size: 320),
+            if (isDark)
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/background_skilltok.png',
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
+                ),
               ),
-              Positioned(
-                bottom: -140,
-                right: -100,
-                child: _GlowBlob(color: AppColors.accent.withValues(alpha: 0.06), size: 360),
-              ),
-            ],
 
             SafeArea(
               child: Column(

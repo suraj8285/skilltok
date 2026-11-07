@@ -63,11 +63,23 @@ class _CommunitytabState extends State<Communitytab> {
       return GetBuilder<CommunityController>(
         init: Get.find<CommunityController>(),
         builder: (ctrl) {
-          return Container(
-            color: isDark ? Colors.black : Colors.white,
-            child: Stack(
-              children: [
-                RefreshIndicator(
+          return Stack(
+            children: [
+              if (isDark)
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/background_skilltok.png',
+                    fit: BoxFit.cover,
+                  ),
+                )
+              else
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/light_theme.jpeg',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              RefreshIndicator(
                   color: const Color(0xff00F5A0),
                   backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
                   onRefresh: ctrl.fetchCommunities,
@@ -182,12 +194,11 @@ class _CommunitytabState extends State<Communitytab> {
                 }),
               ),
             ],
-          ),
-        );
-      },
-    );
-  });
-}
+          );
+        },
+      );
+    });
+  }
 
   // ── Search bar ─────────────────────────────────────────────────
   Widget _searchBar(bool isDark) {
