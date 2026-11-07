@@ -591,6 +591,13 @@ class ProfileScreenState extends State<ProfileScreen> {
                 right: -60,
                 child: _glowBlob(_accent2, 160),
               ),
+            ] else ...[
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
+                ),
+              ),
             ],
             SafeArea(
               child: FutureBuilder<Map<String, dynamic>>(

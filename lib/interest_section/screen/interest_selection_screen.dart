@@ -180,8 +180,9 @@
               ] else ...[
                 /// LIGHT BACKGROUND
                 Positioned.fill(
-                  child: Container(
-                    color: Colors.white,
+                  child: Image.asset(
+                    "assets/light_theme.jpeg",
+                    fit: BoxFit.cover,
                   ),
                 ),
               ],

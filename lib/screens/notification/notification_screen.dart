@@ -334,6 +334,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   'assets/background_skilltok.png',
                   fit: BoxFit.cover,
                 ),
+              )
+            else
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
+                ),
               ),
             /// OVERLAY
             Positioned.fill(

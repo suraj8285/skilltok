@@ -290,14 +290,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               'assets/background_skilltok.png',
                               fit: BoxFit.cover,
                             ),
-                          ),
-                        if (isDark)
+                          )
+                        else
                           Positioned.fill(
-                            child: Container(color: Colors.black.withValues(alpha: 0.74)),
-                          ),
-                        if (!isDark)
-                          Positioned.fill(
-                            child: Container(color: Colors.white),
+                            child: Image.asset(
+                              'assets/light_theme.jpeg',
+                              fit: BoxFit.cover,
+                            ),
                           ),
                         SafeArea(
                           bottom: false,
@@ -994,10 +993,29 @@ class _CreatorCommunityView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.black,
-      child: SafeArea(
-        bottom: false,
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+
+      return Stack(
+        children: [
+          if (isDark)
+            Positioned.fill(
+              child: Image.asset(
+                'assets/background_skilltok.png',
+                fit: BoxFit.cover,
+              ),
+            )
+          else
+            Positioned.fill(
+              child: Image.asset(
+                'assets/light_theme.jpeg',
+                fit: BoxFit.cover,
+              ),
+            ),
+          SafeArea(
+            bottom: false,
         child: Column(
           children: [
             Padding(
@@ -1018,10 +1036,10 @@ class _CreatorCommunityView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
+                  Text(
                     'Communities',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: isDark ? Colors.white : Colors.black87,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1056,7 +1074,9 @@ class _CreatorCommunityView extends StatelessWidget {
           ],
         ),
       ),
-    );
+      ],
+      );
+    });
   }
 }
 

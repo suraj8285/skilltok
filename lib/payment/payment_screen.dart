@@ -129,7 +129,7 @@ class _PaymentScreenState extends State<PaymentScreen>
           : true;
 
       return Scaffold(
-        backgroundColor: isDark ? AppColors.backgroundDark : Colors.white,
+        backgroundColor: isDark ? AppColors.backgroundDark : Colors.transparent,
         body: Stack(
           children: [
             if (isDark) ...[
@@ -147,6 +147,13 @@ class _PaymentScreenState extends State<PaymentScreen>
                 child: _GlowBlob(
                   color: AppColors.accent.withOpacity(0.13),
                   size: 280,
+                ),
+              ),
+            ] else ...[
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
                 ),
               ),
             ],
