@@ -1365,6 +1365,7 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
   bool _isLoading = true;
   List<dynamic> _userList = [];
   String? _errorMessage;
+  final Set<String> _followingUserIds = {};
 
   @override
   void initState() {
@@ -1376,6 +1377,7 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
     try {
       final auth = Get.find<AuthController>();
       final token = auth.token.value;
+      final currentUserId = auth.userId.value;
 
       if (token.isEmpty) {
         if (mounted) {
@@ -1385,6 +1387,43 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
           });
         }
         return;
+      }
+
+      if (currentUserId.isNotEmpty) {
+        try {
+          final fRes = await http.get(
+            Uri.parse(ApiConstants.following(currentUserId)),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Accept': 'application/json',
+            },
+          );
+          if (fRes.statusCode == 200) {
+            final fData = jsonDecode(fRes.body);
+            var fList = fData['following'] ?? fData['data'] ?? fData['users'] ?? fData['list'];
+            if (fList is Map) {
+              fList = fList['following'] ?? fList['users'] ?? fList['data'] ?? [];
+            }
+            if (fList is List) {
+              for (var item in fList) {
+                var uObj = item;
+                if (item is Map) {
+                  if (item['followingId'] is Map) {
+                    uObj = item['followingId'];
+                  } else if (item['user'] is Map) {
+                    uObj = item['user'];
+                  }
+                }
+                final id = (uObj['id'] ?? uObj['_id'] ?? uObj['userId'] ?? '').toString();
+                if (id.isNotEmpty) {
+                  _followingUserIds.add(id);
+                }
+              }
+            }
+          }
+        } catch (e) {
+          debugPrint("Error fetching current user following IDs: $e");
+        }
       }
 
       final url = widget.isFollowers
@@ -1516,24 +1555,43 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
 
     if (targetMap == null) return;
 
-    final bool isCurrentlyFollowing = !widget.isFollowers || (
-      (itemMap != null && (
-        itemMap['is_following'] == true || 
-        itemMap['following'] == true || 
-        itemMap['isFollowing'] == true ||
-        itemMap['is_follower'] == true ||
-        itemMap['isFollower'] == true
-      )) ||
-      targetMap['is_following'] == true || 
-      targetMap['following'] == true || 
-      targetMap['isFollowing'] == true ||
-      targetMap['is_follower'] == true ||
-      targetMap['isFollower'] == true
-    );
+    final bool explicitFollowing = (itemMap != null && (
+      itemMap['is_following'] == true || 
+      itemMap['following'] == true || 
+      itemMap['isFollowing'] == true ||
+      itemMap['is_follower'] == true ||
+      itemMap['isFollower'] == true ||
+      itemMap['is_mutual'] == true ||
+      itemMap['mutual'] == true ||
+      itemMap['is_followed_by_me'] == true ||
+      itemMap['isFollowedByMe'] == true ||
+      itemMap['viewer_is_following'] == true ||
+      itemMap['viewerIsFollowing'] == true
+    )) ||
+    targetMap['is_following'] == true || 
+    targetMap['following'] == true || 
+    targetMap['isFollowing'] == true ||
+    targetMap['is_follower'] == true ||
+    targetMap['isFollower'] == true ||
+    targetMap['is_mutual'] == true ||
+    targetMap['mutual'] == true ||
+    targetMap['is_followed_by_me'] == true ||
+    targetMap['isFollowedByMe'] == true ||
+    targetMap['viewer_is_following'] == true ||
+    targetMap['viewerIsFollowing'] == true;
+
+    final bool isCurrentlyFollowing = !widget.isFollowers || 
+        explicitFollowing || 
+        _followingUserIds.contains(targetUserId);
     
     final bool willFollow = !isCurrentlyFollowing;
 
     setState(() {
+      if (willFollow) {
+        _followingUserIds.add(targetUserId);
+      } else {
+        _followingUserIds.remove(targetUserId);
+      }
       targetMap!['is_following'] = willFollow;
       targetMap['following'] = willFollow;
       targetMap['isFollowing'] = willFollow;
@@ -1570,6 +1628,11 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
 
       if (res.statusCode != 200 && res.statusCode != 201) {
         setState(() {
+          if (willFollow) {
+            _followingUserIds.remove(targetUserId);
+          } else {
+            _followingUserIds.add(targetUserId);
+          }
           targetMap!['is_following'] = !willFollow;
           targetMap['following'] = !willFollow;
           targetMap['isFollowing'] = !willFollow;
@@ -1583,6 +1646,11 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
     } catch (e) {
       debugPrint("Error toggling follow in list: $e");
       setState(() {
+        if (willFollow) {
+          _followingUserIds.remove(targetUserId);
+        } else {
+          _followingUserIds.add(targetUserId);
+        }
         targetMap!['is_following'] = !willFollow;
         targetMap['following'] = !willFollow;
         targetMap['isFollowing'] = !willFollow;
@@ -1722,22 +1790,36 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                 final currentUserId = Get.find<AuthController>().userId.value;
                 final bool isMe = currentUserId.isNotEmpty && targetId.isNotEmpty && targetId == currentUserId;
 
-                final bool isCurrentlyFollowing = !widget.isFollowers || (
-                  (rawItem is Map && (
-                    rawItem['is_following'] == true || 
-                    rawItem['following'] == true || 
-                    rawItem['isFollowing'] == true ||
-                    rawItem['is_follower'] == true ||
-                    rawItem['isFollower'] == true
-                  )) ||
-                  (user is Map && (
-                    user['is_following'] == true || 
-                    user['following'] == true || 
-                    user['isFollowing'] == true ||
-                    user['is_follower'] == true ||
-                    user['isFollower'] == true
-                  ))
-                );
+                final bool explicitFollowing = (rawItem is Map && (
+                  rawItem['is_following'] == true || 
+                  rawItem['following'] == true || 
+                  rawItem['isFollowing'] == true ||
+                  rawItem['is_follower'] == true ||
+                  rawItem['isFollower'] == true ||
+                  rawItem['is_mutual'] == true ||
+                  rawItem['mutual'] == true ||
+                  rawItem['is_followed_by_me'] == true ||
+                  rawItem['isFollowedByMe'] == true ||
+                  rawItem['viewer_is_following'] == true ||
+                  rawItem['viewerIsFollowing'] == true
+                )) ||
+                (user is Map && (
+                  user['is_following'] == true || 
+                  user['following'] == true || 
+                  user['isFollowing'] == true ||
+                  user['is_follower'] == true ||
+                  user['isFollower'] == true ||
+                  user['is_mutual'] == true ||
+                  user['mutual'] == true ||
+                  user['is_followed_by_me'] == true ||
+                  user['isFollowedByMe'] == true ||
+                  user['viewer_is_following'] == true ||
+                  user['viewerIsFollowing'] == true
+                ));
+
+                final bool isCurrentlyFollowing = !widget.isFollowers || 
+                    explicitFollowing || 
+                    _followingUserIds.contains(targetId);
 
                 return Material(
                   color: Colors.transparent,
