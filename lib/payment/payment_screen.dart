@@ -23,6 +23,9 @@ class _PaymentScreenState extends State<PaymentScreen>
   late Animation<Offset> _slideAnimation;
 
   final PaymentService _paymentService = PaymentService();
+  final TextEditingController _couponController = TextEditingController();
+  bool _isApplyingCoupon = false;
+  String? _couponError;
 
   @override
   void initState() {
@@ -114,8 +117,66 @@ class _PaymentScreenState extends State<PaymentScreen>
     await _paymentService.buyProduct();
   }
 
+  Future<void> _applyCoupon() async {
+    final code = _couponController.text.trim();
+    if (code.isEmpty) {
+      setState(() {
+        _couponError = 'Please enter a coupon code';
+      });
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _isApplyingCoupon = true;
+      _couponError = null;
+    });
+
+    try {
+      final authController = Get.find<AuthController>();
+      final result = await authController.redeemCoupon(code);
+
+      if (!mounted) return;
+
+      if (result['success'] == true) {
+        Get.snackbar(
+          '🎉 Access Granted!',
+          result['message'] ?? 'Coupon applied successfully!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.accent.withValues(alpha: 0.95),
+          colorText: Colors.black,
+          borderRadius: 12,
+          margin: const EdgeInsets.all(16),
+          duration: const Duration(seconds: 4),
+        );
+
+        if (authController.userInterests.isNotEmpty) {
+          Get.offAllNamed(AppRoutes.home);
+        } else {
+          Get.offAllNamed(AppRoutes.interestSelection);
+        }
+      } else {
+        setState(() {
+          _couponError = result['message'] ?? 'Invalid or expired coupon code';
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _couponError = 'Failed to apply coupon: $e';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isApplyingCoupon = false;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _couponController.dispose();
     _animationController.dispose();
     _paymentService.dispose();
     super.dispose();
@@ -299,7 +360,158 @@ class _PaymentScreenState extends State<PaymentScreen>
                             isDark: isDark,
                           ),
 
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 24),
+
+                          // --- COUPON REDEMPTION CARD ---
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.04)
+                                  : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: _couponError != null
+                                    ? Colors.redAccent.withValues(alpha: 0.5)
+                                    : (isDark
+                                        ? Colors.white.withValues(alpha: 0.08)
+                                        : Colors.grey.shade300),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.local_offer_outlined,
+                                      color: AppColors.accent,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'HAVE A COUPON / PROMO CODE?',
+                                      style: TextStyle(
+                                        color: isDark ? Colors.white70 : Colors.black87,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        height: 46,
+                                        decoration: BoxDecoration(
+                                          color: isDark ? Colors.black26 : Colors.white,
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: isDark ? Colors.white12 : Colors.grey.shade300,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        child: TextField(
+                                          controller: _couponController,
+                                          textCapitalization: TextCapitalization.characters,
+                                          style: TextStyle(
+                                            color: isDark ? Colors.white : Colors.black87,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.1,
+                                          ),
+                                          decoration: InputDecoration(
+                                            hintText: 'Enter code (e.g. VIPFREE)',
+                                            hintStyle: TextStyle(
+                                              color: isDark ? Colors.white30 : Colors.black38,
+                                              fontSize: 12.5,
+                                              letterSpacing: 0,
+                                              fontWeight: FontWeight.normal,
+                                            ),
+                                            border: InputBorder.none,
+                                            isDense: true,
+                                            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    SizedBox(
+                                      height: 46,
+                                      child: ElevatedButton(
+                                        onPressed: _isApplyingCoupon ? null : _applyCoupon,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.accent,
+                                          disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.4),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                                          elevation: 0,
+                                        ),
+                                        child: _isApplyingCoupon
+                                            ? const SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.black,
+                                                ),
+                                              )
+                                            : const Text(
+                                                'Apply',
+                                                style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w800,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (_couponError != null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    _couponError!,
+                                    style: const TextStyle(
+                                      color: Colors.redAccent,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Divider
+                          Row(
+                            children: [
+                              Expanded(child: Divider(color: isDark ? Colors.white12 : Colors.grey.shade300)),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                child: Text(
+                                  'OR SUBSCRIBE VIA PLAY STORE',
+                                  style: TextStyle(
+                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.1,
+                                  ),
+                                ),
+                              ),
+                              Expanded(child: Divider(color: isDark ? Colors.white12 : Colors.grey.shade300)),
+                            ],
+                          ),
+
+                          const SizedBox(height: 24),
 
                           ValueListenableBuilder<bool>(
                             valueListenable: _paymentService.isLoading,

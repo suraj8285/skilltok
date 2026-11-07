@@ -1217,5 +1217,49 @@ class AuthController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  /// Redeem a promotional coupon code (e.g. 1 Month Free or Lifetime Free)
+  Future<Map<String, dynamic>> redeemCoupon(String code) async {
+    final cleanCode = code.trim().toUpperCase();
+    if (cleanCode.isEmpty) {
+      return {'success': false, 'message': 'Please enter a valid coupon code.'};
+    }
+
+    try {
+      final response = await _dio.post(
+        ApiConstants.redeemCoupon,
+        data: {'code': cleanCode},
+        options: Options(headers: authHeader),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        hasPaid.value = true;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('skilltok_payment_completed', true);
+
+        // Refresh user profile in background to get latest subscription details
+        await fetchMyProfile();
+
+        final msg = response.data is Map && response.data['message'] != null
+            ? response.data['message'].toString()
+            : 'Coupon redeemed successfully!';
+
+        return {'success': true, 'message': msg};
+      } else {
+        final err = _extractError(response.data, 'Failed to redeem coupon');
+        return {'success': false, 'message': err};
+      }
+    } on DioException catch (e) {
+      String msg = 'Invalid or expired coupon code';
+      if (e.response?.data != null) {
+        msg = _extractError(e.response?.data, msg);
+      } else if (e.message != null && e.message!.isNotEmpty) {
+        msg = e.message!;
+      }
+      return {'success': false, 'message': msg};
+    } catch (e) {
+      return {'success': false, 'message': 'Something went wrong: $e'};
+    }
+  }
+
 }
 

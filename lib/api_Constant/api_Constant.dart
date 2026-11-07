@@ -2,8 +2,8 @@ class ApiConstants {
   ApiConstants._();
 
 
-  // static const String baseUrl = 'http://10.108.61.218:5002/v2';
-   static const String baseUrl = 'https://api.skilltok.social/v2';
+  static const String baseUrl = 'http://10.108.61.218:5002/v2';
+   // static const String baseUrl = 'https://api.skilltok.social/v2';
    // static const String baseUrl = 'https://api.skilltok.social';
 
   // Auth
@@ -95,8 +95,9 @@ class ApiConstants {
   static const String uploadMedia = '$baseUrl/api/upload';
   // Explore
   static const String explore = '$baseUrl/api/explore';
-  // Payment
+  // Payment & Coupons
   static const String verifyIap = '$baseUrl/api/payment/verify-iap';
+  static const String redeemCoupon = '$baseUrl/api/coupons/redeem';
 
   // Notifications
   static String getNotifications({int page = 1, int limit = 20}) => '$baseUrl/api/notifications?page=$page&limit=$limit';
