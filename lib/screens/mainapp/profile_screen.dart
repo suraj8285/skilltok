@@ -101,7 +101,8 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   Future<Map<String, dynamic>> _loadProfile() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token') ?? '';
+    final authTok = Get.isRegistered<AuthController>() ? Get.find<AuthController>().token.value : '';
+    final token = authTok.isNotEmpty ? authTok : (prefs.getString('token') ?? '');
 
     _hasNetworkError = false;
 
@@ -145,6 +146,17 @@ class ProfileScreenState extends State<ProfileScreen> {
             final uid = (userMap['id'] ?? userMap['_id'] ?? '').toString();
             if (uid.isNotEmpty) _resolvedUserId = uid;
 
+            // Initialize follow status from the profile response
+            final dynamic followVal = userMap['is_following'] ??
+                userMap['isFollowing'] ??
+                userMap['following'] ??
+                (decoded is Map ? (decoded['is_following'] ?? decoded['isFollowing'] ?? decoded['following']) : null);
+            if (followVal != null && mounted) {
+              setState(() {
+                _isFollowingUser = followVal == true;
+              });
+            }
+
             _userHighlights = _parseHighlights(userMap['highlights'] ?? userMap['stories_highlights']);
             if (_isSelf && uid.isNotEmpty) {
               prefs.setString('userId', uid);
@@ -159,6 +171,9 @@ class ProfileScreenState extends State<ProfileScreen> {
 
             if (_resolvedUserId.isNotEmpty) {
               _loadFollowCount(_resolvedUserId);
+              if (!_isSelf) {
+                _loadFollowStatus(_resolvedUserId);
+              }
               _loadUserInterestsById(_resolvedUserId);
             }
             _loadUserPosts();
@@ -198,7 +213,8 @@ class ProfileScreenState extends State<ProfileScreen> {
     setState(() => _followLoading = true);
 
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token') ?? '';
+    final authTok = Get.isRegistered<AuthController>() ? Get.find<AuthController>().token.value : '';
+    final token = authTok.isNotEmpty ? authTok : (prefs.getString('token') ?? '');
     if (token.isEmpty) {
       if (mounted) setState(() => _followLoading = false);
       return;
@@ -216,7 +232,7 @@ class ProfileScreenState extends State<ProfileScreen> {
 
     try {
       final endpoint = willFollow
-          ? ApiConstants.follow(_resolvedUserId)
+          ? ApiConstants.followExplicit(_resolvedUserId)
           : ApiConstants.unfollow(_resolvedUserId);
       final res = await http.post(
         Uri.parse(endpoint),
@@ -225,7 +241,14 @@ class ProfileScreenState extends State<ProfileScreen> {
           'Authorization': 'Bearer $token',
         },
       );
-      if (res.statusCode != 200 && res.statusCode != 201) {
+      if (res.statusCode == 200 || res.statusCode == 201) {
+        final data = jsonDecode(res.body);
+        if (data is Map && data['following'] != null && mounted) {
+          setState(() {
+            _isFollowingUser = data['following'] == true;
+          });
+        }
+      } else {
         if (mounted) {
           setState(() {
             _isFollowingUser = !willFollow;
@@ -359,8 +382,8 @@ class ProfileScreenState extends State<ProfileScreen> {
         final data = jsonDecode(res.body);
         if (!mounted) return;
         setState(() {
-          _followerCount = (data['follower_count'] ?? 0) as int;
-          _followingCount = (data['following_count'] ?? 0) as int;
+          _followerCount = int.tryParse((data['follower_count'] ?? data['followers_count'] ?? 0).toString()) ?? 0;
+          _followingCount = int.tryParse((data['following_count'] ?? 0).toString()) ?? 0;
           _countLoading = false;
         });
       } else {
@@ -370,6 +393,37 @@ class ProfileScreenState extends State<ProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _countLoading = false);
+    }
+  }
+
+  Future<void> _loadFollowStatus(String userId) async {
+    if (userId.isEmpty || _isSelf) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final authTok = Get.isRegistered<AuthController>() ? Get.find<AuthController>().token.value : '';
+      final token = authTok.isNotEmpty ? authTok : (prefs.getString('token') ?? '');
+      if (token.isEmpty) return;
+
+      final res = await http.get(
+        Uri.parse(ApiConstants.followStatus(userId)),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data is Map && mounted) {
+          final isFollowing = data['following'] == true ||
+              data['is_following'] == true ||
+              data['isFollowing'] == true;
+          setState(() {
+            _isFollowingUser = isFollowing;
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('_loadFollowStatus error: $e');
     }
   }
 

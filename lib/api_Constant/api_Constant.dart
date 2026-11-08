@@ -2,8 +2,8 @@ class ApiConstants {
   ApiConstants._();
 
 
-  static const String baseUrl = 'http://10.108.61.218:5002/v2';
-   // static const String baseUrl = 'https://api.skilltok.social/v2';
+  // static const String baseUrl = 'http://10.108.61.218:5002/v2';
+   static const String baseUrl = 'https://api.skilltok.social/v2';
    // static const String baseUrl = 'https://api.skilltok.social';
 
   // Auth
@@ -73,6 +73,7 @@ class ApiConstants {
 
   // Follows
   static String follow(String creatorUserId)      => '$baseUrl/api/follows/$creatorUserId';
+  static String followExplicit(String creatorUserId) => '$baseUrl/api/follows/$creatorUserId/follow';
   static String unfollow(String creatorUserId)    => '$baseUrl/api/follows/$creatorUserId/unfollow';  // UPDATED
   static String followers(String userId)          => '$baseUrl/api/follows/$userId/followers';
   static String following(String userId)          => '$baseUrl/api/follows/$userId/following';
@@ -106,6 +107,9 @@ class ApiConstants {
   static String markNotificationAsRead(String id) => '$baseUrl/api/notifications/$id/read';
   static const String markAllNotificationsAsRead = '$baseUrl/api/notifications/read-all';
   static const String unreadNotificationCount = '$baseUrl/api/notifications/unread-count';
+
+  // App Version & Update
+  static String appVersion([String platform = 'android']) => '$baseUrl/api/app/version?platform=$platform';
 
   // Free & Store-Compliant Music APIs (Creative Commons & Artist Audio)
   static const String audiusApiUrl = 'https://api.audius.co/v1';

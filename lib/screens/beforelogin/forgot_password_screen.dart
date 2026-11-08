@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/auth_controller.dart';
+import '../../core/controllers/theme_controller.dart';
 import '../../routes/app_routes.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -323,10 +324,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     });
   }
 
-  List<Widget> _buildResetStepFields() {
+  List<Widget> _buildResetStepFields(bool isDark) {
     return [
       const SizedBox(height: 16),
-      const _FieldLabel(label: "OTP Code"),
+      _FieldLabel(label: "OTP Code", isDark: isDark),
       const SizedBox(height: 6),
       _InputField(
         controller: otpController,
@@ -334,6 +335,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         hint: "Enter 6-digit OTP",
         icon: Icons.pin_outlined,
         keyboardType: TextInputType.number,
+        isDark: isDark,
       ),
       const SizedBox(height: 6),
       Row(
@@ -344,7 +346,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 ? "Didn't receive code?"
                 : "Resend code in ${_resendTimer}s",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.5),
+              color: isDark ? Colors.white.withOpacity(0.5) : Colors.black54,
               fontSize: 12,
             ),
           ),
@@ -369,7 +371,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         ],
       ),
       const SizedBox(height: 16),
-      const _FieldLabel(label: "New Password"),
+      _FieldLabel(label: "New Password", isDark: isDark),
       const SizedBox(height: 6),
       _PasswordField(
         controller: passwordController,
@@ -377,9 +379,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         obscure: obscurePassword,
         hint: "enter new password",
         onToggle: () => setState(() => obscurePassword = !obscurePassword),
+        isDark: isDark,
       ),
       const SizedBox(height: 16),
-      const _FieldLabel(label: "Confirm New Password"),
+      _FieldLabel(label: "Confirm New Password", isDark: isDark),
       const SizedBox(height: 6),
       _PasswordField(
         controller: confirmPasswordController,
@@ -388,6 +391,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         hint: "re-enter new password",
         onToggle: () => setState(
             () => obscureConfirmPassword = !obscureConfirmPassword),
+        isDark: isDark,
       ),
       if (confirmPasswordController.text.isNotEmpty &&
           confirmPasswordController.text != passwordController.text) ...[
@@ -410,152 +414,179 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
-      body: Stack(
-        children: [
-          Positioned(
-            top: -100,
-            left: -60,
-            child: _GlowBlob(
-              color: AppColors.primaryPurple.withOpacity(0.18),
-              size: 280,
-            ),
-          ),
-          Positioned(
-            bottom: -80,
-            right: -60,
-            child: _GlowBlob(
-              color: AppColors.accent.withOpacity(0.13),
-              size: 260,
-            ),
-          ),
-          SafeArea(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: SlideTransition(
-                position: _slideAnimation,
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 28,
-                      vertical: 24,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Back Button
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            onPressed: () => Get.back(),
-                            icon: const Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white,
-                              size: 20,
+    return Obx(() {
+      final isDark = Get.isRegistered<ThemeController>()
+          ? ThemeController.to.isDarkMode.value
+          : true;
+
+      return Scaffold(
+        backgroundColor: isDark ? AppColors.backgroundDark : Colors.transparent,
+        body: Stack(
+          children: [
+            if (isDark) ...[
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/background_skilltok.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Positioned(
+                top: -100,
+                left: -60,
+                child: _GlowBlob(
+                  color: AppColors.primaryPurple.withOpacity(0.18),
+                  size: 280,
+                ),
+              ),
+              Positioned(
+                bottom: -80,
+                right: -60,
+                child: _GlowBlob(
+                  color: AppColors.accent.withOpacity(0.13),
+                  size: 260,
+                ),
+              ),
+            ] else ...[
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/light_theme.jpeg',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ],
+            SafeArea(
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 24,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Back Button
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: IconButton(
+                              onPressed: () => Get.back(),
+                              icon: Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: isDark ? Colors.white : Colors.black87,
+                                size: 20,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
                             ),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
                           ),
-                        ),
-                        const SizedBox(height: 20),
+                          const SizedBox(height: 20),
 
-                        Center(
-                          child: Column(
-                            children: [
-                              _LogoBadge(),
-                              const SizedBox(height: 16),
-                              const Text(
-                                "Forgot Password",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                isOtpSent
-                                    ? "Enter the OTP code sent to your email"
-                                    : "Enter your registered email to receive an OTP",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.45),
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 36),
-
-                        // Email Field
-                        const _FieldLabel(label: "Email"),
-                        const SizedBox(height: 6),
-                        _InputField(
-                          controller: emailController,
-                          focusNode: _emailFocus,
-                          hint: "hello@example.com",
-                          icon: Icons.mail_outline_rounded,
-                          keyboardType: TextInputType.emailAddress,
-                          readOnly: isOtpSent,
-                          suffixIcon: isOtpSent
-                              ? TextButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      isOtpSent = false;
-                                    });
-                                  },
-                                  child: const Text(
-                                    "Change",
-                                    style: TextStyle(
-                                      color: AppColors.accent,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                          Center(
+                            child: Column(
+                              children: [
+                                _LogoBadge(isDark: isDark),
+                                const SizedBox(height: 16),
+                                Text(
+                                  "Forgot Password",
+                                  style: TextStyle(
+                                    color: isDark ? Colors.white : Colors.black87,
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.5,
                                   ),
-                                )
-                              : null,
-                        ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  isOtpSent
+                                      ? "Enter the OTP code sent to your email"
+                                      : "Enter your registered email to receive an OTP",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: isDark
+                                        ? Colors.white.withOpacity(0.45)
+                                        : Colors.black54,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
 
-                        if (!isOtpSent) ...[
-                          const SizedBox(height: 28),
-                          _buildSendOtpButton(),
-                        ] else ...[
-                          ..._buildResetStepFields(),
-                        ],
+                          const SizedBox(height: 36),
 
-                        const SizedBox(height: 24),
+                          // Email Field
+                          _FieldLabel(label: "Email", isDark: isDark),
+                          const SizedBox(height: 6),
+                          _InputField(
+                            controller: emailController,
+                            focusNode: _emailFocus,
+                            hint: "hello@example.com",
+                            icon: Icons.mail_outline_rounded,
+                            keyboardType: TextInputType.emailAddress,
+                            readOnly: isOtpSent,
+                            isDark: isDark,
+                            suffixIcon: isOtpSent
+                                ? TextButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        isOtpSent = false;
+                                      });
+                                    },
+                                    child: const Text(
+                                      "Change",
+                                      style: TextStyle(
+                                        color: AppColors.accent,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                          ),
 
-                        Center(
-                          child: GestureDetector(
-                            onTap: () => Get.back(),
-                            child: const Text(
-                              "Back to Login",
-                              style: TextStyle(
-                                color: AppColors.accent,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
+                          if (!isOtpSent) ...[
+                            const SizedBox(height: 28),
+                            _buildSendOtpButton(),
+                          ] else ...[
+                            ..._buildResetStepFields(isDark),
+                          ],
+
+                          const SizedBox(height: 24),
+
+                          Center(
+                            child: GestureDetector(
+                              onTap: () => Get.back(),
+                              child: Text(
+                                "Back to Login",
+                                style: TextStyle(
+                                  color: isDark ? AppColors.accent : Colors.black87,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    });
   }
 }
 
 class _LogoBadge extends StatelessWidget {
+  final bool isDark;
+  const _LogoBadge({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -563,9 +594,9 @@ class _LogoBadge extends StatelessWidget {
       height: 64,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.accent.withOpacity(0.08),
+        color: AppColors.accent.withOpacity(isDark ? 0.08 : 0.12),
         border: Border.all(
-          color: AppColors.accent.withOpacity(0.35),
+          color: AppColors.accent.withOpacity(isDark ? 0.35 : 0.5),
           width: 1.5,
         ),
       ),
@@ -589,14 +620,15 @@ class _LogoBadge extends StatelessWidget {
 
 class _FieldLabel extends StatelessWidget {
   final String label;
-  const _FieldLabel({required this.label});
+  final bool isDark;
+  const _FieldLabel({required this.label, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
     return Text(
       label,
       style: TextStyle(
-        color: Colors.white.withOpacity(0.6),
+        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -613,6 +645,7 @@ class _InputField extends StatelessWidget {
   final TextInputType keyboardType;
   final bool readOnly;
   final Widget? suffixIcon;
+  final bool isDark;
 
   const _InputField({
     required this.controller,
@@ -620,6 +653,7 @@ class _InputField extends StatelessWidget {
     required this.hint,
     required this.icon,
     required this.keyboardType,
+    required this.isDark,
     this.readOnly = false,
     this.suffixIcon,
   });
@@ -631,11 +665,11 @@ class _InputField extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: const Color(0xff141420),
+        color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withOpacity(0.6)
-              : Colors.white.withOpacity(0.08),
+              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
@@ -654,20 +688,22 @@ class _InputField extends StatelessWidget {
         readOnly: readOnly,
         textCapitalization: TextCapitalization.none,
         style: TextStyle(
-          color: readOnly ? Colors.white70 : Colors.white,
+          color: readOnly
+              ? (isDark ? Colors.white70 : Colors.black54)
+              : (isDark ? Colors.white : Colors.black87),
           fontSize: 15,
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: Colors.white.withOpacity(0.25),
+            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : Colors.white.withOpacity(0.3),
+                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: suffixIcon,
@@ -686,6 +722,7 @@ class _PasswordField extends StatelessWidget {
   final bool obscure;
   final String hint;
   final VoidCallback onToggle;
+  final bool isDark;
 
   const _PasswordField({
     required this.controller,
@@ -693,6 +730,7 @@ class _PasswordField extends StatelessWidget {
     required this.obscure,
     required this.hint,
     required this.onToggle,
+    required this.isDark,
   });
 
   @override
@@ -702,11 +740,11 @@ class _PasswordField extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: const Color(0xff141420),
+        color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withOpacity(0.6)
-              : Colors.white.withOpacity(0.08),
+              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
@@ -722,18 +760,21 @@ class _PasswordField extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         obscureText: obscure,
-        style: const TextStyle(color: Colors.white, fontSize: 15),
+        style: TextStyle(
+          color: isDark ? Colors.white : Colors.black87,
+          fontSize: 15,
+        ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: Colors.white.withOpacity(0.25),
+            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : Colors.white.withOpacity(0.3),
+                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
@@ -742,7 +783,7 @@ class _PasswordField extends StatelessWidget {
               obscure
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded,
-              color: Colors.white.withOpacity(0.3),
+              color: isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600,
               size: 20,
             ),
           ),
