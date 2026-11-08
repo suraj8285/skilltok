@@ -13,6 +13,7 @@ import '../../bottomnavscreen/reels_screen.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/community_controller.dart';
 import '../../core/controllers/theme_controller.dart';
+import '../../core/services/app_update_service.dart';
 import '../../screens/communities/create_community_sheet.dart';
 import '../../screens/communities/communities_screen.dart';
 import '../../widgets/exploretab.dart';
@@ -24,7 +25,6 @@ import '../widgets/creator_studio_tab.dart';
 import '../notification/notification_screen.dart';
 import '../../core/constants/app_colors.dart';
 import 'package:get/get.dart';
-import '../../core/controllers/theme_controller.dart';
 
 enum FollowingFilter { all, community, favourites }
 class HomeScreen extends ConsumerStatefulWidget {
@@ -86,6 +86,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       _deepLinkWorker = ever(pendingDeepLinkVideo, (_) => _checkPendingDeepLink());
       _checkPendingProfileDeepLink();
       _profileDeepLinkWorker = ever(pendingDeepLinkProfile, (_) => _checkPendingProfileDeepLink());
+
+      Future.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted && Get.isRegistered<AppUpdateService>()) {
+          AppUpdateService.to.checkForUpdate(isManual: false);
+        }
+      });
     });
   }
 

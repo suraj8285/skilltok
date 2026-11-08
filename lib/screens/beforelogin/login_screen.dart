@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/theme_controller.dart';
+import '../../core/services/app_update_service.dart';
 import '../../routes/app_routes.dart';
 import '../../core/services/deep_link_service.dart';
 import '../mainapp/video_reel_screen.dart';
@@ -68,6 +69,12 @@ class _LoginScreenState extends State<LoginScreen>
       _deepLinkWorker = ever(pendingDeepLinkVideo, (_) => _checkPendingDeepLink());
       _checkPendingProfileDeepLink();
       _profileDeepLinkWorker = ever(pendingDeepLinkProfile, (_) => _checkPendingProfileDeepLink());
+
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted && Get.isRegistered<AppUpdateService>()) {
+          AppUpdateService.to.checkForUpdate(isManual: false);
+        }
+      });
     });
   }
 

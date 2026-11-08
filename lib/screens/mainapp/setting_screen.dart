@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/theme_controller.dart';
+import '../../core/services/app_update_service.dart';
 import '../../core/utils/helpers.dart';
 import 'edit_profile_screen.dart';
 
@@ -386,11 +387,52 @@ class _SettingScreenState extends State<SettingScreen> {
                     ),
 
                     settingTile(
-                      icon: Icons.info_outline_rounded,
-                      title: "About App",
-                      subtitle: "Version 1.0.0",
+                      icon: Icons.system_update_rounded,
+                      title: "Check for Updates",
+                      subtitle: "Current Version ${AppUpdateService.installedVersion}",
                       isDark: isDark,
-                      onTap: () {},
+                      trailing: Obx(() {
+                        final updateService = Get.isRegistered<AppUpdateService>()
+                            ? AppUpdateService.to
+                            : null;
+                        if (updateService != null && updateService.isChecking.value) {
+                          return const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xff00F5A0),
+                            ),
+                          );
+                        }
+                        if (updateService != null && updateService.hasUpdateAvailable.value) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xff00F5A0),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              "NEW",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          );
+                        }
+                        return const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: Colors.grey,
+                        );
+                      }),
+                      onTap: () {
+                        if (Get.isRegistered<AppUpdateService>()) {
+                          AppUpdateService.to.checkForUpdate(isManual: true, context: context);
+                        }
+                      },
                     ),
 
                     const SizedBox(height: 35),
