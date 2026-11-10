@@ -79,6 +79,12 @@ class _CommunitytabState extends State<Communitytab> {
                     fit: BoxFit.cover,
                   ),
                 ),
+              if (isDark)
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.black.withOpacity(0.78),
+                  ),
+                ),
               RefreshIndicator(
                   color: const Color(0xff00F5A0),
                   backgroundColor: isDark ? const Color(0xff111111) : Colors.white,

@@ -136,6 +136,12 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                 fit: BoxFit.cover,
               ),
             ),
+          if (isDark)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withOpacity(0.78),
+              ),
+            ),
           SafeArea(
             bottom: false,
           child: RefreshIndicator(

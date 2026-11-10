@@ -143,14 +143,24 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     
     if (refresh) {
+      _preloadTimer?.cancel();
       for (final v in _videos) {
         final ctrl = v['_ctrl'] as VideoPlayerController?;
         if (ctrl != null) {
           v['_ctrl'] = null;
-          ctrl.dispose();
+          try {
+            ctrl.pause();
+            ctrl.dispose();
+          } catch (_) {}
         }
       }
+      _viewedVideoIds.clear();
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
       setState(() {
+        _videos = [];
+        _currentIndex = 0;
         _loading = true;
         _error = '';
         _page = 1;

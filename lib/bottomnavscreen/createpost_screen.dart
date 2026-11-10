@@ -854,6 +854,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   fit: BoxFit.cover,
                 ),
               ),
+            if (isDark)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withOpacity(0.78),
+                ),
+              ),
 
             SafeArea(
               child: Column(

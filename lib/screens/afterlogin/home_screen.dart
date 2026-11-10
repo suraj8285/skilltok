@@ -304,6 +304,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               fit: BoxFit.cover,
                             ),
                           ),
+                        if (isDark)
+                          Positioned.fill(
+                            child: Container(
+                              color: Colors.black.withOpacity(0.78),
+                            ),
+                          ),
                         SafeArea(
                           bottom: false,
                           child: NotificationListener<ScrollNotification>(
@@ -1018,6 +1024,12 @@ class _CreatorCommunityView extends StatelessWidget {
               child: Image.asset(
                 'assets/light_theme.jpeg',
                 fit: BoxFit.cover,
+              ),
+            ),
+          if (isDark)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withOpacity(0.78),
               ),
             ),
           SafeArea(
