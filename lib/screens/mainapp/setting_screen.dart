@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/controllers/auth_controller.dart';
 import '../../core/controllers/theme_controller.dart';
 import '../../core/services/app_update_service.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/utils/helpers.dart';
 import 'edit_profile_screen.dart';
 
@@ -19,6 +20,12 @@ class _SettingScreenState extends State<SettingScreen> {
   bool notificationEnabled = true;
   bool privateAccount = false;
   bool autoPlayVideos = true;
+
+  @override
+  void initState() {
+    super.initState();
+    notificationEnabled = NotificationService().isPushEnabled.value;
+  }
 
   void _showDeactivateDialog(BuildContext context) {
     final authController = Get.isRegistered<AuthController>()
@@ -287,15 +294,30 @@ class _SettingScreenState extends State<SettingScreen> {
                     settingTile(
                       icon: Icons.notifications_none_rounded,
                       title: "Notifications",
-                      subtitle: "Push notifications settings",
+                      subtitle: notificationEnabled
+                          ? "Push notifications enabled"
+                          : "Push notifications muted",
                       isDark: isDark,
                       trailing: Switch(
                         value: notificationEnabled,
                         activeColor: const Color(0xff00F5A0),
-                        onChanged: (value) {
+                        onChanged: (value) async {
                           setState(() {
                             notificationEnabled = value;
                           });
+                          await NotificationService().setPushNotificationsEnabled(value);
+                          Get.snackbar(
+                            'Notifications',
+                            value
+                                ? 'Push notifications enabled'
+                                : 'Push notifications muted (in-app alerts stay active)',
+                            snackPosition: SnackPosition.BOTTOM,
+                            backgroundColor: const Color(0xff1E1E2C),
+                            colorText: Colors.white,
+                            duration: const Duration(seconds: 2),
+                            borderRadius: 12,
+                            margin: const EdgeInsets.all(16),
+                          );
                         },
                       ),
                     ),

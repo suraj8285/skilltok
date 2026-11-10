@@ -1194,7 +1194,7 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                     final videoId = (widget.post['id'] ?? widget.post['_id'] ?? '').toString();
                     final creator = (widget.post['username'] ?? widget.post['channel_name'] ?? 'unknown').toString();
                     if (videoId.isNotEmpty) {
-                      final shareUrl = 'https://api.skilltok.social/video/$videoId';
+                      final shareUrl = ApiConstants.shareVideoUrl(videoId);
                       Share.share('Check out this amazing video by @$creator on Skilltok! 🚀\n$shareUrl');
                     }
                   },

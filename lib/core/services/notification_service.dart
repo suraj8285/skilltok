@@ -41,10 +41,16 @@ class NotificationService {
   );
 
   bool _isInitialized = false;
+  final RxBool isPushEnabled = true.obs;
 
   Future<void> initialize() async {
     if (_isInitialized) return;
     _isInitialized = true;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      isPushEnabled.value = prefs.getBool('push_notifications_enabled') ?? true;
+    } catch (_) {}
 
     // 1. Create Notification Channel for Android First
     final androidImplementation = _flutterLocalNotifications
@@ -100,6 +106,10 @@ class NotificationService {
 
     // 5. Foreground Message Listener
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      if (!isPushEnabled.value) {
+        debugPrint('🔕 [FCM Foreground Message] Suppressed: user disabled push notifications.');
+        return;
+      }
       debugPrint('🔔 [FCM Foreground Message]: title=${message.notification?.title}, data=${message.data}');
       
       final String title = message.notification?.title ?? message.data['title'] ?? 'SkillTok';
@@ -329,6 +339,35 @@ class NotificationService {
       }
     } catch (e) {
       debugPrint('❌ Error sending FCM token to backend: $e');
+    }
+  }
+
+  /// Toggles device push notifications on/off.
+  /// When off, device push banners are disabled on both device & backend,
+  /// while in-app notifications continue to be saved.
+  Future<bool> setPushNotificationsEnabled(bool enabled) async {
+    try {
+      isPushEnabled.value = enabled;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('push_notifications_enabled', enabled);
+
+      final token = prefs.getString('token') ?? prefs.getString('access_token') ?? prefs.getString('auth_token');
+      if (token != null && token.isNotEmpty) {
+        final response = await http.put(
+          Uri.parse(ApiConstants.updatePushNotifications),
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({'enabled': enabled}),
+        );
+        debugPrint('🔔 Push notification setting synced to backend (enabled=$enabled): ${response.statusCode}');
+      }
+      return true;
+    } catch (e) {
+      debugPrint('❌ Error syncing push notification setting: $e');
+      return false;
     }
   }
 }
