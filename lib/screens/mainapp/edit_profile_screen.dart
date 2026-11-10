@@ -81,13 +81,29 @@ class _EditProfileScreenState extends State<EditProfileScreen>
   @override
   void initState() {
     super.initState();
+    _populateControllersFromAuth();
     _loadProfile();
     _nameController.addListener(() => setState(() {}));
     _usernameController.addListener(() => setState(() {}));
   }
 
+  void _populateControllersFromAuth() {
+    _nameController.text = _authController.name.value;
+    _usernameController.text = _authController.username.value;
+    _pronounsController.text = _authController.pronouns.value;
+    _bioController.text = _authController.bio.value;
+    _linksController.text = _authController.links.value;
+    final loadedGender = _authController.gender.value;
+    if (['Male', 'Female', 'Other'].contains(loadedGender)) {
+      _gender = loadedGender;
+    } else {
+      _gender = 'Other';
+    }
+  }
+
   // Fetch saved profile & interests and populate fields and pre-selected interests
   Future<void> _loadProfile() async {
+    _populateControllersFromAuth();
     await _authController.fetchMyProfile();
     if (_authController.interests.isEmpty) {
       await _authController.fetchInterests();
@@ -120,17 +136,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
 
     if (!mounted) return;
     setState(() {
-      _nameController.text = _authController.name.value;
-      _usernameController.text = _authController.username.value;
-      _pronounsController.text = _authController.pronouns.value;
-      _bioController.text = _authController.bio.value;
-      _linksController.text = _authController.links.value;
-      final loadedGender = _authController.gender.value;
-      if (['Male', 'Female', 'Other'].contains(loadedGender)) {
-        _gender = loadedGender;
-      } else {
-        _gender = 'Other';
-      }
+      _populateControllersFromAuth();
       _selectedInterestIds = initialIds.toList();
       _isCreatorAccount = isCreator;
       _isLoadingProfile = false;

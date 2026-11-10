@@ -1366,6 +1366,7 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
   List<dynamic> _userList = [];
   String? _errorMessage;
   final Set<String> _followingUserIds = {};
+  final Set<String> _unfollowedUserIds = {};
 
   @override
   void initState() {
@@ -1583,10 +1584,12 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
     targetMap['isFollowing'] == false;
 
     bool isCurrentlyFollowing = false;
-    if (explicitUnfollowed) {
+    if (_unfollowedUserIds.contains(targetUserId)) {
       isCurrentlyFollowing = false;
     } else if (_followingUserIds.contains(targetUserId)) {
       isCurrentlyFollowing = true;
+    } else if (explicitUnfollowed) {
+      isCurrentlyFollowing = false;
     } else if (explicitFollowing) {
       isCurrentlyFollowing = true;
     } else if (widget.userId == currentUserId && !widget.isFollowers) {
@@ -1598,8 +1601,10 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
     setState(() {
       if (willFollow) {
         _followingUserIds.add(targetUserId);
+        _unfollowedUserIds.remove(targetUserId);
       } else {
         _followingUserIds.remove(targetUserId);
+        _unfollowedUserIds.add(targetUserId);
       }
       targetMap!['is_following'] = willFollow;
       targetMap['following'] = willFollow;
@@ -1879,10 +1884,12 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                 ));
 
                 bool isCurrentlyFollowing = false;
-                if (explicitUnfollowed) {
+                if (_unfollowedUserIds.contains(targetId)) {
                   isCurrentlyFollowing = false;
                 } else if (_followingUserIds.contains(targetId)) {
                   isCurrentlyFollowing = true;
+                } else if (explicitUnfollowed) {
+                  isCurrentlyFollowing = false;
                 } else if (explicitFollowing) {
                   isCurrentlyFollowing = true;
                 } else if (widget.userId == currentUserId && !widget.isFollowers) {
