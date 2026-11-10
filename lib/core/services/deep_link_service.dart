@@ -71,18 +71,23 @@ class DeepLinkService extends GetxService {
       return;
     }
     
-    final type = uri.pathSegments.first;
+    int startIndex = 0;
+    if (uri.pathSegments.isNotEmpty && uri.pathSegments.first.toLowerCase() == 'v2') {
+      startIndex = 1;
+    }
+
+    if (uri.pathSegments.length < startIndex + 2) {
+      print("DeepLinkService: Missing path segments - skipped");
+      return;
+    }
+
+    final type = uri.pathSegments[startIndex];
     if (type != 'video' && type != 'profile') {
       print("DeepLinkService: Unsupported path segment type: $type - skipped");
       return;
     }
 
-    if (uri.pathSegments.length < 2) {
-      print("DeepLinkService: Missing ID in path segments - skipped");
-      return;
-    }
-    
-    final id = uri.pathSegments[1];
+    final id = uri.pathSegments[startIndex + 1];
     print("DeepLinkService: Parsed id: $id of type: $type");
     
     if (_lastHandledId == id) {
