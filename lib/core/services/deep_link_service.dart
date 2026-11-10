@@ -65,24 +65,50 @@ class DeepLinkService extends GetxService {
 
   void _handleDeepLink(Uri uri) async {
     print("DeepLinkService: _handleDeepLink called with uri: $uri");
-    final validHost = uri.host == 'api.skilltok.social' || uri.host == 'skilltok.social';
-    if (!validHost || uri.pathSegments.isEmpty) {
-      print("DeepLinkService: Invalid uri host/segments - skipped");
-      return;
+
+    String type = '';
+    String id = '';
+
+    if (uri.scheme == 'skilltok') {
+      // Handles skilltok://video/123 or skilltok://profile/123
+      if (uri.host == 'video' || uri.host == 'profile') {
+        type = uri.host;
+        id = uri.pathSegments.isNotEmpty ? uri.pathSegments.first : '';
+      } else if (uri.pathSegments.length >= 2) {
+        type = uri.pathSegments[0];
+        id = uri.pathSegments[1];
+      }
+    } else {
+      final validHost = uri.host == 'api.skilltok.social' || uri.host == 'skilltok.social';
+      if (!validHost || uri.pathSegments.isEmpty) {
+        print("DeepLinkService: Invalid uri host/segments - skipped");
+        return;
+      }
+
+      int startIndex = 0;
+      if (uri.pathSegments.isNotEmpty && uri.pathSegments.first.toLowerCase() == 'v2') {
+        startIndex = 1;
+      }
+
+      if (uri.pathSegments.length < startIndex + 2) {
+        print("DeepLinkService: Missing path segments - skipped");
+        return;
+      }
+
+      type = uri.pathSegments[startIndex];
+      id = uri.pathSegments[startIndex + 1];
     }
-    
-    final type = uri.pathSegments.first;
+
     if (type != 'video' && type != 'profile') {
       print("DeepLinkService: Unsupported path segment type: $type - skipped");
       return;
     }
 
-    if (uri.pathSegments.length < 2) {
-      print("DeepLinkService: Missing ID in path segments - skipped");
+    if (id.isEmpty) {
+      print("DeepLinkService: Missing ID in deep link - skipped");
       return;
     }
-    
-    final id = uri.pathSegments[1];
+
     print("DeepLinkService: Parsed id: $id of type: $type");
     
     if (_lastHandledId == id) {

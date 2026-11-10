@@ -30,6 +30,7 @@ class ApiConstants {
   static const String myProfile   = '$baseUrl/api/users/me';
   static const String updateAvatar = '$baseUrl/api/users/me/avatar';
   static const String updateFcmToken = '$baseUrl/api/users/me/fcm-token';
+  static const String updatePushNotifications = '$baseUrl/api/users/me/push-notifications';
   static const String deactivateAccount = '$baseUrl/api/users/me/deactivate';
   static const String reactivateAccount = '$baseUrl/api/users/me/reactivate';
   static String userById(String id) => '$baseUrl/api/users/$id';
@@ -110,6 +111,10 @@ class ApiConstants {
 
   // App Version & Update
   static String appVersion([String platform = 'android']) => '$baseUrl/api/app/version?platform=$platform';
+
+  // Deep Link Sharing URLs (Routed directly to Spring Boot backend)
+  static String shareVideoUrl(String videoId) => '$baseUrl/video/$videoId';
+  static String shareProfileUrl(String userId) => '$baseUrl/profile/$userId';
 
   // Free & Store-Compliant Music APIs (Creative Commons & Artist Audio)
   static const String audiusApiUrl = 'https://api.audius.co/v1';

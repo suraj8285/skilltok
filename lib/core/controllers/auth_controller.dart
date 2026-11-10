@@ -877,6 +877,12 @@ class AuthController extends GetxController with WidgetsBindingObserver {
         await prefs.setString('userRole', rawRole);
         await prefs.setBool('skilltok_payment_completed', isPaidFromBackend);
 
+        if (user.containsKey('push_notifications_enabled') || user.containsKey('pushNotificationsEnabled')) {
+          final pushEnabled = (user['push_notifications_enabled'] ?? user['pushNotificationsEnabled'] ?? true) == true;
+          await prefs.setBool('push_notifications_enabled', pushEnabled);
+          NotificationService().isPushEnabled.value = pushEnabled;
+        }
+
         // NEW: Parse interests from backend response
         final rawInterests = user['interests'] ??
             user['interest'] ??
