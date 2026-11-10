@@ -58,6 +58,14 @@
                 <data android:scheme="http" android:host="api.skilltok.social" />
                 <data android:scheme="https" android:host="api.skilltok.social" />
             </intent-filter>
+
+            <!-- Custom Scheme Intent Filter for Instant App Opening -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="skilltok" />
+            </intent-filter>
         </activity>
         <meta-data
             android:name="flutterEmbedding"

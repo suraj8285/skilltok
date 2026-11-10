@@ -1096,7 +1096,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.ios_share_rounded,
               primary: false,
               onTap: () {
-                final url = 'https://api.skilltok.social/profile/$_resolvedUserId';
+                final url = ApiConstants.shareProfileUrl(_resolvedUserId);
                 Share.share('Check out this profile on Skilltok! 🚀\n$url');
               },
             ),
@@ -1147,7 +1147,7 @@ class ProfileScreenState extends State<ProfileScreen> {
             icon: Icons.ios_share_rounded,
             primary: false,
             onTap: () {
-              final url = 'https://api.skilltok.social/profile/$_resolvedUserId';
+              final url = ApiConstants.shareProfileUrl(_resolvedUserId);
               Share.share('Check out this profile on Skilltok! 🚀\n$url');
             },
           ),

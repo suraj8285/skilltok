@@ -763,7 +763,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                       final videoId = (video['id'] ?? video['_id'] ?? '').toString();
                       final creator = (video['username'] ?? video['channel_name'] ?? 'unknown').toString();
                       if (videoId.isNotEmpty) {
-                        final shareUrl = 'https://api.skilltok.social/video/$videoId';
+                        final shareUrl = ApiConstants.shareVideoUrl(videoId);
                         Share.share('Check out this amazing video by @$creator on Skilltok! 🚀\n$shareUrl');
                       }
                     },
