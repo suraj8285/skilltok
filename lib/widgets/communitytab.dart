@@ -65,26 +65,6 @@ class _CommunitytabState extends State<Communitytab> {
         builder: (ctrl) {
           return Stack(
             children: [
-              if (isDark)
-                Positioned.fill(
-                  child: Image.asset(
-                    'assets/background_skilltok.png',
-                    fit: BoxFit.cover,
-                  ),
-                )
-              else
-                Positioned.fill(
-                  child: Image.asset(
-                    'assets/light_theme.jpeg',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              if (isDark)
-                Positioned.fill(
-                  child: Container(
-                    color: Colors.black.withOpacity(0.78),
-                  ),
-                ),
               RefreshIndicator(
                   color: const Color(0xff00F5A0),
                   backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
