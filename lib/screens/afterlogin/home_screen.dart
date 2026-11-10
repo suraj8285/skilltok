@@ -1,6 +1,7 @@
 import 'dart:core';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,10 +43,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   final Set<int> _visitedIndices = {0};
   int _tabIndex = 0;
   FollowingFilter _followingFilter = FollowingFilter.all;
-  double _rawHide = 0;
+  bool _isNavVisible = true;
   static const double _kHeaderMaxHeight = 100.0;
-  static const double _kHeaderHideRange = 100.0;
-  static const double _kDockHideRange = 130.0;
 
   final GlobalKey<FollowingTabState> followingKey =
   GlobalKey<FollowingTabState>();
@@ -69,9 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       if (_tabIndex != _tabController.index) {
         setState(() {
           _tabIndex = _tabController.index;
-          if (_tabIndex == 1) {
-            _rawHide = 0;
-          }
+          _isNavVisible = true;
         });
       }
     });
@@ -183,14 +180,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   String? profileImage;
   bool _onScrollNotification(ScrollNotification notification) {
     if (notification.metrics.axis != Axis.vertical) return false;
-    if (_tabIndex == 1) return false;
+
+    // Always show nav bar when near top of scroll view
+    if (notification.metrics.pixels <= 10) {
+      if (!_isNavVisible) {
+        setState(() {
+          _isNavVisible = true;
+        });
+      }
+      return false;
+    }
+
     if (notification is ScrollUpdateNotification) {
       final delta = notification.scrollDelta ?? 0;
-      if (delta == 0) return false;
-      setState(() {
-        _rawHide = (_rawHide + delta).clamp(0.0, _kHeaderHideRange);
-      });
+      // Slide finger UP -> content scrolls DOWN -> hide nav bar
+      if (delta > 6 && _isNavVisible) {
+        setState(() {
+          _isNavVisible = false;
+        });
+      }
+      // Slide finger DOWN -> content scrolls UP -> show nav bar
+      else if (delta < -6 && !_isNavVisible) {
+        setState(() {
+          _isNavVisible = true;
+        });
+      }
+    } else if (notification is UserScrollNotification) {
+      if (notification.direction == ScrollDirection.reverse && _isNavVisible) {
+        if (notification.metrics.pixels > 30) {
+          setState(() {
+            _isNavVisible = false;
+          });
+        }
+      } else if (notification.direction == ScrollDirection.forward && !_isNavVisible) {
+        setState(() {
+          _isNavVisible = true;
+        });
+      }
     }
+
     return false;
   }
 
@@ -199,6 +227,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     setState(() {
       _visitedIndices.add(i);
       currentIndex = i;
+      _isNavVisible = true;
     });
 
     if (i == 0) {
@@ -263,62 +292,79 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         bottomNavigationBar: Material(
           color: Colors.transparent,
           elevation: 0,
-          child: Transform.translate(
-            offset: Offset(0, (_rawHide / _kHeaderHideRange) * _kDockHideRange),
-            child: Opacity(
-              opacity: (1 - (_rawHide / _kHeaderHideRange)).clamp(0.0, 1.0),
-              child: _NotchedDock(
-                currentIndex: currentIndex,
-                isCreator: _isCreator,
-                onTap: (i) => _switchTab(i),
+          child: AnimatedSlide(
+            offset: _isNavVisible ? Offset.zero : const Offset(0, 1.2),
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+            child: AnimatedOpacity(
+              opacity: _isNavVisible ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              child: IgnorePointer(
+                ignoring: !_isNavVisible,
+                child: _NotchedDock(
+                  currentIndex: currentIndex,
+                  isCreator: _isCreator,
+                  onTap: (i) => _switchTab(i),
+                ),
               ),
             ),
           ),
         ),
-        body: IndexedStack(
-          index: currentIndex,
-          children: [
-            _isCreator
-                ? CreatorStudioTab(
-                    onUploadTap: () => _switchTab(2),
-                    onProfileTap: () => _switchTab(4),
-                    onStoryTap: () => _switchTab(3),
-                  )
-                : Obx(() {
-                    final isDark = Get.isRegistered<ThemeController>()
-                        ? ThemeController.to.isDarkMode.value
-                        : true;
-                    return Stack(
-                      children: [
-                        if (isDark)
-                          Positioned.fill(
-                            child: Image.asset(
-                              'assets/background_skilltok.png',
-                              fit: BoxFit.cover,
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _onScrollNotification,
+          child: IndexedStack(
+            index: currentIndex,
+            children: [
+              _isCreator
+                  ? CreatorStudioTab(
+                      onUploadTap: () => _switchTab(2),
+                      onProfileTap: () => _switchTab(4),
+                      onStoryTap: () => _switchTab(3),
+                    )
+                  : Obx(() {
+                      final isDark = Get.isRegistered<ThemeController>()
+                          ? ThemeController.to.isDarkMode.value
+                          : true;
+                      return Stack(
+                        children: [
+                          if (isDark)
+                            Positioned.fill(
+                              child: Image.asset(
+                                'assets/background_skilltok.png',
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          else
+                            Positioned.fill(
+                              child: Image.asset(
+                                'assets/light_theme.jpeg',
+                                fit: BoxFit.cover,
+                              ),
                             ),
-                          )
-                        else
-                          Positioned.fill(
-                            child: Image.asset(
-                              'assets/light_theme.jpeg',
-                              fit: BoxFit.cover,
+                          if (isDark)
+                            Positioned.fill(
+                              child: Container(
+                                color: Colors.black.withOpacity(0.78),
+                              ),
                             ),
-                          ),
-                        SafeArea(
-                          bottom: false,
-                          child: NotificationListener<ScrollNotification>(
-                            onNotification: _onScrollNotification,
+                          SafeArea(
+                            bottom: false,
                             child: Column(
                               children: [
-                                SizedBox(
-                                  height: (_kHeaderMaxHeight - _rawHide).clamp(0.0, _kHeaderMaxHeight),
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeInOut,
+                                  height: _isNavVisible ? _kHeaderMaxHeight : 0.0,
                                   child: ClipRect(
                                     child: OverflowBox(
                                       alignment: Alignment.topCenter,
                                       maxHeight: _kHeaderMaxHeight,
                                       minHeight: 0,
-                                      child: Transform.translate(
-                                        offset: Offset(0, -_rawHide),
+                                      child: AnimatedSlide(
+                                        duration: const Duration(milliseconds: 250),
+                                        curve: Curves.easeInOut,
+                                        offset: _isNavVisible ? Offset.zero : const Offset(0, -1.0),
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -342,11 +388,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                               ],
                             ),
                           ),
-                        ),
-                      ],
-                    );
-                  }),
-            _visitedIndices.contains(1)
+                        ],
+                      );
+                    }),
+              _visitedIndices.contains(1)
                 ? (_isCreator
                     ? const _CreatorCommunityView()
                     : ReelsScreen(isActive: currentIndex == 1))
@@ -366,7 +411,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ],
         ),
       ),
-    );
+    ),
+  );
   }
   Widget _buildHeader(BuildContext context) {
     final isDark = Get.isRegistered<ThemeController>()
@@ -628,10 +674,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       onTap: () {
         setState(() {
           _tabIndex = index;
-          // Ensure header/bottom dock is always visible on Explore tab.
-          if (_tabIndex == 1) {
-            _rawHide = 0;
-          }
+          _isNavVisible = true;
         });
         _tabController.animateTo(index);
       },
@@ -1018,6 +1061,12 @@ class _CreatorCommunityView extends StatelessWidget {
               child: Image.asset(
                 'assets/light_theme.jpeg',
                 fit: BoxFit.cover,
+              ),
+            ),
+          if (isDark)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withOpacity(0.78),
               ),
             ),
           SafeArea(

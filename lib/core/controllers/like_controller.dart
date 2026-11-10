@@ -23,23 +23,34 @@ class LikeController extends GetxController {
   }
 
   void setInitialData(String videoId, bool isLiked, int count, [int cCount = 0]) {
+    bool updated = false;
     if (!likedStatus.containsKey(videoId)) {
       likedStatus[videoId] = isLiked;
+      updated = true;
     }
     if (!likeCounts.containsKey(videoId)) {
       likeCounts[videoId] = count;
+      updated = true;
     }
     if (!commentCounts.containsKey(videoId)) {
       commentCounts[videoId] = cCount;
+      updated = true;
+    }
+    if (updated) {
+      likedStatus.refresh();
+      likeCounts.refresh();
+      commentCounts.refresh();
     }
   }
 
   void incrementComment(String videoId) {
     commentCounts[videoId] = (commentCounts[videoId] ?? 0) + 1;
+    commentCounts.refresh();
   }
 
   void updateCommentCount(String videoId, int count) {
     commentCounts[videoId] = count;
+    commentCounts.refresh();
   }
 
   Future<void> fetchLikeStatus(String videoId) async {
@@ -54,6 +65,7 @@ class LikeController extends GetxController {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         likedStatus[videoId] = data['liked'] == true;
+        likedStatus.refresh();
       }
     } catch (_) {}
   }
@@ -70,14 +82,13 @@ class LikeController extends GetxController {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         likeCounts[videoId] = data['like_count'] ?? 0;
+        likeCounts.refresh();
       }
     } catch (_) {}
   }
 
   Future<void> fetchCommentCount(String videoId) async {
     if (videoId.isEmpty) return;
-    // We already have commentCounts initialized from feed if available,
-    // but since feed often doesn't return it, we fetch the comments to get the length.
     try {
       final token = Get.find<AuthController>().token.value;
       final res = await http.get(
@@ -91,6 +102,7 @@ class LikeController extends GetxController {
         final data = jsonDecode(res.body);
         final List raw = data['comments'] ?? [];
         commentCounts[videoId] = raw.length;
+        commentCounts.refresh();
       }
     } catch (_) {}
   }
@@ -103,6 +115,8 @@ class LikeController extends GetxController {
     // Optimistic UI update
     likedStatus[videoId] = !currentlyLiked;
     likeCounts[videoId] = currentlyLiked ? (currentCount - 1).clamp(0, 999999) : currentCount + 1;
+    likedStatus.refresh();
+    likeCounts.refresh();
 
     try {
       final token = Get.find<AuthController>().token.value;
@@ -118,11 +132,15 @@ class LikeController extends GetxController {
         // Revert on failure
         likedStatus[videoId] = currentlyLiked;
         likeCounts[videoId] = currentCount;
+        likedStatus.refresh();
+        likeCounts.refresh();
       }
     } catch (_) {
       // Revert on failure
       likedStatus[videoId] = currentlyLiked;
       likeCounts[videoId] = currentCount;
+      likedStatus.refresh();
+      likeCounts.refresh();
     }
   }
 }

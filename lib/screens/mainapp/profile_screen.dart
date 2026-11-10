@@ -51,6 +51,7 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   bool _hasNetworkError = false;
   late AuthService _authService;
+  Worker? _authWorker;
 
   static const _accent = Color(0xff00F5A0);
   static const _accent2 = Color(0xff00D9F5);
@@ -60,6 +61,21 @@ class ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _setupHttpClient();
     _profileFuture = _loadProfile();
+
+    if (Get.isRegistered<AuthController>()) {
+      final auth = Get.find<AuthController>();
+      _authWorker = ever(auth.username, (_) {
+        if (mounted && _isSelf) {
+          _refresh();
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _authWorker?.dispose();
+    super.dispose();
   }
 
   @override
@@ -379,11 +395,26 @@ class ProfileScreenState extends State<ProfileScreen> {
     try {
       final res = await http.get(Uri.parse(ApiConstants.followCount(userId)));
       if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
+        final decoded = jsonDecode(res.body);
+        final Map data = (decoded is Map && decoded['data'] is Map)
+            ? decoded['data'] as Map
+            : (decoded is Map ? decoded : {});
+
+        final rawFollowers = data['follower_count'] ?? data['followers_count'] ?? data['followersCount'] ?? data['followerCount'] ?? data['followers'];
+        final rawFollowing = data['following_count'] ?? data['followingCount'] ?? data['following'];
+
+        final int parsedFollowers = (rawFollowers is int)
+            ? rawFollowers
+            : (rawFollowers is List ? rawFollowers.length : int.tryParse(rawFollowers?.toString() ?? '0') ?? _followerCount);
+
+        final int parsedFollowing = (rawFollowing is int)
+            ? rawFollowing
+            : (rawFollowing is List ? rawFollowing.length : int.tryParse(rawFollowing?.toString() ?? '0') ?? _followingCount);
+
         if (!mounted) return;
         setState(() {
-          _followerCount = int.tryParse((data['follower_count'] ?? data['followers_count'] ?? 0).toString()) ?? 0;
-          _followingCount = int.tryParse((data['following_count'] ?? 0).toString()) ?? 0;
+          _followerCount = parsedFollowers;
+          _followingCount = parsedFollowing;
           _countLoading = false;
         });
       } else {
@@ -528,7 +559,11 @@ class ProfileScreenState extends State<ProfileScreen> {
         userId: _resolvedUserId,
         isFollowers: isFollowers,
       ),
-    );
+    ).then((_) {
+      if (mounted) {
+        _refresh();
+      }
+    });
   }
 
   Widget _netImage(String url, {required double? width, required double? height, BoxFit fit = BoxFit.cover, BorderRadius? radius}) {

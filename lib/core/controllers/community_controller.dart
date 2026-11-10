@@ -166,10 +166,13 @@ class CommunityController extends GetxController {
       final updated = communities[idx].copyWith(
         isJoined: joined,
         userRole: joined ? 'member' : '',
-        memberCount: communities[idx].memberCount + (joined ? 1 : -1),
+        memberCount: (communities[idx].memberCount + (joined ? 1 : -1)).clamp(0, 9999999),
       );
       communities[idx] = updated;
       myCommunities.value = communities.where((c) => c.isJoined).toList();
+      communities.refresh();
+      myCommunities.refresh();
+      update();
     }
   }
 
