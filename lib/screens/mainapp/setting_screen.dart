@@ -205,7 +205,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   left: 18,
                   right: 18,
                   top: 10,
-                  bottom: 120,
+                  bottom: 30,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
