@@ -657,6 +657,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Obx(() {
       final isDark = _isDark;
       return Scaffold(
+        extendBody: true,
         backgroundColor: isDark ? const Color(0xff0A0A0A) : Colors.white,
         body: Stack(
           children: [
@@ -689,6 +690,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
             SafeArea(
+              bottom: false,
               child: FutureBuilder<Map<String, dynamic>>(
                 future: _profileFuture,
                 builder: (context, snapshot) {
