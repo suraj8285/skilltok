@@ -30,9 +30,13 @@ class VideoOverlayRenderer {
     double previewHeight = 640.0,
   }) async {
     try {
-      final scaleFactor = canvasHeight / (previewHeight > 0 ? previewHeight : 640.0);
+      final scaleFactor =
+          canvasHeight / (previewHeight > 0 ? previewHeight : 640.0);
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, canvasWidth, canvasHeight));
+      final canvas = Canvas(
+        recorder,
+        Rect.fromLTWH(0, 0, canvasWidth, canvasHeight),
+      );
 
       final centerX = item.position.dx * canvasWidth;
       final centerY = item.position.dy * canvasHeight;
@@ -71,32 +75,44 @@ class VideoOverlayRenderer {
 
       if (item.bgMode == 1) {
         final paint = Paint()..color = item.bgColor;
-        canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), paint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+          paint,
+        );
       } else if (item.bgMode == 2) {
         final paint = Paint()..color = item.bgColor.withValues(alpha: 0.4);
-        canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), paint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+          paint,
+        );
         final borderPaint = Paint()
           ..color = Colors.white24
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.0 * scaleFactor;
-        canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), borderPaint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+          borderPaint,
+        );
       } else if (item.bgMode == 3) {
         final borderPaint = Paint()
           ..color = item.textColor
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5 * scaleFactor;
-        canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), borderPaint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+          borderPaint,
+        );
       }
 
-      textPainter.paint(
-        canvas,
-        Offset(-textWidth / 2, -textHeight / 2),
-      );
+      textPainter.paint(canvas, Offset(-textWidth / 2, -textHeight / 2));
 
       canvas.restore();
 
       final picture = recorder.endRecording();
-      final img = await picture.toImage(canvasWidth.toInt(), canvasHeight.toInt());
+      final img = await picture.toImage(
+        canvasWidth.toInt(),
+        canvasHeight.toInt(),
+      );
       final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData != null) {
@@ -118,9 +134,13 @@ class VideoOverlayRenderer {
     double previewHeight = 640.0,
   }) async {
     try {
-      final scaleFactor = canvasHeight / (previewHeight > 0 ? previewHeight : 640.0);
+      final scaleFactor =
+          canvasHeight / (previewHeight > 0 ? previewHeight : 640.0);
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, canvasWidth, canvasHeight));
+      final canvas = Canvas(
+        recorder,
+        Rect.fromLTWH(0, 0, canvasWidth, canvasHeight),
+      );
 
       final centerX = item.position.dx * canvasWidth;
       final centerY = item.position.dy * canvasHeight;
@@ -150,7 +170,10 @@ class VideoOverlayRenderer {
       canvas.restore();
 
       final picture = recorder.endRecording();
-      final img = await picture.toImage(canvasWidth.toInt(), canvasHeight.toInt());
+      final img = await picture.toImage(
+        canvasWidth.toInt(),
+        canvasHeight.toInt(),
+      );
       final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData != null) {
@@ -187,10 +210,13 @@ class VideoExportService {
     try {
       onProgress(0.05, 'Preparing export settings...');
       final dir = await getTemporaryDirectory();
-      final outputPath = '${dir.path}/export_${DateTime.now().millisecondsSinceEpoch}.mp4';
+      final outputPath =
+          '${dir.path}/export_${DateTime.now().millisecondsSinceEpoch}.mp4';
 
-      print('Export start -> voiceoverPath: ${editResult.voiceoverPath}, '
-          'music: ${editResult.music?.title}, muted: ${editResult.isMuted}');
+      print(
+        'Export start -> voiceoverPath: ${editResult.voiceoverPath}, '
+        'music: ${editResult.music?.title}, muted: ${editResult.isMuted}',
+      );
 
       String? musicFilePath;
       if (editResult.music != null) {
@@ -201,7 +227,8 @@ class VideoExportService {
           onProgress(0.10, 'Downloading background music...');
           try {
             final cacheDir = await getTemporaryDirectory();
-            final musicFileName = 'music_${music.id.isNotEmpty ? music.id : DateTime.now().millisecondsSinceEpoch}.mp3';
+            final musicFileName =
+                'music_${music.id.isNotEmpty ? music.id : DateTime.now().millisecondsSinceEpoch}.mp3';
             final cachedFile = File('${cacheDir.path}/$musicFileName');
 
             if (!await cachedFile.exists()) {
@@ -233,7 +260,8 @@ class VideoExportService {
       for (int i = 0; i < editResult.textOverlays.length; i++) {
         final item = editResult.textOverlays[i];
         if (item.text.trim().isEmpty) continue;
-        final pngPath = '${dir.path}/overlay_txt_${i}_${DateTime.now().millisecondsSinceEpoch}.png';
+        final pngPath =
+            '${dir.path}/overlay_txt_${i}_${DateTime.now().millisecondsSinceEpoch}.png';
         final rendered = await VideoOverlayRenderer.renderTextOverlayToPng(
           item: item,
           canvasWidth: exportCanvasW,
@@ -241,17 +269,20 @@ class VideoExportService {
           outputPath: pngPath,
         );
         if (rendered != null) {
-          overlaySpecs.add(_OverlaySpec(
-            filePath: rendered.path,
-            startTime: item.startTime,
-            endTime: item.endTime,
-          ));
+          overlaySpecs.add(
+            _OverlaySpec(
+              filePath: rendered.path,
+              startTime: item.startTime,
+              endTime: item.endTime,
+            ),
+          );
         }
       }
 
       for (int i = 0; i < editResult.stickerOverlays.length; i++) {
         final item = editResult.stickerOverlays[i];
-        final pngPath = '${dir.path}/overlay_stk_${i}_${DateTime.now().millisecondsSinceEpoch}.png';
+        final pngPath =
+            '${dir.path}/overlay_stk_${i}_${DateTime.now().millisecondsSinceEpoch}.png';
         final rendered = await VideoOverlayRenderer.renderStickerOverlayToPng(
           item: item,
           canvasWidth: exportCanvasW,
@@ -259,11 +290,13 @@ class VideoExportService {
           outputPath: pngPath,
         );
         if (rendered != null) {
-          overlaySpecs.add(_OverlaySpec(
-            filePath: rendered.path,
-            startTime: item.startTime,
-            endTime: item.endTime,
-          ));
+          overlaySpecs.add(
+            _OverlaySpec(
+              filePath: rendered.path,
+              startTime: item.startTime,
+              endTime: item.endTime,
+            ),
+          );
         }
       }
 
@@ -271,7 +304,9 @@ class VideoExportService {
 
       // Trim duration (source timeline)
       final trimStart = editResult.trimStart;
-      final trimEnd = editResult.trimEnd > trimStart ? editResult.trimEnd : trimStart + 1.0;
+      final trimEnd = editResult.trimEnd > trimStart
+          ? editResult.trimEnd
+          : trimStart + 1.0;
       final duration = trimEnd - trimStart;
       // Output duration (speed ke baad)
       final outDuration = duration / editResult.playbackSpeed;
@@ -301,7 +336,8 @@ class VideoExportService {
       }
 
       // 3. Input voiceover (if present) - trimStart ke saath cut
-      bool hasVoiceover = editResult.voiceoverPath != null &&
+      bool hasVoiceover =
+          editResult.voiceoverPath != null &&
           editResult.voiceoverPath!.isNotEmpty &&
           File(editResult.voiceoverPath!).existsSync();
       int voiceoverInputIdx = -1;
@@ -332,14 +368,21 @@ class VideoExportService {
       }
 
       // Color filter preset matrix
-      if (editResult.filter.matrix != null && editResult.filter.id != 'normal') {
+      if (editResult.filter.matrix != null &&
+          editResult.filter.id != 'normal') {
         final m = editResult.filter.matrix!;
-        videoFilters.add('colorchannelmixer=rr=${m[0]}:rg=${m[1]}:rb=${m[2]}:ra=${m[3]}:gr=${m[5]}:gg=${m[6]}:gb=${m[7]}:ga=${m[8]}:br=${m[10]}:bg=${m[11]}:bb=${m[12]}:ba=${m[13]}');
+        videoFilters.add(
+          'colorchannelmixer=rr=${m[0]}:rg=${m[1]}:rb=${m[2]}:ra=${m[3]}:gr=${m[5]}:gg=${m[6]}:gb=${m[7]}:ga=${m[8]}:br=${m[10]}:bg=${m[11]}:bb=${m[12]}:ba=${m[13]}',
+        );
       }
 
       // Adjustments (brightness, contrast, saturation)
-      if (editResult.brightness != 0.0 || editResult.contrast != 1.0 || editResult.saturation != 1.0) {
-        videoFilters.add('eq=brightness=${editResult.brightness}:contrast=${editResult.contrast}:saturation=${editResult.saturation}');
+      if (editResult.brightness != 0.0 ||
+          editResult.contrast != 1.0 ||
+          editResult.saturation != 1.0) {
+        videoFilters.add(
+          'eq=brightness=${editResult.brightness}:contrast=${editResult.contrast}:saturation=${editResult.saturation}',
+        );
       }
 
       // Rotation / Flip
@@ -355,33 +398,51 @@ class VideoExportService {
       }
 
       // Aspect Ratio / Custom Crop
-      if (editResult.cropLeft > 0 || editResult.cropRight > 0 || editResult.cropTop > 0 || editResult.cropBottom > 0) {
+      if (editResult.cropLeft > 0 ||
+          editResult.cropRight > 0 ||
+          editResult.cropTop > 0 ||
+          editResult.cropBottom > 0) {
         final cl = editResult.cropLeft.clamp(0.0, 0.45);
         final cr = editResult.cropRight.clamp(0.0, 0.45);
         final ct = editResult.cropTop.clamp(0.0, 0.45);
         final cb = editResult.cropBottom.clamp(0.0, 0.45);
-        videoFilters.add('crop=trunc(iw*(1-$cl-$cr)/2)*2:trunc(ih*(1-$ct-$cb)/2)*2:trunc(iw*$cl/2)*2:trunc(ih*$ct/2)*2');
-      } else if (editResult.cropZoom > 1.0 || editResult.cropPan != Offset.zero) {
+        videoFilters.add(
+          'crop=trunc(iw*(1-$cl-$cr)/2)*2:trunc(ih*(1-$ct-$cb)/2)*2:trunc(iw*$cl/2)*2:trunc(ih*$ct/2)*2',
+        );
+      } else if (editResult.cropZoom > 1.0 ||
+          editResult.cropPan != Offset.zero) {
         final z = editResult.cropZoom;
         final px = -editResult.cropPan.dx;
         final py = -editResult.cropPan.dy;
-        videoFilters.add('crop=trunc(iw/$z/2)*2:trunc(ih/$z/2)*2:trunc(((iw-iw/$z)/2+$px)/2)*2:trunc(((ih-ih/$z)/2+$py)/2)*2');
+        videoFilters.add(
+          'crop=trunc(iw/$z/2)*2:trunc(ih/$z/2)*2:trunc(((iw-iw/$z)/2+$px)/2)*2:trunc(((ih-ih/$z)/2+$py)/2)*2',
+        );
       } else if (editResult.aspectRatioLabel == '1:1') {
-        videoFilters.add('crop=trunc(min(iw\\,ih)/2)*2:trunc(min(iw\\,ih)/2)*2');
+        videoFilters.add(
+          'crop=trunc(min(iw\\,ih)/2)*2:trunc(min(iw\\,ih)/2)*2',
+        );
       } else if (editResult.aspectRatioLabel == '4:5') {
-        videoFilters.add('crop=trunc(min(iw\\,ih*4/5)/2)*2:trunc(min(ih\\,iw*5/4)/2)*2');
+        videoFilters.add(
+          'crop=trunc(min(iw\\,ih*4/5)/2)*2:trunc(min(ih\\,iw*5/4)/2)*2',
+        );
       } else if (editResult.aspectRatioLabel == '16:9') {
         videoFilters.add('crop=trunc(iw/2)*2:trunc((iw*9/16)/2)*2');
       }
 
       // Target dimensions + yuv420p
-      videoFilters.add('scale=${exportCanvasW.toInt()}:${exportCanvasH.toInt()}:force_original_aspect_ratio=decrease');
-      videoFilters.add('pad=${exportCanvasW.toInt()}:${exportCanvasH.toInt()}:(ow-iw)/2:(oh-ih)/2');
+      videoFilters.add(
+        'scale=${exportCanvasW.toInt()}:${exportCanvasH.toInt()}:force_original_aspect_ratio=decrease',
+      );
+      videoFilters.add(
+        'pad=${exportCanvasW.toInt()}:${exportCanvasH.toInt()}:(ow-iw)/2:(oh-ih)/2',
+      );
       videoFilters.add('format=yuv420p');
 
       // ---- VIDEO filter_complex ----
       String filterComplex = '';
-      final String baseVideoTag = overlaySpecs.isNotEmpty ? '[v_base];' : '[v];';
+      final String baseVideoTag = overlaySpecs.isNotEmpty
+          ? '[v_base];'
+          : '[v];';
       filterComplex += '[0:v]${videoFilters.join(",")}$baseVideoTag';
 
       if (overlaySpecs.isNotEmpty) {
@@ -390,10 +451,13 @@ class VideoExportService {
           final spec = overlaySpecs[i];
           final inputIdx = overlayStartIdx + i;
           final nextTag = (i == overlaySpecs.length - 1) ? 'v' : 'v_ov_$i';
-          final t1 = ((spec.startTime - trimStart) / editResult.playbackSpeed).clamp(0.0, outDuration);
-          final t2 = ((spec.endTime - trimStart) / editResult.playbackSpeed).clamp(0.0, outDuration);
+          final t1 = ((spec.startTime - trimStart) / editResult.playbackSpeed)
+              .clamp(0.0, outDuration);
+          final t2 = ((spec.endTime - trimStart) / editResult.playbackSpeed)
+              .clamp(0.0, outDuration);
 
-          filterComplex += '[$currentTag][$inputIdx:v]overlay=0:0:enable=\'between(t,${t1.toStringAsFixed(2)},${t2.toStringAsFixed(2)})\'[$nextTag];';
+          filterComplex +=
+              '[$currentTag][$inputIdx:v]overlay=0:0:enable=\'between(t,${t1.toStringAsFixed(2)},${t2.toStringAsFixed(2)})\'[$nextTag];';
           currentTag = nextTag;
         }
       }
@@ -405,7 +469,8 @@ class VideoExportService {
           : '';
 
       // Sab audio ko same format me laao, warna amix me mono/stereo mismatch hota hai
-      const String fmt = 'aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo';
+      const String fmt =
+          'aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo';
 
       // Original audio (sirf agar video mein audio stream ho)
       final bool videoHasAudio = await _hasAudioStream(videoPath);
@@ -423,14 +488,16 @@ class VideoExportService {
       // Background music
       if (hasMusic) {
         filterComplex +=
-        '[$musicInputIdx:a]$fmt,volume=${editResult.musicVolume},atrim=0:${outDuration.toStringAsFixed(2)},asetpts=PTS-STARTPTS[music];';
+            '[$musicInputIdx:a]$fmt,volume=${editResult.musicVolume},atrim=0:${outDuration.toStringAsFixed(2)},asetpts=PTS-STARTPTS[music];';
         mixInputs.add('[music]');
       }
 
       // Voiceover
       if (hasVoiceover) {
         final voFile = File(editResult.voiceoverPath!);
-        print('Export voiceover: ${voFile.path}, size=${voFile.lengthSync()} bytes, inputIdx=$voiceoverInputIdx');
+        print(
+          'Export voiceover: ${voFile.path}, size=${voFile.lengthSync()} bytes, inputIdx=$voiceoverInputIdx',
+        );
         final voChain = [
           fmt,
           'volume=${editResult.voiceoverVolume}',
@@ -446,12 +513,13 @@ class VideoExportService {
 
       if (mixInputs.isEmpty) {
         // Koi audio nahi: silent track
-        filterComplex += 'anullsrc=r=44100:cl=stereo,atrim=0:${outDuration.toStringAsFixed(2)}[a]';
+        filterComplex +=
+            'anullsrc=r=44100:cl=stereo,atrim=0:${outDuration.toStringAsFixed(2)}[a]';
       } else if (mixInputs.length == 1) {
         filterComplex += '${mixInputs.first}anull[a]';
       } else {
         filterComplex +=
-        '${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=longest:dropout_transition=0:normalize=0[a]';
+            '${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=longest:dropout_transition=0:normalize=0[a]';
       }
 
       cmdArgs.add('-filter_complex');

@@ -18,10 +18,20 @@ class ExploreRepository {
       if (response.statusCode == 200) {
         final data = response.data;
         if (data is List) {
-          return data.map((i) => InterestModel.fromJson(i)).toList();
+          return data
+              .map(
+                (i) => InterestModel.fromJson(
+                  Map<String, dynamic>.from(i as Map),
+                ),
+              )
+              .toList();
         } else if (data is Map && data['data'] != null) {
           return (data['data'] as List)
-              .map((i) => InterestModel.fromJson(i))
+              .map(
+                (i) => InterestModel.fromJson(
+                  Map<String, dynamic>.from(i as Map),
+                ),
+              )
               .toList();
         }
       }
@@ -35,14 +45,13 @@ class ExploreRepository {
     try {
       final response = await _dio.get(
         ApiConstants.explore,
-        queryParameters: {
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
-        return ExploreResponse.fromJson(response.data);
+        return ExploreResponse.fromJson(
+          response.data as Map<String, dynamic>,
+        );
       } else {
         throw Exception('Failed to load explore feed');
       }
@@ -51,19 +60,21 @@ class ExploreRepository {
     }
   }
 
-  Future<SearchResponse> searchExplore(String query, {int page = 1, int limit = 60}) async {
+  Future<SearchResponse> searchExplore(
+    String query, {
+    int page = 1,
+    int limit = 60,
+  }) async {
     try {
       final response = await _dio.get(
         ApiConstants.explore,
-        queryParameters: {
-          'q': query,
-          'page': page,
-          'limit': limit,
-        },
+        queryParameters: {'q': query, 'page': page, 'limit': limit},
       );
 
       if (response.statusCode == 200) {
-        return SearchResponse.fromJson(response.data);
+        return SearchResponse.fromJson(
+          response.data as Map<String, dynamic>,
+        );
       } else {
         throw Exception('Failed to search explore');
       }

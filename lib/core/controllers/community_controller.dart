@@ -157,8 +157,7 @@ class CommunityController extends GetxController {
   }
 
   // Helpers
-  bool isOwner(CommunityModel community) =>
-      community.ownerId == _myUserId;
+  bool isOwner(CommunityModel community) => community.ownerId == _myUserId;
 
   void _updateJoinStatus(String id, {required bool joined}) {
     final idx = communities.indexWhere((c) => c.id == id);
@@ -166,7 +165,10 @@ class CommunityController extends GetxController {
       final updated = communities[idx].copyWith(
         isJoined: joined,
         userRole: joined ? 'member' : '',
-        memberCount: (communities[idx].memberCount + (joined ? 1 : -1)).clamp(0, 9999999),
+        memberCount: (communities[idx].memberCount + (joined ? 1 : -1)).clamp(
+          0,
+          9999999,
+        ),
       );
       communities[idx] = updated;
       myCommunities.value = communities.where((c) => c.isJoined).toList();
@@ -212,7 +214,11 @@ class CommunityController extends GetxController {
     if (_token.isEmpty) return;
     isMessagesLoading.value = true;
     try {
-      final list = await _service.getCommunityMessages(_token, communityId, currentUserId: _myUserId);
+      final list = await _service.getCommunityMessages(
+        _token,
+        communityId,
+        currentUserId: _myUserId,
+      );
       chatMessages.value = list.reversed.toList();
     } catch (e) {
       print('fetchMessages error: $e');
@@ -223,12 +229,20 @@ class CommunityController extends GetxController {
 
   // Send Chat Message
   Future<bool> sendChatMessage(
-      String communityId, String content, String type) async {
+    String communityId,
+    String content,
+    String type,
+  ) async {
     if (_token.isEmpty) return false;
     isSending.value = true;
     try {
       final newMsg = await _service.sendCommunityMessage(
-          _token, communityId, content, type, currentUserId: _myUserId);
+        _token,
+        communityId,
+        content,
+        type,
+        currentUserId: _myUserId,
+      );
       if (newMsg != null) {
         chatMessages.insert(0, newMsg);
         return true;
@@ -243,7 +257,11 @@ class CommunityController extends GetxController {
   }
 
   // Toggle Message Reaction
-  Future<void> toggleMessageReaction(String communityId, String messageId, String emoji) async {
+  Future<void> toggleMessageReaction(
+    String communityId,
+    String messageId,
+    String emoji,
+  ) async {
     if (_token.isEmpty) return;
 
     final index = chatMessages.indexWhere((m) => m.id == messageId);
@@ -273,19 +291,28 @@ class CommunityController extends GetxController {
         );
       }
     } else {
-      reactions.add(MessageReaction(
-        emoji: emoji,
-        count: 1,
-        isMyReaction: true,
-        userIds: [_myUserId],
-      ));
+      reactions.add(
+        MessageReaction(
+          emoji: emoji,
+          count: 1,
+          isMyReaction: true,
+          userIds: [_myUserId],
+        ),
+      );
     }
 
     chatMessages[index] = originalMsg.copyWith(reactions: reactions);
     chatMessages.refresh();
 
-    final success = await _service.reactToMessage(_token, communityId, messageId, emoji);
-    if (!success && index < chatMessages.length && chatMessages[index].id == messageId) {
+    final success = await _service.reactToMessage(
+      _token,
+      communityId,
+      messageId,
+      emoji,
+    );
+    if (!success &&
+        index < chatMessages.length &&
+        chatMessages[index].id == messageId) {
       chatMessages[index] = originalMsg;
       chatMessages.refresh();
     }
@@ -312,17 +339,20 @@ class CommunityController extends GetxController {
   }
 
   // Toggle Admin Messaging Setting
-  Future<bool> toggleAdminMessaging(
-      String communityId, bool onlyAdmins) async {
+  Future<bool> toggleAdminMessaging(String communityId, bool onlyAdmins) async {
     if (_token.isEmpty) return false;
     try {
-      final ok = await _service.updateCommunitySettings(_token, communityId,
-          onlyAdminsCanMessage: onlyAdmins);
+      final ok = await _service.updateCommunitySettings(
+        _token,
+        communityId,
+        onlyAdminsCanMessage: onlyAdmins,
+      );
       if (ok) {
         final idx = communities.indexWhere((c) => c.id == communityId);
         if (idx != -1) {
-          communities[idx] =
-              communities[idx].copyWith(onlyAdminsCanMessage: onlyAdmins);
+          communities[idx] = communities[idx].copyWith(
+            onlyAdminsCanMessage: onlyAdmins,
+          );
           myCommunities.value = communities.where((c) => c.isJoined).toList();
           communities.refresh();
         }
@@ -380,11 +410,18 @@ class CommunityController extends GetxController {
 
   // Change Member Role
   Future<bool> changeMemberRole(
-      String communityId, String userId, String role) async {
+    String communityId,
+    String userId,
+    String role,
+  ) async {
     if (_token.isEmpty) return false;
     try {
-      final ok =
-          await _service.updateMemberRole(_token, communityId, userId, role);
+      final ok = await _service.updateMemberRole(
+        _token,
+        communityId,
+        userId,
+        role,
+      );
       if (ok) {
         _showSuccess('Member role updated to $role.');
         return true;
@@ -397,7 +434,8 @@ class CommunityController extends GetxController {
         print('Response status: ${e.response?.statusCode}');
         print('Response data: ${e.response?.data}');
         if (e.response?.data != null && e.response?.data is Map) {
-          msg = e.response?.data['message']?.toString() ??
+          msg =
+              e.response?.data['message']?.toString() ??
               e.response?.data['error']?.toString() ??
               msg;
         }

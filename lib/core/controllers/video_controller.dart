@@ -6,7 +6,6 @@ import '../utils/curl_logger.dart';
 import 'auth_controller.dart';
 
 class VideoController extends GetxController {
-
   final Dio dio = Dio();
 
   RxBool isUploading = false.obs;
@@ -19,25 +18,14 @@ class VideoController extends GetxController {
     CurlLogger.attach(dio);
   }
 
-  Future<void> uploadVideo(
-      String filePath,
-      String caption,
-      ) async {
-
+  Future<void> uploadVideo(String filePath, String caption) async {
     try {
-
       isUploading.value = true;
 
-      final auth =
-      Get.find<AuthController>();
+      final auth = Get.find<AuthController>();
 
-      FormData formData =
-      FormData.fromMap({
-
-        "video":
-        await MultipartFile.fromFile(
-          filePath,
-        ),
+      FormData formData = FormData.fromMap({
+        "video": await MultipartFile.fromFile(filePath),
 
         "caption": caption,
       });
@@ -47,26 +35,15 @@ class VideoController extends GetxController {
 
         data: formData,
 
-        options: Options(
-          headers: auth.authHeader,
-        ),
+        options: Options(headers: auth.authHeader),
 
-        onSendProgress: (
-            sent,
-            total,
-            ) {
-
-          progress.value =
-              sent / total;
+        onSendProgress: (sent, total) {
+          progress.value = sent / total;
         },
       );
-
-    } catch(e){
-
+    } catch (e) {
       print(e);
-
     } finally {
-
       isUploading.value = false;
     }
   }

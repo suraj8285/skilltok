@@ -20,10 +20,7 @@ class FirestoreService {
   }
 
   Future<bool> isLiked(String userId, String videoId) async {
-    final doc = await _db
-        .collection('likes')
-        .doc("${userId}_$videoId")
-        .get();
+    final doc = await _db.collection('likes').doc("${userId}_$videoId").get();
 
     return doc.exists;
   }
@@ -40,23 +37,15 @@ class FirestoreService {
     if (doc.exists) {
       await followRef.delete();
 
-      await userRef.update({
-        'followersCount': FieldValue.increment(-1)
-      });
+      await userRef.update({'followersCount': FieldValue.increment(-1)});
 
-      await currentUserRef.update({
-        'followingCount': FieldValue.increment(-1)
-      });
+      await currentUserRef.update({'followingCount': FieldValue.increment(-1)});
     } else {
       await followRef.set({'createdAt': Timestamp.now()});
 
-      await userRef.update({
-        'followersCount': FieldValue.increment(1)
-      });
+      await userRef.update({'followersCount': FieldValue.increment(1)});
 
-      await currentUserRef.update({
-        'followingCount': FieldValue.increment(1)
-      });
+      await currentUserRef.update({'followingCount': FieldValue.increment(1)});
     }
   }
 }

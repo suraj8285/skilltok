@@ -23,10 +23,8 @@ class VideoExportDialog extends StatefulWidget {
     return await showDialog<File>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => VideoExportDialog(
-        videoPath: videoPath,
-        editResult: editResult,
-      ),
+      builder: (_) =>
+          VideoExportDialog(videoPath: videoPath, editResult: editResult),
     );
   }
 
@@ -94,7 +92,9 @@ class _VideoExportDialogState extends State<VideoExportDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              _isExporting ? 'Exporting Reel' : (_exportedFilePath != null ? 'Success!' : 'Export Failed'),
+              _isExporting
+                  ? 'Exporting Reel'
+                  : (_exportedFilePath != null ? 'Success!' : 'Export Failed'),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
@@ -121,14 +121,22 @@ class _VideoExportDialogState extends State<VideoExportDialog> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 10,
+                  ),
                 ),
                 onPressed: () => Navigator.pop(
                   context,
                   _exportedFilePath != null ? File(_exportedFilePath!) : null,
                 ),
-                child: const Text('Done', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Done',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
           ],
         ),

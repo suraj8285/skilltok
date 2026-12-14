@@ -82,7 +82,9 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
 
         if (mounted) {
           setState(() {
-            _myVideos = rawList.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            _myVideos = rawList
+                .map((e) => Map<String, dynamic>.from(e as Map))
+                .toList();
             _isLoading = false;
           });
         }
@@ -131,57 +133,60 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
             )
           else
             Positioned.fill(
-              child: Image.asset(
-                'assets/light_theme.jpeg',
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset('assets/light_theme.jpeg', fit: BoxFit.cover),
             ),
           if (isDark)
             Positioned.fill(
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.78),
-              ),
+              child: Container(color: Colors.black.withValues(alpha: 0.78)),
             ),
           SafeArea(
             bottom: false,
-          child: RefreshIndicator(
-            color: AppColors.accent,
-            backgroundColor: isDark ? AppColors.surface : Colors.white,
-            onRefresh: loadVideos,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-              slivers: [
-                SliverToBoxAdapter(child: _buildHeader(context, isDark)),
-                SliverToBoxAdapter(child: _buildPerformanceOverview(isDark)),
-                SliverToBoxAdapter(child: _buildUploadBanner(isDark)),
-                SliverToBoxAdapter(child: _buildCommunityBanner(isDark)),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'My Uploaded Videos (${_myVideos.length})',
-                          style: TextStyle(
-                            color: isDark ? Colors.white : Colors.black87,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
+            child: RefreshIndicator(
+              color: AppColors.accent,
+              backgroundColor: isDark ? AppColors.surface : Colors.white,
+              onRefresh: loadVideos,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                slivers: [
+                  SliverToBoxAdapter(child: _buildHeader(context, isDark)),
+                  SliverToBoxAdapter(child: _buildPerformanceOverview(isDark)),
+                  SliverToBoxAdapter(child: _buildUploadBanner(isDark)),
+                  SliverToBoxAdapter(child: _buildCommunityBanner(isDark)),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'My Uploaded Videos (${_myVideos.length})',
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.refresh_rounded, color: isDark ? Colors.white54 : Colors.grey.shade600, size: 20),
-                          onPressed: loadVideos,
-                        ),
-                      ],
+                          IconButton(
+                            icon: Icon(
+                              Icons.refresh_rounded,
+                              color: isDark
+                                  ? Colors.white54
+                                  : Colors.grey.shade600,
+                              size: 20,
+                            ),
+                            onPressed: loadVideos,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                _buildVideosGridSliver(isDark),
-                const SliverToBoxAdapter(child: SizedBox(height: 100)),
-              ],
+                  _buildVideosGridSliver(isDark),
+                  const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                ],
+              ),
             ),
-          ),
           ),
         ],
       );
@@ -231,7 +236,10 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             colors: [Color(0xFF00F5A0), Color(0xFF00D9F5)],
@@ -269,10 +277,16 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                 child: Container(
                   padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.surfaceCard : Colors.grey.shade200,
+                    color: isDark
+                        ? AppColors.surfaceCard
+                        : Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Icon(Icons.notifications_none_rounded, color: isDark ? Colors.white : Colors.black87, size: 20),
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    color: isDark ? Colors.white : Colors.black87,
+                    size: 20,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -281,7 +295,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                   if (widget.onProfileTap != null) {
                     widget.onProfileTap!();
                   } else {
-                    Get.to(() => ProfileScreen(userId: Get.find<AuthController>().userId.value));
+                    Get.to(
+                      () => ProfileScreen(
+                        userId: Get.find<AuthController>().userId.value,
+                      ),
+                    );
                   }
                 },
                 child: Obx(() {
@@ -292,14 +310,25 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.primaryGreen, width: 1.5),
+                      border: Border.all(
+                        color: AppColors.primaryGreen,
+                        width: 1.5,
+                      ),
                     ),
                     child: CircleAvatar(
                       radius: 16,
-                      backgroundColor: isDark ? Colors.grey.shade800 : Colors.grey.shade300,
-                      backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                      backgroundColor: isDark
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade300,
+                      backgroundImage: avatarUrl.isNotEmpty
+                          ? NetworkImage(avatarUrl)
+                          : null,
                       child: avatarUrl.isEmpty
-                          ? Icon(Icons.person, color: isDark ? Colors.white : Colors.black87, size: 16)
+                          ? Icon(
+                              Icons.person,
+                              color: isDark ? Colors.white : Colors.black87,
+                              size: 16,
+                            )
                           : null,
                     ),
                   );
@@ -329,7 +358,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
             if (widget.onProfileTap != null) {
               widget.onProfileTap!();
             } else {
-              Get.to(() => ProfileScreen(userId: Get.find<AuthController>().userId.value));
+              Get.to(
+                () => ProfileScreen(
+                  userId: Get.find<AuthController>().userId.value,
+                ),
+              );
             }
             break;
           case "settings":
@@ -361,19 +394,62 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
         }
       },
       itemBuilder: (context) => [
-        _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen, isDark),
+        _menuItem(
+          "settings",
+          Icons.settings_outlined,
+          "Settings",
+          AppColors.primaryGreen,
+          isDark,
+        ),
         const PopupMenuDivider(),
-        _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent, isDark),
+        _menuItem(
+          "communities",
+          Icons.groups_2_outlined,
+          "Communities",
+          AppColors.accent,
+          isDark,
+        ),
         const PopupMenuDivider(),
-        _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent, isDark),
+        _menuItem(
+          "community",
+          Icons.add_circle_outline_rounded,
+          "New Community",
+          AppColors.accent,
+          isDark,
+        ),
         const PopupMenuDivider(),
-        _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold, isDark),
+        _menuItem(
+          "appearance",
+          Icons.palette_outlined,
+          "Appearance",
+          AppColors.gold,
+          isDark,
+        ),
         const PopupMenuDivider(),
-        _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen, isDark),
+        _menuItem(
+          "account",
+          Icons.manage_accounts_outlined,
+          "Account",
+          AppColors.primaryGreen,
+          isDark,
+        ),
         const PopupMenuDivider(),
-        _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent, isDark),
+        _menuItem(
+          "link_device",
+          Icons.devices_other_outlined,
+          "Link Device",
+          AppColors.accent,
+          isDark,
+        ),
         const PopupMenuDivider(),
-        _menuItem("logout", Icons.logout, "Logout", AppColors.error, isDark, textColor: AppColors.error),
+        _menuItem(
+          "logout",
+          Icons.logout,
+          "Logout",
+          AppColors.error,
+          isDark,
+          textColor: AppColors.error,
+        ),
       ],
       child: Container(
         padding: const EdgeInsets.all(11),
@@ -381,7 +457,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           color: isDark ? AppColors.surfaceCard : Colors.grey.shade200,
           borderRadius: BorderRadius.circular(13),
         ),
-        child: Icon(Icons.menu_rounded, color: isDark ? Colors.white : Colors.black87, size: 18),
+        child: Icon(
+          Icons.menu_rounded,
+          color: isDark ? Colors.white : Colors.black87,
+          size: 18,
+        ),
       ),
     );
   }
@@ -394,7 +474,8 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     bool isDark, {
     Color? textColor,
   }) {
-    final resolvedTextColor = textColor ?? (isDark ? Colors.white : Colors.black87);
+    final resolvedTextColor =
+        textColor ?? (isDark ? Colors.white : Colors.black87);
     return PopupMenuItem<String>(
       value: value,
       child: Row(
@@ -408,7 +489,13 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
             child: Icon(icon, color: iconColor, size: 18),
           ),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: resolvedTextColor, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: TextStyle(
+              color: resolvedTextColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
@@ -422,7 +509,13 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           children: [
             Icon(Icons.hourglass_top_rounded, color: AppColors.gold, size: 18),
             SizedBox(width: 8),
-            Text("Coming Soon", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            Text(
+              "Coming Soon",
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
         shape: RoundedRectangleBorder(
@@ -500,7 +593,9 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
         decoration: BoxDecoration(
           color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.grey.shade300,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.04),
@@ -514,7 +609,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           children: [
             Row(
               children: [
-                const Icon(Icons.analytics_outlined, color: AppColors.accent, size: 18),
+                const Icon(
+                  Icons.analytics_outlined,
+                  color: AppColors.accent,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Channel Analytics',
@@ -529,11 +628,26 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
             const SizedBox(height: 16),
             Row(
               children: [
-                _buildStatColumn('Total Videos', _formatNumber(_myVideos.length), Icons.video_collection_outlined, isDark),
+                _buildStatColumn(
+                  'Total Videos',
+                  _formatNumber(_myVideos.length),
+                  Icons.video_collection_outlined,
+                  isDark,
+                ),
                 _buildDivider(isDark),
-                _buildStatColumn('Total Views', _formatNumber(_totalViews), Icons.remove_red_eye_outlined, isDark),
+                _buildStatColumn(
+                  'Total Views',
+                  _formatNumber(_totalViews),
+                  Icons.remove_red_eye_outlined,
+                  isDark,
+                ),
                 _buildDivider(isDark),
-                _buildStatColumn('Total Likes', _formatNumber(_totalLikes), Icons.favorite_border_rounded, isDark),
+                _buildStatColumn(
+                  'Total Likes',
+                  _formatNumber(_totalLikes),
+                  Icons.favorite_border_rounded,
+                  isDark,
+                ),
               ],
             ),
           ],
@@ -550,11 +664,20 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
     );
   }
 
-  Widget _buildStatColumn(String label, String value, IconData icon, bool isDark) {
+  Widget _buildStatColumn(
+    String label,
+    String value,
+    IconData icon,
+    bool isDark,
+  ) {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: isDark ? Colors.white38 : Colors.grey.shade600, size: 18),
+          Icon(
+            icon,
+            color: isDark ? Colors.white38 : Colors.grey.shade600,
+            size: 18,
+          ),
           const SizedBox(height: 6),
           Text(
             value,
@@ -610,7 +733,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                       color: Colors.black.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.add_rounded, color: Colors.black, size: 24),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: Colors.black,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Column(
@@ -626,16 +753,17 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                       ),
                       Text(
                         'Record, edit, add music and publish',
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.black87, fontSize: 12),
                       ),
                     ],
                   ),
                 ],
               ),
-              const Icon(Icons.arrow_forward_ios_rounded, color: Colors.black87, size: 16),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.black87,
+                size: 16,
+              ),
             ],
           ),
         ),
@@ -651,7 +779,9 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
         decoration: BoxDecoration(
           color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.grey.shade300,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.04),
@@ -671,7 +801,11 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                     color: AppColors.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.groups_2_rounded, color: AppColors.accent, size: 22),
+                  child: const Icon(
+                    Icons.groups_2_rounded,
+                    color: AppColors.accent,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -706,15 +840,22 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: isDark ? Colors.white : Colors.black87,
-                      side: BorderSide(color: isDark ? Colors.white24 : Colors.grey.shade400),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      side: BorderSide(
+                        color: isDark ? Colors.white24 : Colors.grey.shade400,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                     onPressed: () => Get.to(() => const CommunitiesScreen()),
                     icon: const Icon(Icons.explore_outlined, size: 16),
                     label: const Text(
                       'Explore',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -725,7 +866,9 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                       backgroundColor: AppColors.accent,
                       foregroundColor: Colors.black,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                     onPressed: () {
@@ -739,7 +882,10 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text(
                       'New Community',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -756,7 +902,9 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
       return const SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
-          child: Center(child: CircularProgressIndicator(color: AppColors.accent)),
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.accent),
+          ),
         ),
       );
     }
@@ -768,7 +916,10 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           child: Center(
             child: Text(
               _errorMessage,
-              style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 13),
+              style: TextStyle(
+                color: isDark ? Colors.white54 : Colors.grey.shade600,
+                fontSize: 13,
+              ),
             ),
           ),
         ),
@@ -784,33 +935,54 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade200,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.04)
+                      : Colors.grey.shade200,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.video_library_outlined, color: isDark ? Colors.white38 : Colors.grey.shade600, size: 40),
+                child: Icon(
+                  Icons.video_library_outlined,
+                  color: isDark ? Colors.white38 : Colors.grey.shade600,
+                  size: 40,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'No Videos Uploaded Yet',
-                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black87,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 'Upload videos to showcase your skills to Skilltok viewers.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 13),
+                style: TextStyle(
+                  color: isDark ? Colors.white54 : Colors.grey.shade600,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(height: 18),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 10,
+                  ),
                 ),
                 onPressed: widget.onUploadTap,
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Create First Video', style: TextStyle(fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Create First Video',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -827,117 +999,148 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           mainAxisSpacing: 12,
           childAspectRatio: 0.68,
         ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final video = _myVideos[index];
-            final thumbUrl = (video['thumbnail_url'] ?? video['thumbnailUrl'] ?? video['thumbnail'] ?? '').toString();
-            final title = (video['title'] ?? 'Untitled Video').toString();
-            final views = video['view_count'] ?? video['viewCount'] ?? 0;
-            final likes = video['like_count'] ?? video['likes_count'] ?? 0;
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final video = _myVideos[index];
+          final thumbUrl =
+              (video['thumbnail_url'] ??
+                      video['thumbnailUrl'] ??
+                      video['thumbnail'] ??
+                      '')
+                  .toString();
+          final title = (video['title'] ?? 'Untitled Video').toString();
+          final views = video['view_count'] ?? video['viewCount'] ?? 0;
+          final likes = video['like_count'] ?? video['likes_count'] ?? 0;
 
-            return GestureDetector(
-              onTap: () {
-                Get.to(() => VideoReelScreen(
-                  videos: [video],
-                  initialIndex: 0,
-                ));
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (thumbUrl.isNotEmpty)
-                      Image.network(
-                        thumbUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: isDark ? AppColors.surfaceHi : Colors.grey.shade200,
-                          child: Icon(Icons.movie_creation_outlined, color: isDark ? Colors.white30 : Colors.grey.shade600, size: 32),
-                        ),
-                      )
-                    else
-                      Container(
-                        color: isDark ? AppColors.surfaceHi : Colors.grey.shade200,
-                        child: Icon(Icons.movie_creation_outlined, color: isDark ? Colors.white30 : Colors.grey.shade600, size: 32),
-                      ),
-                    // Gradient shadow
-                    Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.85),
-                            ],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Center play button
-                    Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24),
-                      ),
-                    ),
-                    // Bottom info
-                    Positioned(
-                      left: 10,
-                      right: 10,
-                      bottom: 10,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.remove_red_eye_outlined, color: Colors.white70, size: 12),
-                              const SizedBox(width: 4),
-                              Text(
-                                _formatNumber(views is num ? views.toInt() : 0),
-                                style: const TextStyle(color: Colors.white70, fontSize: 11),
-                              ),
-                              const SizedBox(width: 10),
-                              const Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 12),
-                              const SizedBox(width: 4),
-                              Text(
-                                _formatNumber(likes is num ? likes.toInt() : 0),
-                                style: const TextStyle(color: Colors.white70, fontSize: 11),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+          return GestureDetector(
+            onTap: () {
+              Get.to(() => VideoReelScreen(videos: [video], initialIndex: 0));
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.surfaceCard : Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDark ? Colors.white12 : Colors.grey.shade300,
                 ),
               ),
-            );
-          },
-          childCount: _myVideos.length,
-        ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (thumbUrl.isNotEmpty)
+                    Image.network(
+                      thumbUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: isDark
+                            ? AppColors.surfaceHi
+                            : Colors.grey.shade200,
+                        child: Icon(
+                          Icons.movie_creation_outlined,
+                          color: isDark ? Colors.white30 : Colors.grey.shade600,
+                          size: 32,
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      color: isDark
+                          ? AppColors.surfaceHi
+                          : Colors.grey.shade200,
+                      child: Icon(
+                        Icons.movie_creation_outlined,
+                        color: isDark ? Colors.white30 : Colors.grey.shade600,
+                        size: 32,
+                      ),
+                    ),
+                  // Gradient shadow
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.85),
+                          ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Center play button
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                  // Bottom info
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.remove_red_eye_outlined,
+                              color: Colors.white70,
+                              size: 12,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatNumber(views is num ? views.toInt() : 0),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Icon(
+                              Icons.favorite_rounded,
+                              color: Colors.redAccent,
+                              size: 12,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatNumber(likes is num ? likes.toInt() : 0),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }, childCount: _myVideos.length),
       ),
     );
   }

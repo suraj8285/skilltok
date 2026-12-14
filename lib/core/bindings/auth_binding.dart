@@ -10,4 +10,4 @@ class AuthBinding extends Bindings {
     // a community route from any auth page.
     Get.lazyPut<CommunityController>(() => CommunityController(), fenix: true);
   }
-}
+}

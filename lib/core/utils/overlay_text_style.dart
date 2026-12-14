@@ -24,7 +24,11 @@ class OverlayTextStyle {
         shadows = [
           Shadow(color: textColor, blurRadius: 16, offset: const Offset(0, 0)),
           Shadow(color: textColor, blurRadius: 32, offset: const Offset(0, 0)),
-          const Shadow(color: Colors.black, blurRadius: 6, offset: Offset(0, 2)),
+          const Shadow(
+            color: Colors.black,
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ];
         break;
       case 'Typewriter':

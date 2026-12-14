@@ -13,8 +13,10 @@ class LikeController extends GetxController {
   final RxMap<String, int> commentCounts = <String, int>{}.obs;
 
   bool isLiked(String videoId) => likedStatus[videoId] ?? false;
-  int likeCount(String videoId, [int fallback = 0]) => likeCounts[videoId] ?? fallback;
-  int commentCount(String videoId, [int fallback = 0]) => commentCounts[videoId] ?? fallback;
+  int likeCount(String videoId, [int fallback = 0]) =>
+      likeCounts[videoId] ?? fallback;
+  int commentCount(String videoId, [int fallback = 0]) =>
+      commentCounts[videoId] ?? fallback;
 
   void clearData() {
     likedStatus.clear();
@@ -22,7 +24,12 @@ class LikeController extends GetxController {
     commentCounts.clear();
   }
 
-  void setInitialData(String videoId, bool isLiked, int count, [int cCount = 0]) {
+  void setInitialData(
+    String videoId,
+    bool isLiked,
+    int count, [
+    int cCount = 0,
+  ]) {
     bool updated = false;
     if (!likedStatus.containsKey(videoId)) {
       likedStatus[videoId] = isLiked;
@@ -81,7 +88,7 @@ class LikeController extends GetxController {
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        likeCounts[videoId] = data['like_count'] ?? 0;
+        likeCounts[videoId] = (data['like_count'] ?? 0) as int;
         likeCounts.refresh();
       }
     } catch (_) {}
@@ -100,7 +107,7 @@ class LikeController extends GetxController {
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        final List raw = data['comments'] ?? [];
+        final List raw = (data['comments'] as List?) ?? [];
         commentCounts[videoId] = raw.length;
         commentCounts.refresh();
       }
@@ -114,7 +121,9 @@ class LikeController extends GetxController {
 
     // Optimistic UI update
     likedStatus[videoId] = !currentlyLiked;
-    likeCounts[videoId] = currentlyLiked ? (currentCount - 1).clamp(0, 999999) : currentCount + 1;
+    likeCounts[videoId] = currentlyLiked
+        ? (currentCount - 1).clamp(0, 999999)
+        : currentCount + 1;
     likedStatus.refresh();
     likeCounts.refresh();
 

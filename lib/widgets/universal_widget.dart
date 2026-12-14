@@ -14,10 +14,7 @@ class UniversalLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SpinKitDoubleBounce(
-        color: color,
-        size: size,
-      ),
+      child: SpinKitDoubleBounce(color: color, size: size),
     );
   }
 
@@ -32,7 +29,9 @@ class UniversalLoader extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
-      barrierColor: Colors.black.withValues(alpha: 0.4), // transparent-ish overlay
+      barrierColor: Colors.black.withValues(
+        alpha: 0.4,
+      ), // transparent-ish overlay
       builder: (context) => PopScope(
         canPop: false,
         child: Dialog(

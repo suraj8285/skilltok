@@ -43,7 +43,9 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
     if (index < 0 || index >= _userPosts.length) return;
     if (widget.tabController.index != 0) return;
     final post = _userPosts[index];
-    final videoId = (post['id'] ?? post['_id'] ?? post['videoId'] ?? '').toString().trim();
+    final videoId = (post['id'] ?? post['_id'] ?? post['videoId'] ?? '')
+        .toString()
+        .trim();
     if (videoId.isEmpty || _viewedPostIds.contains(videoId)) return;
 
     _viewedPostIds.add(videoId);
@@ -52,9 +54,7 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
       try {
         final auth = Get.find<AuthController>();
         final token = auth.token.value;
-        final headers = <String, String>{
-          'Content-Type': 'application/json',
-        };
+        final headers = <String, String>{'Content-Type': 'application/json'};
         if (token.isNotEmpty) {
           headers['Authorization'] = 'Bearer $token';
         }
@@ -63,7 +63,9 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
           headers: headers,
         );
         if (res.statusCode == 200) {
-          debugPrint('👁️ [FollowingTab] Post $videoId view recorded successfully');
+          debugPrint(
+            '👁️ [FollowingTab] Post $videoId view recorded successfully',
+          );
           final currentViews = post['view_count'] ?? post['viewCount'] ?? 0;
           if (currentViews is num) {
             post['view_count'] = currentViews.toInt() + 1;
@@ -200,9 +202,9 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
         setState(() {
           if (refresh) {
             final msg = e.toString().toLowerCase();
-            if (msg.contains('socketexception') || 
-                msg.contains('network') || 
-                msg.contains('connection failed') || 
+            if (msg.contains('socketexception') ||
+                msg.contains('network') ||
+                msg.contains('connection failed') ||
                 msg.contains('unreachable')) {
               _errorMessage = "Please check your internet connection";
             } else {
@@ -222,7 +224,11 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       itemCount: 3,
       itemBuilder: (context, index) {
-        Widget shimmerBox({double? width, double height = 14, BorderRadius? radius}) {
+        Widget shimmerBox({
+          double? width,
+          double height = 14,
+          BorderRadius? radius,
+        }) {
           return Shimmer.fromColors(
             baseColor: Colors.white.withValues(alpha: 0.06),
             highlightColor: Colors.white.withValues(alpha: 0.16),
@@ -244,10 +250,7 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                const Color(0xff161616),
-                const Color(0xff101010),
-              ],
+              colors: [const Color(0xff161616), const Color(0xff101010)],
             ),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
@@ -279,9 +282,17 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          shimmerBox(width: 120, height: 13, radius: BorderRadius.circular(6)),
+                          shimmerBox(
+                            width: 120,
+                            height: 13,
+                            radius: BorderRadius.circular(6),
+                          ),
                           const SizedBox(height: 8),
-                          shimmerBox(width: 80, height: 10, radius: BorderRadius.circular(6)),
+                          shimmerBox(
+                            width: 80,
+                            height: 10,
+                            radius: BorderRadius.circular(6),
+                          ),
                         ],
                       ),
                     ),
@@ -294,19 +305,31 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
                   borderRadius: BorderRadius.circular(16),
                   child: AspectRatio(
                     aspectRatio: 1.0,
-                    child: shimmerBox(radius: BorderRadius.zero, height: double.infinity, width: double.infinity),
+                    child: shimmerBox(
+                      radius: BorderRadius.zero,
+                      height: double.infinity,
+                      width: double.infinity,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: shimmerBox(width: double.infinity, height: 13, radius: BorderRadius.circular(6)),
+                child: shimmerBox(
+                  width: double.infinity,
+                  height: 13,
+                  radius: BorderRadius.circular(6),
+                ),
               ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: shimmerBox(width: 180, height: 13, radius: BorderRadius.circular(6)),
+                child: shimmerBox(
+                  width: 180,
+                  height: 13,
+                  radius: BorderRadius.circular(6),
+                ),
               ),
               const SizedBox(height: 18),
             ],
@@ -380,7 +403,9 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
                       onTap: () => _fetchFollowing(refresh: true),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 28, vertical: 13),
+                          horizontal: 28,
+                          vertical: 13,
+                        ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             colors: [Color(0xff00F5A0), Color(0xff00D2FF)],
@@ -388,8 +413,9 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xff00F5A0)
-                                  .withValues(alpha: 0.25),
+                              color: const Color(
+                                0xff00F5A0,
+                              ).withValues(alpha: 0.25),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -398,8 +424,11 @@ class FollowingTabState extends ConsumerState<FollowingTab> {
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.refresh_rounded,
-                                color: Colors.black, size: 18),
+                            Icon(
+                              Icons.refresh_rounded,
+                              color: Colors.black,
+                              size: 18,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               "Try again",
@@ -604,16 +633,27 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
     if (videoId.isNotEmpty) {
       final rawLikes =
           widget.post['likes_count'] ??
-              widget.post['like_count'] ??
-              widget.post['likesCount'] ??
-              widget.post['likes'] ??
-              0;
-      final int initialCount = (rawLikes is int) ? rawLikes : int.tryParse(rawLikes.toString()) ?? 0;
-      final rawComments = widget.post['comment_count'] ?? widget.post['comments'] ?? 0;
-      final int initialCCount = (rawComments is int) ? rawComments : int.tryParse(rawComments.toString()) ?? 0;
-      final bool initialLike = widget.post['is_liked'] == true || widget.post['_isLiked'] == true;
+          widget.post['like_count'] ??
+          widget.post['likesCount'] ??
+          widget.post['likes'] ??
+          0;
+      final int initialCount = (rawLikes is int)
+          ? rawLikes
+          : int.tryParse(rawLikes.toString()) ?? 0;
+      final rawComments =
+          widget.post['comment_count'] ?? widget.post['comments'] ?? 0;
+      final int initialCCount = (rawComments is int)
+          ? rawComments
+          : int.tryParse(rawComments.toString()) ?? 0;
+      final bool initialLike =
+          widget.post['is_liked'] == true || widget.post['_isLiked'] == true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        likeCtrl.setInitialData(videoId, initialLike, initialCount, initialCCount);
+        likeCtrl.setInitialData(
+          videoId,
+          initialLike,
+          initialCount,
+          initialCCount,
+        );
       });
     }
 
@@ -624,14 +664,28 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
 
   bool get _isCurrentVideoPost {
     final post = widget.post;
-    final type = (post['type'] ?? post['media_type'] ?? post['mediaType'] ?? post['post_type'] ?? '').toString().toLowerCase();
+    final type =
+        (post['type'] ??
+                post['media_type'] ??
+                post['mediaType'] ??
+                post['post_type'] ??
+                '')
+            .toString()
+            .toLowerCase();
     if (type == 'image' || type == 'photo') return false;
 
-    final videoUrl = (post['video_url'] ?? post['videoUrl'] ?? post['video'] ?? '').toString().trim();
+    final videoUrl =
+        (post['video_url'] ?? post['videoUrl'] ?? post['video'] ?? '')
+            .toString()
+            .trim();
     if (videoUrl.isEmpty) return false;
 
     final lower = videoUrl.toLowerCase();
-    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp') || lower.endsWith('.gif')) {
+    if (lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp') ||
+        lower.endsWith('.gif')) {
       return false;
     }
     return true;
@@ -679,7 +733,8 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
       }
 
       controller.setVolume(
-          InstagramFeedPostWidget.globalMuted.value ? 0.0 : 1.0);
+        InstagramFeedPostWidget.globalMuted.value ? 0.0 : 1.0,
+      );
       controller.setLooping(true);
 
       setState(() {
@@ -785,26 +840,35 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
     final description = (post['description'] ?? '').toString();
     final category = (post['category'] ?? '').toString();
     final location = (post['location'] ?? '').toString().trim();
-    final taggedUsers = parseTaggedUsers(post['tagged_users'] ?? post['taggedUsers']);
-    final creatorId = (post['user_id'] ??
-            post['userId'] ??
-            post['creator_id'] ??
-            post['creatorId'] ??
-            post['author_id'] ??
-            post['authorId'] ??
-            '')
-        .toString();
+    final taggedUsers = parseTaggedUsers(
+      post['tagged_users'] ?? post['taggedUsers'],
+    );
+    final creatorId =
+        (post['user_id'] ??
+                post['userId'] ??
+                post['creator_id'] ??
+                post['creatorId'] ??
+                post['author_id'] ??
+                post['authorId'] ??
+                '')
+            .toString();
     final isVideo = _isCurrentVideoPost;
-    final img = (post['image_url'] ??
-            post['imageUrl'] ??
-            post['image'] ??
-            post['thumbnail_url'] ??
-            post['thumbnailUrl'] ??
-            post['thumbnail'] ??
-            post['cover_url'] ??
-            post['coverUrl'] ??
-            (!isVideo ? (post['video_url'] ?? post['videoUrl'] ?? post['video'] ?? '') : ''))
-        .toString();
+    final img =
+        (post['image_url'] ??
+                post['imageUrl'] ??
+                post['image'] ??
+                post['thumbnail_url'] ??
+                post['thumbnailUrl'] ??
+                post['thumbnail'] ??
+                post['cover_url'] ??
+                post['coverUrl'] ??
+                (!isVideo
+                    ? (post['video_url'] ??
+                          post['videoUrl'] ??
+                          post['video'] ??
+                          '')
+                    : ''))
+            .toString();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 22),
@@ -812,10 +876,7 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            const Color(0xff171717),
-            const Color(0xff0F0F0F),
-          ],
+          colors: [const Color(0xff171717), const Color(0xff0F0F0F)],
         ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
@@ -856,7 +917,9 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xff00F5A0).withValues(alpha: 0.25),
+                          color: const Color(
+                            0xff00F5A0,
+                          ).withValues(alpha: 0.25),
                           blurRadius: 8,
                           spreadRadius: 0.5,
                         ),
@@ -870,10 +933,10 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                           : null,
                       child: avatar.isEmpty
                           ? const Icon(
-                        Icons.person,
-                        color: Colors.white70,
-                        size: 18,
-                      )
+                              Icons.person,
+                              color: Colors.white70,
+                              size: 18,
+                            )
                           : null,
                     ),
                   ),
@@ -890,7 +953,8 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => ProfileScreen(userId: creatorId),
+                                builder: (_) =>
+                                    ProfileScreen(userId: creatorId),
                               ),
                             );
                           }
@@ -912,10 +976,13 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2),
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: const Color(0xff00F5A0)
-                                    .withValues(alpha: 0.12),
+                                color: const Color(
+                                  0xff00F5A0,
+                                ).withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Text(
@@ -969,7 +1036,8 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                       if (taggedUsers.isNotEmpty) ...[
                         const SizedBox(height: 3),
                         GestureDetector(
-                          onTap: () => showTaggedUsersSheet(context, taggedUsers),
+                          onTap: () =>
+                              showTaggedUsersSheet(context, taggedUsers),
                           child: Row(
                             children: [
                               const Icon(
@@ -980,7 +1048,9 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                               const SizedBox(width: 3),
                               Expanded(
                                 child: Text(
-                                  taggedUsers.map((u) => '@${u['username']}').join(', '),
+                                  taggedUsers
+                                      .map((u) => '@${u['username']}')
+                                      .join(', '),
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: Color(0xff00F5A0),
@@ -1028,43 +1098,51 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                       Positioned.fill(
                         child: (isVideo && _isInitialized)
                             ? FittedBox(
-                          fit: BoxFit.cover,
-                          child: SizedBox(
-                            width: _videoController!.value.size.width,
-                            height: _videoController!.value.size.height,
-                            child: VideoPlayer(_videoController!),
-                          ),
-                        )
+                                fit: BoxFit.cover,
+                                child: SizedBox(
+                                  width: _videoController!.value.size.width,
+                                  height: _videoController!.value.size.height,
+                                  child: VideoPlayer(_videoController!),
+                                ),
+                              )
                             : img.isNotEmpty
                             ? Image.network(
-                          img,
-                          cacheWidth: 720,
-                          cacheHeight: 1280,
-                          fit: BoxFit.contain,
-                          loadingBuilder:
-                              (context, child, loadingProgress) {
-                            if (loadingProgress == null) return child;
-                            return Shimmer.fromColors(
-                              baseColor: Colors.white.withValues(alpha: 0.06),
-                              highlightColor: Colors.white.withValues(alpha: 0.16),
-                              child: Container(color: Colors.white),
-                            );
-                          },
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(
-                                color: const Color(0xff1A1A1A),
-                                child: Icon(
-                                  Icons.image_not_supported_outlined,
-                                  color: Colors.white.withValues(alpha: 0.2),
-                                  size: 32,
-                                ),
-                              ),
-                        )
+                                img,
+                                cacheWidth: 720,
+                                cacheHeight: 1280,
+                                fit: BoxFit.contain,
+                                loadingBuilder:
+                                    (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Shimmer.fromColors(
+                                        baseColor: Colors.white.withValues(
+                                          alpha: 0.06,
+                                        ),
+                                        highlightColor: Colors.white.withValues(
+                                          alpha: 0.16,
+                                        ),
+                                        child: Container(color: Colors.white),
+                                      );
+                                    },
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(
+                                      color: const Color(0xff1A1A1A),
+                                      child: Icon(
+                                        Icons.image_not_supported_outlined,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                        size: 32,
+                                      ),
+                                    ),
+                              )
                             : Shimmer.fromColors(
-                          baseColor: Colors.white.withValues(alpha: 0.06),
-                          highlightColor: Colors.white.withValues(alpha: 0.16),
-                          child: Container(color: Colors.white),
-                        ),
+                                baseColor: Colors.white.withValues(alpha: 0.06),
+                                highlightColor: Colors.white.withValues(
+                                  alpha: 0.16,
+                                ),
+                                child: Container(color: Colors.white),
+                              ),
                       ),
 
                       // Media type badge
@@ -1072,7 +1150,10 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                         top: 10,
                         right: 10,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(12),
@@ -1082,14 +1163,20 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                isVideo ? Icons.videocam_rounded : Icons.photo_library_rounded,
+                                isVideo
+                                    ? Icons.videocam_rounded
+                                    : Icons.photo_library_rounded,
                                 color: const Color(0xff00F5A0),
                                 size: 13,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 isVideo ? 'Video' : 'Photo',
-                                style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ],
                           ),
@@ -1191,11 +1278,19 @@ class _InstagramFeedPostWidgetState extends State<InstagramFeedPostWidget>
                   icon: Icons.send_rounded,
                   color: Colors.white,
                   onTap: () {
-                    final videoId = (widget.post['id'] ?? widget.post['_id'] ?? '').toString();
-                    final creator = (widget.post['username'] ?? widget.post['channel_name'] ?? 'unknown').toString();
+                    final videoId =
+                        (widget.post['id'] ?? widget.post['_id'] ?? '')
+                            .toString();
+                    final creator =
+                        (widget.post['username'] ??
+                                widget.post['channel_name'] ??
+                                'unknown')
+                            .toString();
                     if (videoId.isNotEmpty) {
                       final shareUrl = ApiConstants.shareVideoUrl(videoId);
-                      Share.share('Check out this amazing video by @$creator on Skilltok! 🚀\n$shareUrl');
+                      Share.share(
+                        'Check out this amazing video by @$creator on Skilltok! 🚀\n$shareUrl',
+                      );
                     }
                   },
                 ),
@@ -1344,7 +1439,11 @@ class _FeedActionButton extends StatelessWidget {
 class FollowingListSheet extends StatelessWidget {
   final String userId;
   final bool isFollowers;
-  const FollowingListSheet({super.key, required this.userId, this.isFollowers = false});
+  const FollowingListSheet({
+    super.key,
+    required this.userId,
+    this.isFollowers = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1401,9 +1500,14 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
           );
           if (fRes.statusCode == 200) {
             final fData = jsonDecode(fRes.body);
-            var fList = fData['following'] ?? fData['data'] ?? fData['users'] ?? fData['list'];
+            var fList =
+                fData['following'] ??
+                fData['data'] ??
+                fData['users'] ??
+                fData['list'];
             if (fList is Map) {
-              fList = fList['following'] ?? fList['users'] ?? fList['data'] ?? [];
+              fList =
+                  fList['following'] ?? fList['users'] ?? fList['data'] ?? [];
             }
             if (fList is List) {
               for (var item in fList) {
@@ -1415,7 +1519,8 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
                     uObj = item['user'];
                   }
                 }
-                final id = (uObj['id'] ?? uObj['_id'] ?? uObj['userId'] ?? '').toString();
+                final id = (uObj['id'] ?? uObj['_id'] ?? uObj['userId'] ?? '')
+                    .toString();
                 if (id.isNotEmpty) {
                   _followingUserIds.add(id);
                 }
@@ -1441,17 +1546,21 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
 
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        debugPrint('${widget.isFollowers ? "Followers" : "Following"} Response: ${res.body}');
+        debugPrint(
+          '${widget.isFollowers ? "Followers" : "Following"} Response: ${res.body}',
+        );
         if (mounted) {
           setState(() {
             // Try various common keys for the list
-            var list = data[widget.isFollowers ? 'followers' : 'following'] ??
+            var list =
+                data[widget.isFollowers ? 'followers' : 'following'] ??
                 data['data'] ??
                 data['users'] ??
                 data['list'];
 
             if (list is Map) {
-              list = list[widget.isFollowers ? 'followers' : 'following'] ??
+              list =
+                  list[widget.isFollowers ? 'followers' : 'following'] ??
                   list['users'] ??
                   list['data'] ??
                   [];
@@ -1471,14 +1580,15 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
               if (item is Map) {
                 var userObj = item;
                 if (widget.isFollowers && item['followerId'] is Map) {
-                  userObj = item['followerId'];
+                  userObj = item['followerId'] as Map<dynamic, dynamic>;
                 } else if (!widget.isFollowers && item['followingId'] is Map) {
-                  userObj = item['followingId'];
+                  userObj = item['followingId'] as Map<dynamic, dynamic>;
                 } else if (item['user'] is Map) {
-                  userObj = item['user'];
+                  userObj = item['user'] as Map<dynamic, dynamic>;
                 }
 
-                final bool isDeactivated = userObj['is_deactivated'] == true ||
+                final bool isDeactivated =
+                    userObj['is_deactivated'] == true ||
                     userObj['isDeactivated'] == true ||
                     userObj['deactivated'] == true ||
                     userObj['is_active'] == false ||
@@ -1509,9 +1619,9 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
         setState(() {
           _isLoading = false;
           final msg = e.toString().toLowerCase();
-          if (msg.contains('socketexception') || 
-              msg.contains('network') || 
-              msg.contains('connection failed') || 
+          if (msg.contains('socketexception') ||
+              msg.contains('network') ||
+              msg.contains('connection failed') ||
               msg.contains('unreachable')) {
             _errorMessage = "Please check your internet connection";
           } else {
@@ -1557,31 +1667,31 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
 
     if (targetMap == null) return;
 
-    final bool explicitFollowing = (itemMap != null && (
-      itemMap['is_following'] == true || 
-      itemMap['following'] == true || 
-      itemMap['isFollowing'] == true ||
-      itemMap['is_followed_by_me'] == true ||
-      itemMap['isFollowedByMe'] == true ||
-      itemMap['viewer_is_following'] == true ||
-      itemMap['viewerIsFollowing'] == true
-    )) ||
-    targetMap['is_following'] == true || 
-    targetMap['following'] == true || 
-    targetMap['isFollowing'] == true ||
-    targetMap['is_followed_by_me'] == true ||
-    targetMap['isFollowedByMe'] == true ||
-    targetMap['viewer_is_following'] == true ||
-    targetMap['viewerIsFollowing'] == true;
+    final bool explicitFollowing =
+        (itemMap != null &&
+            (itemMap['is_following'] == true ||
+                itemMap['following'] == true ||
+                itemMap['isFollowing'] == true ||
+                itemMap['is_followed_by_me'] == true ||
+                itemMap['isFollowedByMe'] == true ||
+                itemMap['viewer_is_following'] == true ||
+                itemMap['viewerIsFollowing'] == true)) ||
+        targetMap['is_following'] == true ||
+        targetMap['following'] == true ||
+        targetMap['isFollowing'] == true ||
+        targetMap['is_followed_by_me'] == true ||
+        targetMap['isFollowedByMe'] == true ||
+        targetMap['viewer_is_following'] == true ||
+        targetMap['viewerIsFollowing'] == true;
 
-    final bool explicitUnfollowed = (itemMap != null && (
-      itemMap['is_following'] == false || 
-      itemMap['following'] == false || 
-      itemMap['isFollowing'] == false
-    )) ||
-    targetMap['is_following'] == false || 
-    targetMap['following'] == false || 
-    targetMap['isFollowing'] == false;
+    final bool explicitUnfollowed =
+        (itemMap != null &&
+            (itemMap['is_following'] == false ||
+                itemMap['following'] == false ||
+                itemMap['isFollowing'] == false)) ||
+        targetMap['is_following'] == false ||
+        targetMap['following'] == false ||
+        targetMap['isFollowing'] == false;
 
     bool isCurrentlyFollowing = false;
     if (_unfollowedUserIds.contains(targetUserId)) {
@@ -1595,7 +1705,7 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
     } else if (widget.userId == currentUserId && !widget.isFollowers) {
       isCurrentlyFollowing = true;
     }
-    
+
     final bool willFollow = !isCurrentlyFollowing;
 
     setState(() {
@@ -1729,7 +1839,9 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
   @override
   Widget build(BuildContext context) {
     final title = widget.isFollowers ? "Followers" : "Following";
-    final emptyMsg = widget.isFollowers ? "No followers yet" : "Not following anyone yet";
+    final emptyMsg = widget.isFollowers
+        ? "No followers yet"
+        : "Not following anyone yet";
     final isDark = Get.isRegistered<ThemeController>()
         ? ThemeController.to.isDarkMode.value
         : true;
@@ -1787,234 +1899,270 @@ class _UserListSheetState extends ConsumerState<_UserListSheet> {
           Expanded(
             child: _isLoading
                 ? const Center(
-                child: CircularProgressIndicator(
-                  color: Color(0xff00F5A0),
-                  strokeWidth: 2.5,
-                ))
+                    child: CircularProgressIndicator(
+                      color: Color(0xff00F5A0),
+                      strokeWidth: 2.5,
+                    ),
+                  )
                 : _errorMessage != null
                 ? Center(
-                child: Text(_errorMessage!,
-                    style: TextStyle(
+                    child: Text(
+                      _errorMessage!,
+                      style: TextStyle(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.45)
-                            : Colors.grey.shade600)))
-                : _userList.isEmpty
-                ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    widget.isFollowers
-                        ? Icons.people_outline_rounded
-                        : Icons.person_search_rounded,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.2)
-                        : Colors.grey.shade400,
-                    size: 36,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(emptyMsg,
-                      style: TextStyle(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.45)
-                              : Colors.grey.shade600)),
-                ],
-              ),
-            )
-                : ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              itemCount: _userList.length,
-              itemBuilder: (context, index) {
-                var rawItem = _userList[index];
-                var user = rawItem;
-
-                // Handle nested user object
-                if (user is Map) {
-                  if (widget.isFollowers && user['followerId'] is Map) {
-                    user = user['followerId'];
-                  } else if (!widget.isFollowers && user['followingId'] is Map) {
-                    user = user['followingId'];
-                  } else if (user['user'] is Map) {
-                    user = user['user'];
-                  }
-                }
-
-                final name = user['fullName'] ??
-                    user['full_name'] ??
-                    user['username'] ??
-                    'User';
-                final handle = user['username'] ?? '';
-                final avatarRaw = user['avatar_url'] ??
-                    user['avatarUrl'] ??
-                    user['avatar'] ??
-                    '';
-                final avatar = _ensureFullUrl(avatarRaw.toString());
-                final targetId = (user['_id'] ?? user['id'] ?? user['userId'] ?? '').toString();
-                final currentUserId = Get.find<AuthController>().userId.value;
-                final bool isMe = currentUserId.isNotEmpty && targetId.isNotEmpty && targetId == currentUserId;
-
-                final bool explicitFollowing = (rawItem is Map && (
-                  rawItem['is_following'] == true || 
-                  rawItem['following'] == true || 
-                  rawItem['isFollowing'] == true ||
-                  rawItem['is_followed_by_me'] == true ||
-                  rawItem['isFollowedByMe'] == true ||
-                  rawItem['viewer_is_following'] == true ||
-                  rawItem['viewerIsFollowing'] == true
-                )) ||
-                (user is Map && (
-                  user['is_following'] == true || 
-                  user['following'] == true || 
-                  user['isFollowing'] == true ||
-                  user['is_followed_by_me'] == true ||
-                  user['isFollowedByMe'] == true ||
-                  user['viewer_is_following'] == true ||
-                  user['viewerIsFollowing'] == true
-                ));
-
-                final bool explicitUnfollowed = (rawItem is Map && (
-                  rawItem['is_following'] == false || 
-                  rawItem['following'] == false || 
-                  rawItem['isFollowing'] == false
-                )) ||
-                (user is Map && (
-                  user['is_following'] == false || 
-                  user['following'] == false || 
-                  user['isFollowing'] == false
-                ));
-
-                bool isCurrentlyFollowing = false;
-                if (_unfollowedUserIds.contains(targetId)) {
-                  isCurrentlyFollowing = false;
-                } else if (_followingUserIds.contains(targetId)) {
-                  isCurrentlyFollowing = true;
-                } else if (explicitUnfollowed) {
-                  isCurrentlyFollowing = false;
-                } else if (explicitFollowing) {
-                  isCurrentlyFollowing = true;
-                } else if (widget.userId == currentUserId && !widget.isFollowers) {
-                  isCurrentlyFollowing = true;
-                }
-
-                return Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {
-                      if (targetId.isNotEmpty) {
-                        Navigator.pop(context);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => ProfileScreen(userId: targetId),
-                          ),
-                        );
-                      }
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 6),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 6),
-                        leading: Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xff00F5A0)
-                                    .withValues(alpha: 0.6),
-                                const Color(0xff00D2FF)
-                                    .withValues(alpha: 0.6),
-                              ],
-                            ),
-                          ),
-                          child: CircleAvatar(
-                            radius: 22,
-                            backgroundColor: isDark
-                                ? const Color(0xff1E1E1E)
-                                : Colors.grey.shade200,
-                            backgroundImage: avatar.isNotEmpty
-                                ? NetworkImage(avatar)
-                                : null,
-                            child: avatar.isEmpty
-                                ? Icon(Icons.person,
-                                color: isDark
-                                    ? Colors.white54
-                                    : Colors.grey.shade600,
-                                size: 20)
-                                : null,
-                          ),
-                        ),
-                        title: Text(name,
-                            style: TextStyle(
-                                color: isDark
-                                    ? Colors.white
-                                    : Colors.black87,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14.5)),
-                        subtitle: Text("@$handle",
-                            style: TextStyle(
-                                color: isDark
-                                    ? Colors.white
-                                        .withValues(alpha: 0.45)
-                                    : Colors.grey.shade600,
-                                fontSize: 12)),
-                        trailing: isMe 
-                            ? null 
-                            : GestureDetector(
-                          onTap: () {
-                            if (targetId.isNotEmpty) {
-                              _toggleFollow(targetId, index);
-                            }
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              gradient: isCurrentlyFollowing
-                                  ? null
-                                  : const LinearGradient(
-                                colors: [
-                                  Color(0xff00F5A0),
-                                  Color(0xff00D2FF),
-                                ],
-                              ),
-                              color: isCurrentlyFollowing
-                                  ? (isDark
-                                      ? Colors.white.withValues(alpha: 0.06)
-                                      : Colors.grey.shade200)
-                                  : null,
-                              border: isCurrentlyFollowing
-                                  ? Border.all(
-                                  color: isDark
-                                      ? Colors.white
-                                          .withValues(alpha: 0.15)
-                                      : Colors.grey.shade300)
-                                  : null,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              isCurrentlyFollowing ? "Following" : "Follow",
-                              style: TextStyle(
-                                color: isCurrentlyFollowing
-                                    ? (isDark
-                                        ? Colors.white.withValues(alpha: 0.8)
-                                        : Colors.black87)
-                                    : Colors.black,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
+                            : Colors.grey.shade600,
                       ),
                     ),
+                  )
+                : _userList.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          widget.isFollowers
+                              ? Icons.people_outline_rounded
+                              : Icons.person_search_rounded,
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.2)
+                              : Colors.grey.shade400,
+                          size: 36,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          emptyMsg,
+                          style: TextStyle(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.45)
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    itemCount: _userList.length,
+                    itemBuilder: (context, index) {
+                      var rawItem = _userList[index];
+                      var user = rawItem;
+
+                      // Handle nested user object
+                      if (user is Map) {
+                        if (widget.isFollowers && user['followerId'] is Map) {
+                          user = user['followerId'];
+                        } else if (!widget.isFollowers &&
+                            user['followingId'] is Map) {
+                          user = user['followingId'];
+                        } else if (user['user'] is Map) {
+                          user = user['user'];
+                        }
+                      }
+
+                      final name = (user['fullName'] ??
+                          user['full_name'] ??
+                          user['username'] ??
+                          'User')
+                          .toString();
+                      final handle = (user['username'] ?? '').toString();
+                      final avatarRaw =
+                          user['avatar_url'] ??
+                          user['avatarUrl'] ??
+                          user['avatar'] ??
+                          '';
+                      final avatar = _ensureFullUrl(avatarRaw.toString());
+                      final targetId =
+                          (user['_id'] ?? user['id'] ?? user['userId'] ?? '')
+                              .toString();
+                      final currentUserId =
+                          Get.find<AuthController>().userId.value;
+                      final bool isMe =
+                          currentUserId.isNotEmpty &&
+                          targetId.isNotEmpty &&
+                          targetId == currentUserId;
+
+                      final bool explicitFollowing =
+                          (rawItem is Map &&
+                              (rawItem['is_following'] == true ||
+                                  rawItem['following'] == true ||
+                                  rawItem['isFollowing'] == true ||
+                                  rawItem['is_followed_by_me'] == true ||
+                                  rawItem['isFollowedByMe'] == true ||
+                                  rawItem['viewer_is_following'] == true ||
+                                  rawItem['viewerIsFollowing'] == true)) ||
+                          (user is Map &&
+                              (user['is_following'] == true ||
+                                  user['following'] == true ||
+                                  user['isFollowing'] == true ||
+                                  user['is_followed_by_me'] == true ||
+                                  user['isFollowedByMe'] == true ||
+                                  user['viewer_is_following'] == true ||
+                                  user['viewerIsFollowing'] == true));
+
+                      final bool explicitUnfollowed =
+                          (rawItem is Map &&
+                              (rawItem['is_following'] == false ||
+                                  rawItem['following'] == false ||
+                                  rawItem['isFollowing'] == false)) ||
+                          (user is Map &&
+                              (user['is_following'] == false ||
+                                  user['following'] == false ||
+                                  user['isFollowing'] == false));
+
+                      bool isCurrentlyFollowing = false;
+                      if (_unfollowedUserIds.contains(targetId)) {
+                        isCurrentlyFollowing = false;
+                      } else if (_followingUserIds.contains(targetId)) {
+                        isCurrentlyFollowing = true;
+                      } else if (explicitUnfollowed) {
+                        isCurrentlyFollowing = false;
+                      } else if (explicitFollowing) {
+                        isCurrentlyFollowing = true;
+                      } else if (widget.userId == currentUserId &&
+                          !widget.isFollowers) {
+                        isCurrentlyFollowing = true;
+                      }
+
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {
+                            if (targetId.isNotEmpty) {
+                              Navigator.pop(context);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      ProfileScreen(userId: targetId),
+                                ),
+                              );
+                            }
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
+                              leading: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      const Color(
+                                        0xff00F5A0,
+                                      ).withValues(alpha: 0.6),
+                                      const Color(
+                                        0xff00D2FF,
+                                      ).withValues(alpha: 0.6),
+                                    ],
+                                  ),
+                                ),
+                                child: CircleAvatar(
+                                  radius: 22,
+                                  backgroundColor: isDark
+                                      ? const Color(0xff1E1E1E)
+                                      : Colors.grey.shade200,
+                                  backgroundImage: avatar.isNotEmpty
+                                      ? NetworkImage(avatar)
+                                      : null,
+                                  child: avatar.isEmpty
+                                      ? Icon(
+                                          Icons.person,
+                                          color: isDark
+                                              ? Colors.white54
+                                              : Colors.grey.shade600,
+                                          size: 20,
+                                        )
+                                      : null,
+                                ),
+                              ),
+                              title: Text(
+                                name,
+                                style: TextStyle(
+                                  color: isDark ? Colors.white : Colors.black87,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14.5,
+                                ),
+                              ),
+                              subtitle: Text(
+                                "@$handle",
+                                style: TextStyle(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.45)
+                                      : Colors.grey.shade600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              trailing: isMe
+                                  ? null
+                                  : GestureDetector(
+                                      onTap: () {
+                                        if (targetId.isNotEmpty) {
+                                          _toggleFollow(targetId, index);
+                                        }
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          gradient: isCurrentlyFollowing
+                                              ? null
+                                              : const LinearGradient(
+                                                  colors: [
+                                                    Color(0xff00F5A0),
+                                                    Color(0xff00D2FF),
+                                                  ],
+                                                ),
+                                          color: isCurrentlyFollowing
+                                              ? (isDark
+                                                    ? Colors.white.withValues(
+                                                        alpha: 0.06,
+                                                      )
+                                                    : Colors.grey.shade200)
+                                              : null,
+                                          border: isCurrentlyFollowing
+                                              ? Border.all(
+                                                  color: isDark
+                                                      ? Colors.white.withValues(
+                                                          alpha: 0.15,
+                                                        )
+                                                      : Colors.grey.shade300,
+                                                )
+                                              : null,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          isCurrentlyFollowing
+                                              ? "Following"
+                                              : "Follow",
+                                          style: TextStyle(
+                                            color: isCurrentlyFollowing
+                                                ? (isDark
+                                                      ? Colors.white.withValues(
+                                                          alpha: 0.8,
+                                                        )
+                                                      : Colors.black87)
+                                                : Colors.black,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
         ],
       ),

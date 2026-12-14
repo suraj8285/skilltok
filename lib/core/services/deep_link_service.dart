@@ -11,7 +11,8 @@ import '../controllers/auth_controller.dart';
 import '../../screens/mainapp/video_reel_screen.dart';
 
 // Global variable to hold deep link video until HomeScreen is ready
-final Rx<Map<String, dynamic>?> pendingDeepLinkVideo = Rx<Map<String, dynamic>?>(null);
+final Rx<Map<String, dynamic>?> pendingDeepLinkVideo =
+    Rx<Map<String, dynamic>?>(null);
 
 // Global variable to hold deep link profile user ID until HomeScreen is ready
 final Rx<String?> pendingDeepLinkProfile = Rx<String?>(null);
@@ -30,7 +31,9 @@ class DeepLinkService extends GetxService {
     if (_lastPushedPath == path &&
         _lastPushedTime != null &&
         now.difference(_lastPushedTime!) < const Duration(seconds: 2)) {
-      print("DeepLinkService: Blocked duplicate navigation to $path within cooldown.");
+      print(
+        "DeepLinkService: Blocked duplicate navigation to $path within cooldown.",
+      );
       return true;
     }
     _lastPushedPath = path;
@@ -40,7 +43,7 @@ class DeepLinkService extends GetxService {
 
   Future<DeepLinkService> init() async {
     _appLinks = AppLinks();
-    
+
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
@@ -78,14 +81,16 @@ class DeepLinkService extends GetxService {
         id = uri.pathSegments[1];
       }
     } else {
-      final validHost = uri.host == 'api.skilltok.social' || uri.host == 'skilltok.social';
+      final validHost =
+          uri.host == 'api.skilltok.social' || uri.host == 'skilltok.social';
       if (!validHost || uri.pathSegments.isEmpty) {
         print("DeepLinkService: Invalid uri host/segments - skipped");
         return;
       }
 
       int startIndex = 0;
-      if (uri.pathSegments.isNotEmpty && uri.pathSegments.first.toLowerCase() == 'v2') {
+      if (uri.pathSegments.isNotEmpty &&
+          uri.pathSegments.first.toLowerCase() == 'v2') {
         startIndex = 1;
       }
 
@@ -109,15 +114,15 @@ class DeepLinkService extends GetxService {
     }
 
     print("DeepLinkService: Parsed id: $id of type: $type");
-    
+
     if (_lastHandledId == id) {
       print("DeepLinkService: id $id matches _lastHandledId - skipped");
       return;
     }
-    
+
     _lastHandledId = id;
     Future.delayed(const Duration(seconds: 3), () {
-      _lastHandledId = ''; 
+      _lastHandledId = '';
     });
 
     if (type == 'video') {
@@ -132,12 +137,13 @@ class DeepLinkService extends GetxService {
     if (_shouldBlockDuplicate('/profile/$userId')) {
       return;
     }
-    
+
     final auth = Get.find<AuthController>();
     final isLoggedIn = auth.isLoggedIn;
     final currentRoute = Get.currentRoute;
-    
-    final isCold = _isColdStart ||
+
+    final isCold =
+        _isColdStart ||
         currentRoute == '/splash' ||
         currentRoute == '/' ||
         currentRoute == '' ||
@@ -146,10 +152,14 @@ class DeepLinkService extends GetxService {
         Get.context == null;
 
     if (!isLoggedIn || isCold) {
-      print("DeepLinkService: Deferring routing (isLoggedIn: $isLoggedIn, isCold: $isCold) by setting pendingDeepLinkProfile");
+      print(
+        "DeepLinkService: Deferring routing (isLoggedIn: $isLoggedIn, isCold: $isCold) by setting pendingDeepLinkProfile",
+      );
       pendingDeepLinkProfile.value = userId;
     } else {
-      print("DeepLinkService: Warm start profile deep link detected. Letting GetX handle it natively.");
+      print(
+        "DeepLinkService: Warm start profile deep link detected. Letting GetX handle it natively.",
+      );
       // Do nothing here! GetX's platform routing handles it natively on warm start.
     }
   }
@@ -168,7 +178,7 @@ class DeepLinkService extends GetxService {
         token = prefs.getString('token') ?? '';
       }
       print("DeepLinkService: Token fetched (empty: ${token.isEmpty})");
-      
+
       final res = await http.get(
         Uri.parse(ApiConstants.videoById(videoId)),
         headers: {
@@ -180,17 +190,24 @@ class DeepLinkService extends GetxService {
       print("DeepLinkService: API get response code: ${res.statusCode}");
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        final videoMap = Map<String, dynamic>.from((data['video'] ?? data) as Map);
-        
+        final videoMap = Map<String, dynamic>.from(
+          (data['video'] ?? data) as Map,
+        );
+
         final currentRoute = Get.currentRoute;
-        print("DeepLinkService: Successfully fetched video, currentRoute: $currentRoute, _isColdStart: $_isColdStart");
-        
+        print(
+          "DeepLinkService: Successfully fetched video, currentRoute: $currentRoute, _isColdStart: $_isColdStart",
+        );
+
         // Prevent duplicate pushes if already showing a VideoReelScreen
-        if (currentRoute.contains('VideoReel') || currentRoute.contains('video-reel')) {
-          print("DeepLinkService: Already on VideoReelScreen, skipping duplicate push");
+        if (currentRoute.contains('VideoReel') ||
+            currentRoute.contains('video-reel')) {
+          print(
+            "DeepLinkService: Already on VideoReelScreen, skipping duplicate push",
+          );
           return;
         }
-        
+
         // If we are on Splash screen, starting up, or during a cold start, let the active screen handle it
         if (_isColdStart ||
             currentRoute == '/splash' ||
@@ -199,23 +216,31 @@ class DeepLinkService extends GetxService {
             currentRoute == '/AuthGate' ||
             currentRoute.startsWith('/AuthGate') ||
             Get.context == null) {
-          print("DeepLinkService: Deferring routing by setting pendingDeepLinkVideo");
+          print(
+            "DeepLinkService: Deferring routing by setting pendingDeepLinkVideo",
+          );
           pendingDeepLinkVideo.value = videoMap;
         } else {
           print("DeepLinkService: Pushing VideoReelScreen immediately");
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            Get.to(() => VideoReelScreen(
-              videos: [videoMap],
-              initialIndex: 0,
-            ), preventDuplicates: false);
+            Get.to(
+              () => VideoReelScreen(videos: [videoMap], initialIndex: 0),
+              preventDuplicates: false,
+            );
           });
         }
       } else {
-        debugPrint("DeepLinkService: Video not found or unavailable. Status: ${res.statusCode}");
-        if (Get.currentRoute != '/splash' && Get.currentRoute != '/notfound' && Get.currentRoute != '' && Get.context != null && Get.overlayContext != null) {
+        debugPrint(
+          "DeepLinkService: Video not found or unavailable. Status: ${res.statusCode}",
+        );
+        if (Get.currentRoute != '/splash' &&
+            Get.currentRoute != '/notfound' &&
+            Get.currentRoute != '' &&
+            Get.context != null &&
+            Get.overlayContext != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             Get.snackbar(
-              'Error', 
+              'Error',
               'Video not found or unavailable.',
               snackPosition: SnackPosition.BOTTOM,
               backgroundColor: Colors.redAccent,
@@ -226,10 +251,14 @@ class DeepLinkService extends GetxService {
       }
     } catch (e) {
       debugPrint("DeepLinkService: Failed to load video: $e");
-      if (Get.currentRoute != '/splash' && Get.currentRoute != '/notfound' && Get.currentRoute != '' && Get.context != null && Get.overlayContext != null) {
+      if (Get.currentRoute != '/splash' &&
+          Get.currentRoute != '/notfound' &&
+          Get.currentRoute != '' &&
+          Get.context != null &&
+          Get.overlayContext != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Get.snackbar(
-            'Error', 
+            'Error',
             'Failed to load video.',
             snackPosition: SnackPosition.BOTTOM,
           );

@@ -27,29 +27,22 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
 
-  http.runWithClient(
-    () async {
-      HttpOverrides.global = MyHttpOverrides();
+  http.runWithClient(() async {
+    HttpOverrides.global = MyHttpOverrides();
 
-      try {
-        if (Firebase.apps.isEmpty) {
-          await Firebase.initializeApp(
-            options: DefaultFirebaseOptions.currentPlatform,
-          );
-        }
-        await NotificationService().initialize();
-      } catch (e) {
-        debugPrint('Firebase/Notification initialization error: $e');
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
       }
+      await NotificationService().initialize();
+    } catch (e) {
+      debugPrint('Firebase/Notification initialization error: $e');
+    }
 
-      runApp(
-        const ProviderScope(
-          child: MyApp(),
-        ),
-      );
-    },
-    () => LoggingHttpClient(),
-  );
+    runApp(const ProviderScope(child: MyApp()));
+  }, () => LoggingHttpClient());
 }
 
 class MyApp extends StatelessWidget {

@@ -15,10 +15,7 @@ class TextEditorResult {
 class TextEditor extends StatefulWidget {
   final TextOverlayItem item;
 
-  const TextEditor({
-    super.key,
-    required this.item,
-  });
+  const TextEditor({super.key, required this.item});
 
   static Future<TextEditorResult?> open(
     BuildContext context,
@@ -105,7 +102,8 @@ class _TextEditorState extends State<TextEditor> {
     setState(() {
       _selectedBgMode = (_selectedBgMode + 1) % 4;
       if (_selectedBgMode == 1) {
-        if (_selectedBgColor == Colors.black && _selectedTextColor == Colors.black) {
+        if (_selectedBgColor == Colors.black &&
+            _selectedTextColor == Colors.black) {
           _selectedBgColor = const Color(0xFFFFD700);
           _selectedTextColor = Colors.black;
         }
@@ -138,7 +136,10 @@ class _TextEditorState extends State<TextEditor> {
         alignment: _selectedAlignment,
         bgMode: _selectedBgMode,
       );
-      Navigator.pop(context, TextEditorResult(TextEditorAction.updated, updatedItem));
+      Navigator.pop(
+        context,
+        TextEditorResult(TextEditorAction.updated, updatedItem),
+      );
     } else {
       Navigator.pop(context, TextEditorResult(TextEditorAction.deleted, null));
     }
@@ -169,7 +170,10 @@ class _TextEditorState extends State<TextEditor> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: bgDecoration,
                   child: TextField(
                     controller: _textController,
@@ -196,15 +200,26 @@ class _TextEditorState extends State<TextEditor> {
               bottom: 120,
               child: Column(
                 children: [
-                  const Text('A', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'A',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   Expanded(
                     child: RotatedBox(
                       quarterTurns: 3,
                       child: SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: 3,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
-                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 8,
+                          ),
+                          overlayShape: const RoundSliderOverlayShape(
+                            overlayRadius: 14,
+                          ),
                           activeTrackColor: Colors.white,
                           inactiveTrackColor: Colors.white30,
                           thumbColor: AppColors.accent,
@@ -220,7 +235,10 @@ class _TextEditorState extends State<TextEditor> {
                       ),
                     ),
                   ),
-                  const Text('A', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                  const Text(
+                    'A',
+                    style: TextStyle(color: Colors.white38, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -234,16 +252,29 @@ class _TextEditorState extends State<TextEditor> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                     onPressed: () {
                       _focusNode.unfocus();
-                      Navigator.pop(context, TextEditorResult(TextEditorAction.cancelled, widget.item));
+                      Navigator.pop(
+                        context,
+                        TextEditorResult(
+                          TextEditorAction.cancelled,
+                          widget.item,
+                        ),
+                      );
                     },
                   ),
                   GestureDetector(
                     onTap: _saveAndClose,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.accent,
                         borderRadius: BorderRadius.circular(20),
@@ -291,16 +322,21 @@ class _TextEditorState extends State<TextEditor> {
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: _editorColors.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 10),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 10),
                           itemBuilder: (_, index) {
                             final color = _editorColors[index];
-                            final isSel = _selectedBgMode == 1 ? _selectedBgColor == color : _selectedTextColor == color;
+                            final isSel = _selectedBgMode == 1
+                                ? _selectedBgColor == color
+                                : _selectedTextColor == color;
                             return GestureDetector(
                               onTap: () {
                                 setState(() {
                                   if (_selectedBgMode == 1) {
                                     _selectedBgColor = color;
-                                    _selectedTextColor = color == Colors.white ? Colors.black : Colors.white;
+                                    _selectedTextColor = color == Colors.white
+                                        ? Colors.black
+                                        : Colors.white;
                                   } else {
                                     _selectedTextColor = color;
                                   }
@@ -313,7 +349,9 @@ class _TextEditorState extends State<TextEditor> {
                                   color: color,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: isSel ? AppColors.accent : Colors.white30,
+                                    color: isSel
+                                        ? AppColors.accent
+                                        : Colors.white30,
                                     width: isSel ? 3.0 : 1.5,
                                   ),
                                 ),
@@ -339,10 +377,17 @@ class _TextEditorState extends State<TextEditor> {
                                 setState(() => _selectedFontStyle = style);
                               },
                               child: Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 4),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: isSel ? AppColors.accent : Colors.white12,
+                                  color: isSel
+                                      ? AppColors.accent
+                                      : Colors.white12,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Text(
@@ -368,7 +413,9 @@ class _TextEditorState extends State<TextEditor> {
                         // Keyboard Toggle
                         IconButton(
                           icon: Icon(
-                            _focusNode.hasFocus ? Icons.keyboard_hide_outlined : Icons.keyboard_outlined,
+                            _focusNode.hasFocus
+                                ? Icons.keyboard_hide_outlined
+                                : Icons.keyboard_outlined,
                             color: Colors.white,
                             size: 24,
                           ),
@@ -390,15 +437,22 @@ class _TextEditorState extends State<TextEditor> {
                             });
                           },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              color: _showFontPicker ? AppColors.accent : Colors.white12,
+                              color: _showFontPicker
+                                  ? AppColors.accent
+                                  : Colors.white12,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               'Aa',
                               style: TextStyle(
-                                color: _showFontPicker ? Colors.black : Colors.white,
+                                color: _showFontPicker
+                                    ? Colors.black
+                                    : Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                               ),
@@ -410,7 +464,9 @@ class _TextEditorState extends State<TextEditor> {
                         IconButton(
                           icon: Icon(
                             Icons.color_lens_outlined,
-                            color: _showColorPicker ? AppColors.accent : Colors.white,
+                            color: _showColorPicker
+                                ? AppColors.accent
+                                : Colors.white,
                             size: 24,
                           ),
                           onPressed: () {
@@ -425,15 +481,22 @@ class _TextEditorState extends State<TextEditor> {
                         GestureDetector(
                           onTap: _cycleBgMode,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              color: _selectedBgMode > 0 ? Colors.white : Colors.white12,
+                              color: _selectedBgMode > 0
+                                  ? Colors.white
+                                  : Colors.white12,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               'A★',
                               style: TextStyle(
-                                color: _selectedBgMode > 0 ? Colors.black : Colors.white,
+                                color: _selectedBgMode > 0
+                                    ? Colors.black
+                                    : Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
@@ -447,8 +510,8 @@ class _TextEditorState extends State<TextEditor> {
                             _selectedAlignment == TextAlign.center
                                 ? Icons.format_align_center_rounded
                                 : _selectedAlignment == TextAlign.left
-                                    ? Icons.format_align_left_rounded
-                                    : Icons.format_align_right_rounded,
+                                ? Icons.format_align_left_rounded
+                                : Icons.format_align_right_rounded,
                             color: Colors.white,
                             size: 24,
                           ),

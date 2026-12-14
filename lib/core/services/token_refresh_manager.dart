@@ -20,7 +20,9 @@ class TokenRefreshManager {
   /// awaits and returns the result of the ongoing refresh operation.
   Future<String?> refreshToken() async {
     if (_isRefreshing && _refreshFuture != null) {
-      debugPrint('⏳ [TokenRefreshManager] Refresh already in progress. Queuing request...');
+      debugPrint(
+        '⏳ [TokenRefreshManager] Refresh already in progress. Queuing request...',
+      );
       return await _refreshFuture;
     }
 
@@ -42,12 +44,16 @@ class TokenRefreshManager {
       final refreshToken = prefs.getString('refreshToken');
 
       if (refreshToken == null || refreshToken.isEmpty) {
-        debugPrint('❌ [TokenRefreshManager] No refresh token available in SharedPreferences. Logging out.');
+        debugPrint(
+          '❌ [TokenRefreshManager] No refresh token available in SharedPreferences. Logging out.',
+        );
         _performLogout();
         return null;
       }
 
-      debugPrint('⚠️ [TokenRefreshManager] Initiating token refresh via POST ${ApiConstants.refreshToken}...');
+      debugPrint(
+        '⚠️ [TokenRefreshManager] Initiating token refresh via POST ${ApiConstants.refreshToken}...',
+      );
 
       final client = http.Client();
       try {
@@ -59,16 +65,26 @@ class TokenRefreshManager {
 
         if (response.statusCode == 200 && response.body.isNotEmpty) {
           final data = jsonDecode(response.body);
-          final newAccessToken = data['access_token']?.toString() ?? data['token']?.toString() ?? '';
-          final newRefreshToken = data['refresh_token']?.toString() ?? refreshToken;
+          final newAccessToken =
+              data['access_token']?.toString() ??
+              data['token']?.toString() ??
+              '';
+          final newRefreshToken =
+              data['refresh_token']?.toString() ?? refreshToken;
 
           if (newAccessToken.isNotEmpty) {
             final expiresIn = data['expires_in'] ?? '120';
-            debugPrint('🔑 ===================================================');
+            debugPrint(
+              '🔑 ===================================================',
+            );
             debugPrint('✅ [TokenRefreshManager] TOKEN REFRESH SUCCESSFUL!');
             debugPrint('🔑 New Access Token Expiry: ${expiresIn}s');
-            debugPrint('🔑 New Access Token: ${newAccessToken.substring(0, newAccessToken.length > 20 ? 20 : newAccessToken.length)}...');
-            debugPrint('🔑 ===================================================');
+            debugPrint(
+              '🔑 New Access Token: ${newAccessToken.substring(0, newAccessToken.length > 20 ? 20 : newAccessToken.length)}...',
+            );
+            debugPrint(
+              '🔑 ===================================================',
+            );
 
             // Save updated tokens locally
             await prefs.setString('token', newAccessToken);
@@ -84,7 +100,9 @@ class TokenRefreshManager {
           }
         }
 
-        debugPrint('❌ [TokenRefreshManager] Refresh failed with status ${response.statusCode}. Logging out...');
+        debugPrint(
+          '❌ [TokenRefreshManager] Refresh failed with status ${response.statusCode}. Logging out...',
+        );
         _performLogout();
         return null;
       } finally {

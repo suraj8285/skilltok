@@ -18,11 +18,11 @@ import 'text_editor.dart';
 
 class VideoEditor {
   static Future<VideoEditResult?> open(
-      BuildContext context, {
-        required File videoFile,
-        VideoEditResult? initialSettings,
-        bool isVideo = true,
-      }) async {
+    BuildContext context, {
+    required File videoFile,
+    VideoEditResult? initialSettings,
+    bool isVideo = true,
+  }) async {
     return await Navigator.push<VideoEditResult>(
       context,
       MaterialPageRoute(
@@ -52,7 +52,8 @@ class VideoEditorScreen extends StatefulWidget {
   State<VideoEditorScreen> createState() => _VideoEditorState();
 }
 
-class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStateMixin {
+class _VideoEditorState extends State<VideoEditorScreen>
+    with TickerProviderStateMixin {
   late VideoPlayerController _videoPlayerController;
 
   // Audio focus fight rokne ke liye interruption handling OFF
@@ -122,7 +123,8 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
   double _baseRotation = 0.0;
 
   // Active Tool Panel
-  int _activePanelIndex = -1; // 0: Filter, 1: Adjust, 2: Speed, 3: Trim, 4: Text, 5: Sticker, 6: Audio, 7: Ratio, 8: Crop
+  int _activePanelIndex =
+      -1; // 0: Filter, 1: Adjust, 2: Speed, 3: Trim, 4: Text, 5: Sticker, 6: Audio, 7: Ratio, 8: Crop
 
   // Timeline Thumbnails
   List<Uint8List> _timelineThumbnails = [];
@@ -358,7 +360,9 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Please allow Microphone permission in phone Settings to record voiceover.'),
+              content: Text(
+                'Please allow Microphone permission in phone Settings to record voiceover.',
+              ),
               backgroundColor: Colors.redAccent,
             ),
           );
@@ -367,7 +371,8 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
       }
 
       final tempDir = await getTemporaryDirectory();
-      final path = '${tempDir.path}/voiceover_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final path =
+          '${tempDir.path}/voiceover_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
       // Recording ke time baaki sab audio band
       await _musicPlayer.pause();
@@ -412,7 +417,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
       if (mounted) {
         setState(() => _isRecordingVoiceover = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Recording error: $e'), backgroundColor: Colors.redAccent),
+          SnackBar(
+            content: Text('Recording error: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     }
@@ -546,7 +554,9 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
     );
 
     final res = await TextEditor.open(context, newItem);
-    if (res != null && res.action == TextEditorAction.updated && res.item != null) {
+    if (res != null &&
+        res.action == TextEditorAction.updated &&
+        res.item != null) {
       setState(() {
         _textOverlays.add(res.item!);
       });
@@ -633,7 +643,8 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
       final size = _videoPlayerController.value.size;
       if (size.width == 0 || size.height == 0) return 9 / 16;
 
-      final bool isRotated90Or270 = _rotationAngle == 90 || _rotationAngle == 270;
+      final bool isRotated90Or270 =
+          _rotationAngle == 90 || _rotationAngle == 270;
       final w = isRotated90Or270 ? size.height : size.width;
       final h = isRotated90Or270 ? size.width : size.height;
       return w / h;
@@ -646,11 +657,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
     Widget player;
     if (widget.isVideo) {
       if (!_videoPlayerController.value.isInitialized) {
-        return const Center(child: CircularProgressIndicator(color: AppColors.accent));
+        return const Center(
+          child: CircularProgressIndicator(color: AppColors.accent),
+        );
       }
 
       final rawSize = _videoPlayerController.value.size;
-      final bool isRotated90Or270 = _rotationAngle == 90 || _rotationAngle == 270;
+      final bool isRotated90Or270 =
+          _rotationAngle == 90 || _rotationAngle == 270;
       final w = isRotated90Or270 ? rawSize.height : rawSize.width;
       final h = isRotated90Or270 ? rawSize.width : rawSize.height;
 
@@ -663,10 +677,7 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
         ),
       );
     } else {
-      player = Image.file(
-        File(widget.videoPath),
-        fit: BoxFit.cover,
-      );
+      player = Image.file(File(widget.videoPath), fit: BoxFit.cover);
     }
 
     if (_isFlipped || _rotationAngle != 0) {
@@ -674,7 +685,9 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
         alignment: Alignment.center,
         transform: Matrix4.identity()
           ..rotateZ(_rotationAngle * 3.1415926535 / 180)
-          ..multiply(Matrix4.diagonal3Values(_isFlipped ? -1.0 : 1.0, 1.0, 1.0)),
+          ..multiply(
+            Matrix4.diagonal3Values(_isFlipped ? -1.0 : 1.0, 1.0, 1.0),
+          ),
         child: player,
       );
     }
@@ -720,12 +733,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
   }
 
   Widget _buildTextOverlayWidget(TextOverlayItem item) {
-    final currentPosSec = (widget.isVideo && _videoPlayerController.value.isInitialized)
+    final currentPosSec =
+        (widget.isVideo && _videoPlayerController.value.isInitialized)
         ? _videoPlayerController.value.position.inMilliseconds / 1000.0
         : 0.0;
 
     final isPanelActive = _activePanelIndex == 4 || _activePanelIndex == 9;
-    final isVisible = !widget.isVideo ||
+    final isVisible =
+        !widget.isVideo ||
         isPanelActive ||
         _isDraggingText ||
         (currentPosSec >= item.startTime && currentPosSec <= item.endTime);
@@ -765,8 +780,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
             setState(() {
               if (details.pointerCount == 1) {
                 final Size screenSize = MediaQuery.of(context).size;
-                final newDx = (item.position.dx + details.focalPointDelta.dx / screenSize.width).clamp(0.05, 0.95);
-                final newDy = (item.position.dy + details.focalPointDelta.dy / screenSize.height).clamp(0.05, 0.95);
+                final newDx =
+                    (item.position.dx +
+                            details.focalPointDelta.dx / screenSize.width)
+                        .clamp(0.05, 0.95);
+                final newDy =
+                    (item.position.dy +
+                            details.focalPointDelta.dy / screenSize.height)
+                        .clamp(0.05, 0.95);
                 item.position = Offset(newDx, newDy);
 
                 _isOverTrashBin = newDy > 0.78 && newDx > 0.35 && newDx < 0.65;
@@ -812,12 +833,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
   }
 
   Widget _buildStickerOverlayWidget(StickerOverlayItem item) {
-    final currentPosSec = (widget.isVideo && _videoPlayerController.value.isInitialized)
+    final currentPosSec =
+        (widget.isVideo && _videoPlayerController.value.isInitialized)
         ? _videoPlayerController.value.position.inMilliseconds / 1000.0
         : 0.0;
 
     final isPanelActive = _activePanelIndex == 5 || _activePanelIndex == 9;
-    final isVisible = !widget.isVideo ||
+    final isVisible =
+        !widget.isVideo ||
         isPanelActive ||
         _isDraggingText ||
         (currentPosSec >= item.startTime && currentPosSec <= item.endTime);
@@ -843,8 +866,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
             setState(() {
               if (details.pointerCount == 1) {
                 final Size screenSize = MediaQuery.of(context).size;
-                final newDx = (item.position.dx + details.focalPointDelta.dx / screenSize.width).clamp(0.05, 0.95);
-                final newDy = (item.position.dy + details.focalPointDelta.dy / screenSize.height).clamp(0.05, 0.95);
+                final newDx =
+                    (item.position.dx +
+                            details.focalPointDelta.dx / screenSize.width)
+                        .clamp(0.05, 0.95);
+                final newDy =
+                    (item.position.dy +
+                            details.focalPointDelta.dy / screenSize.height)
+                        .clamp(0.05, 0.95);
                 item.position = Offset(newDx, newDy);
 
                 _isOverTrashBin = newDy > 0.78 && newDx > 0.35 && newDx < 0.65;
@@ -900,7 +929,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
           decoration: BoxDecoration(
             color: _isOverTrashBin ? Colors.redAccent : Colors.black54,
             shape: BoxShape.circle,
-            border: Border.all(color: _isOverTrashBin ? Colors.white : Colors.white38, width: 2),
+            border: Border.all(
+              color: _isOverTrashBin ? Colors.white : Colors.white38,
+              width: 2,
+            ),
           ),
           child: Icon(
             Icons.delete_outline_rounded,
@@ -973,15 +1005,59 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                   children: [
                     Column(
                       children: [
-                        Expanded(child: Container(decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white30, width: 0.8))))),
-                        Expanded(child: Container(decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Colors.white30, width: 0.8))))),
+                        Expanded(
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: Colors.white30,
+                                  width: 0.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: Colors.white30,
+                                  width: 0.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         const Expanded(child: SizedBox.expand()),
                       ],
                     ),
                     Row(
                       children: [
-                        Expanded(child: Container(decoration: const BoxDecoration(border: Border(right: BorderSide(color: Colors.white30, width: 0.8))))),
-                        Expanded(child: Container(decoration: const BoxDecoration(border: Border(right: BorderSide(color: Colors.white30, width: 0.8))))),
+                        Expanded(
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                right: BorderSide(
+                                  color: Colors.white30,
+                                  width: 0.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                right: BorderSide(
+                                  color: Colors.white30,
+                                  width: 0.8,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         const Expanded(child: SizedBox.expand()),
                       ],
                     ),
@@ -1000,7 +1076,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragUpdate: (details) {
                   setState(() {
-                    _cropLeft = (_cropLeft + details.delta.dx / w).clamp(0.0, 0.45);
+                    _cropLeft = (_cropLeft + details.delta.dx / w).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Center(
@@ -1026,7 +1105,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragUpdate: (details) {
                   setState(() {
-                    _cropRight = (_cropRight - details.delta.dx / w).clamp(0.0, 0.45);
+                    _cropRight = (_cropRight - details.delta.dx / w).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Center(
@@ -1052,7 +1134,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onVerticalDragUpdate: (details) {
                   setState(() {
-                    _cropTop = (_cropTop + details.delta.dy / h).clamp(0.0, 0.45);
+                    _cropTop = (_cropTop + details.delta.dy / h).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Center(
@@ -1078,7 +1163,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onVerticalDragUpdate: (details) {
                   setState(() {
-                    _cropBottom = (_cropBottom - details.delta.dy / h).clamp(0.0, 0.45);
+                    _cropBottom = (_cropBottom - details.delta.dy / h).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Center(
@@ -1104,8 +1192,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onPanUpdate: (details) {
                   setState(() {
-                    _cropLeft = (_cropLeft + details.delta.dx / w).clamp(0.0, 0.45);
-                    _cropTop = (_cropTop + details.delta.dy / h).clamp(0.0, 0.45);
+                    _cropLeft = (_cropLeft + details.delta.dx / w).clamp(
+                      0.0,
+                      0.45,
+                    );
+                    _cropTop = (_cropTop + details.delta.dy / h).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Container(
@@ -1125,8 +1219,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onPanUpdate: (details) {
                   setState(() {
-                    _cropRight = (_cropRight - details.delta.dx / w).clamp(0.0, 0.45);
-                    _cropTop = (_cropTop + details.delta.dy / h).clamp(0.0, 0.45);
+                    _cropRight = (_cropRight - details.delta.dx / w).clamp(
+                      0.0,
+                      0.45,
+                    );
+                    _cropTop = (_cropTop + details.delta.dy / h).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Container(
@@ -1146,8 +1246,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onPanUpdate: (details) {
                   setState(() {
-                    _cropLeft = (_cropLeft + details.delta.dx / w).clamp(0.0, 0.45);
-                    _cropBottom = (_cropBottom - details.delta.dy / h).clamp(0.0, 0.45);
+                    _cropLeft = (_cropLeft + details.delta.dx / w).clamp(
+                      0.0,
+                      0.45,
+                    );
+                    _cropBottom = (_cropBottom - details.delta.dy / h).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Container(
@@ -1167,8 +1273,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 behavior: HitTestBehavior.opaque,
                 onPanUpdate: (details) {
                   setState(() {
-                    _cropRight = (_cropRight - details.delta.dx / w).clamp(0.0, 0.45);
-                    _cropBottom = (_cropBottom - details.delta.dy / h).clamp(0.0, 0.45);
+                    _cropRight = (_cropRight - details.delta.dx / w).clamp(
+                      0.0,
+                      0.45,
+                    );
+                    _cropBottom = (_cropBottom - details.delta.dy / h).clamp(
+                      0.0,
+                      0.45,
+                    );
                   });
                 },
                 child: Container(
@@ -1230,8 +1342,12 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                               child: _buildInteractiveVideoCropOverlay(),
                             ),
                           ),
-                        ..._textOverlays.map((item) => _buildTextOverlayWidget(item)),
-                        ..._stickerOverlays.map((item) => _buildStickerOverlayWidget(item)),
+                        ..._textOverlays.map(
+                          (item) => _buildTextOverlayWidget(item),
+                        ),
+                        ..._stickerOverlays.map(
+                          (item) => _buildStickerOverlayWidget(item),
+                        ),
                         if (widget.isVideo && !_isPlaying)
                           Container(
                             width: 64,
@@ -1239,9 +1355,16 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.55),
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white30, width: 1.5),
+                              border: Border.all(
+                                color: Colors.white30,
+                                width: 1.5,
+                              ),
                             ),
-                            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 38),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 38,
+                            ),
                           ),
                       ],
                     ),
@@ -1258,7 +1381,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
               left: 0,
               right: 0,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -1275,7 +1401,11 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                     Row(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
                           onPressed: () => Navigator.pop(context),
                         ),
                         if (widget.isVideo)
@@ -1289,11 +1419,15 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                                   : Colors.white,
                               size: 24,
                             ),
-                            tooltip: _isMuted ? 'Unmute Recorded Voice' : 'Mute Recorded Voice',
+                            tooltip: _isMuted
+                                ? 'Unmute Recorded Voice'
+                                : 'Mute Recorded Voice',
                             onPressed: () {
                               setState(() {
                                 _isMuted = !_isMuted;
-                                _videoPlayerController.setVolume(_isMuted ? 0.0 : _originalVolume);
+                                _videoPlayerController.setVolume(
+                                  _isMuted ? 0.0 : _originalVolume,
+                                );
                               });
                             },
                           ),
@@ -1306,23 +1440,37 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                           child: GestureDetector(
                             onTap: _openMusicPicker,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: AppColors.accent, width: 1.2),
+                                border: Border.all(
+                                  color: AppColors.accent,
+                                  width: 1.2,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.music_note_rounded, color: AppColors.accent, size: 14),
+                                  const Icon(
+                                    Icons.music_note_rounded,
+                                    color: AppColors.accent,
+                                    size: 14,
+                                  ),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       _selectedMusic!.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1335,11 +1483,22 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.accent,
                         foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 8,
+                        ),
                       ),
                       onPressed: _onDonePressed,
-                      child: const Text('Next', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      child: const Text(
+                        'Next',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -1375,9 +1534,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                           height: _activePanelIndex == 6 ? 285.0 : 135.0,
                           margin: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF141522).withValues(alpha: 0.95),
+                            color: const Color(
+                              0xFF141522,
+                            ).withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white12, width: 1.2),
+                            border: Border.all(
+                              color: Colors.white12,
+                              width: 1.2,
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.4),
@@ -1389,9 +1553,15 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                           child: Column(
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(left: 16, right: 12, top: 6, bottom: 2),
+                                padding: const EdgeInsets.only(
+                                  left: 16,
+                                  right: 12,
+                                  top: 6,
+                                  bottom: 2,
+                                ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       _getPanelTitle(_activePanelIndex),
@@ -1405,8 +1575,14 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                                     IconButton(
                                       constraints: const BoxConstraints(),
                                       padding: const EdgeInsets.all(4),
-                                      icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
-                                      onPressed: () => setState(() => _activePanelIndex = -1),
+                                      icon: const Icon(
+                                        Icons.close_rounded,
+                                        color: Colors.white70,
+                                        size: 20,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _activePanelIndex = -1,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1421,15 +1597,47 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(
                           children: [
-                            _buildToolButton(0, Icons.filter_vintage_rounded, 'Filters'),
+                            _buildToolButton(
+                              0,
+                              Icons.filter_vintage_rounded,
+                              'Filters',
+                            ),
                             _buildToolButton(1, Icons.tune_rounded, 'Adjust'),
-                            if (widget.isVideo) _buildToolButton(2, Icons.speed_rounded, 'Speed'),
-                            if (widget.isVideo) _buildToolButton(3, Icons.content_cut_rounded, 'Trim'),
-                            _buildToolButton(4, Icons.text_fields_rounded, 'Text'),
-                            _buildToolButton(5, Icons.emoji_emotions_rounded, 'Stickers'),
-                            if (widget.isVideo) _buildToolButton(9, Icons.timer_outlined, 'Timing'),
-                            if (widget.isVideo) _buildToolButton(6, Icons.music_note_rounded, 'Audio'),
-                            _buildToolButton(7, Icons.aspect_ratio_rounded, 'Ratio'),
+                            if (widget.isVideo)
+                              _buildToolButton(2, Icons.speed_rounded, 'Speed'),
+                            if (widget.isVideo)
+                              _buildToolButton(
+                                3,
+                                Icons.content_cut_rounded,
+                                'Trim',
+                              ),
+                            _buildToolButton(
+                              4,
+                              Icons.text_fields_rounded,
+                              'Text',
+                            ),
+                            _buildToolButton(
+                              5,
+                              Icons.emoji_emotions_rounded,
+                              'Stickers',
+                            ),
+                            if (widget.isVideo)
+                              _buildToolButton(
+                                9,
+                                Icons.timer_outlined,
+                                'Timing',
+                              ),
+                            if (widget.isVideo)
+                              _buildToolButton(
+                                6,
+                                Icons.music_note_rounded,
+                                'Audio',
+                              ),
+                            _buildToolButton(
+                              7,
+                              Icons.aspect_ratio_rounded,
+                              'Ratio',
+                            ),
                             _buildToolButton(8, Icons.crop_rounded, 'Crop'),
                           ],
                         ),
@@ -1448,17 +1656,28 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
 
   String _getPanelTitle(int index) {
     switch (index) {
-      case 0: return 'Filters';
-      case 1: return 'Adjustments';
-      case 2: return 'Playback Speed';
-      case 3: return 'Trim Video';
-      case 4: return 'Add Text';
-      case 5: return 'Add Sticker';
-      case 6: return 'Audio & Music';
-      case 7: return 'Canvas & Ratio';
-      case 8: return 'Crop Video';
-      case 9: return 'Overlay Timing';
-      default: return '';
+      case 0:
+        return 'Filters';
+      case 1:
+        return 'Adjustments';
+      case 2:
+        return 'Playback Speed';
+      case 3:
+        return 'Trim Video';
+      case 4:
+        return 'Add Text';
+      case 5:
+        return 'Add Sticker';
+      case 6:
+        return 'Audio & Music';
+      case 7:
+        return 'Canvas & Ratio';
+      case 8:
+        return 'Crop Video';
+      case 9:
+        return 'Overlay Timing';
+      default:
+        return '';
     }
   }
 
@@ -1479,7 +1698,11 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: isSel ? AppColors.accent : Colors.white70, size: 22),
+            Icon(
+              icon,
+              color: isSel ? AppColors.accent : Colors.white70,
+              size: 22,
+            ),
             const SizedBox(height: 2),
             Text(
               label,
@@ -1534,7 +1757,9 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
               _trimStart = start;
               _trimEnd = end;
             });
-            _videoPlayerController.seekTo(Duration(milliseconds: (start * 1000).toInt()));
+            _videoPlayerController.seekTo(
+              Duration(milliseconds: (start * 1000).toInt()),
+            );
           },
         );
       case 4:
@@ -1546,10 +1771,15 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Add New Text', style: TextStyle(fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Add New Text',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 onPressed: _addNewTextOverlay,
               ),
               if (_textOverlays.isNotEmpty) ...[
@@ -1558,7 +1788,9 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white30),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   icon: const Icon(Icons.timer_outlined, size: 18),
                   label: const Text('Timing'),
@@ -1573,11 +1805,13 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
           emojisList: const ['🔥', '❤️', '👏', '😂', '✨', '🚀', '💯', '😎'],
           onStickerSelected: (emoji) {
             setState(() {
-              _stickerOverlays.add(StickerOverlayItem(
-                id: 'st_${DateTime.now().millisecondsSinceEpoch}',
-                emoji: emoji,
-                position: const Offset(0.5, 0.5),
-              ));
+              _stickerOverlays.add(
+                StickerOverlayItem(
+                  id: 'st_${DateTime.now().millisecondsSinceEpoch}',
+                  emoji: emoji,
+                  position: const Offset(0.5, 0.5),
+                ),
+              );
             });
           },
         );
@@ -1608,7 +1842,9 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
           onToggleMute: () {
             setState(() {
               _isMuted = !_isMuted;
-              _videoPlayerController.setVolume(_isMuted ? 0.0 : _originalVolume);
+              _videoPlayerController.setVolume(
+                _isMuted ? 0.0 : _originalVolume,
+              );
             });
           },
           onOriginalVolumeChanged: (v) {
@@ -1619,14 +1855,17 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
               } else if (v == 0.0) {
                 _isMuted = true;
               }
-              _videoPlayerController.setVolume(_isMuted ? 0.0 : _originalVolume);
+              _videoPlayerController.setVolume(
+                _isMuted ? 0.0 : _originalVolume,
+              );
             });
           },
           onMusicVolumeChanged: (v) {
             setState(() => _musicVolume = v);
             _musicPlayer.setVolume(v);
           },
-          onMusicStartOffsetChanged: (v) => setState(() => _musicStartOffset = v),
+          onMusicStartOffsetChanged: (v) =>
+              setState(() => _musicStartOffset = v),
           onOpenPicker: _openMusicPicker,
         );
       case 7:
@@ -1634,7 +1873,8 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
           aspectRatioLabel: _aspectRatioLabel,
           isFlipped: _isFlipped,
           onRatioSelected: (r) => setState(() => _aspectRatioLabel = r),
-          onRotate: () => setState(() => _rotationAngle = (_rotationAngle + 90) % 360),
+          onRotate: () =>
+              setState(() => _rotationAngle = (_rotationAngle + 90) % 360),
           onFlip: () => setState(() => _isFlipped = !_isFlipped),
         );
       case 8:
@@ -1665,8 +1905,10 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
           textOverlays: _textOverlays,
           stickerOverlays: _stickerOverlays,
           totalDuration: _totalDuration,
-          onTextOverlaysChanged: (updated) => setState(() => _textOverlays = updated),
-          onStickerOverlaysChanged: (updated) => setState(() => _stickerOverlays = updated),
+          onTextOverlaysChanged: (updated) =>
+              setState(() => _textOverlays = updated),
+          onStickerOverlaysChanged: (updated) =>
+              setState(() => _stickerOverlays = updated),
         );
       default:
         return const SizedBox.shrink();

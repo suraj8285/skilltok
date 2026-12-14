@@ -32,6 +32,7 @@ class StorySegmentRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant StorySegmentRingPainter oldDelegate) {
-    return oldDelegate.segmentCount != segmentCount || oldDelegate.color != color;
+    return oldDelegate.segmentCount != segmentCount ||
+        oldDelegate.color != color;
   }
 }

@@ -19,7 +19,7 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
   final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   String _selectedCategory = 'General';
-  
+
   File? _pickedImage;
   bool _isUploadingImage = false;
   final _picker = ImagePicker();
@@ -169,8 +169,13 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                         height: 108,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isDark ? Colors.grey.shade900 : Colors.grey.shade200,
-                          border: Border.all(color: const Color(0xff00F5A0), width: 3),
+                          color: isDark
+                              ? Colors.grey.shade900
+                              : Colors.grey.shade200,
+                          border: Border.all(
+                            color: const Color(0xff00F5A0),
+                            width: 3,
+                          ),
                         ),
                         child: _pickedImage != null
                             ? ClipOval(
@@ -183,7 +188,9 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                               )
                             : Icon(
                                 Icons.groups_rounded,
-                                color: isDark ? Colors.white60 : Colors.grey.shade600,
+                                color: isDark
+                                    ? Colors.white60
+                                    : Colors.grey.shade600,
                                 size: 48,
                               ),
                       ),
@@ -196,8 +203,11 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                         child: const CircleAvatar(
                           radius: 18,
                           backgroundColor: Color(0xff00F5A0),
-                          child: Icon(Icons.camera_alt_rounded,
-                              color: Colors.black, size: 18),
+                          child: Icon(
+                            Icons.camera_alt_rounded,
+                            color: Colors.black,
+                            size: 18,
+                          ),
                         ),
                       ),
                     ),
@@ -216,7 +226,8 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                 isDark: isDark,
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) return 'Name is required';
-                  if (v.trim().length < 3) return 'Must be at least 3 characters';
+                  if (v.trim().length < 3)
+                    return 'Must be at least 3 characters';
                   return null;
                 },
               ),
@@ -232,7 +243,8 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                 maxLines: 3,
                 isDark: isDark,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Description is required';
+                  if (v == null || v.trim().isEmpty)
+                    return 'Description is required';
                   return null;
                 },
               ),
@@ -244,9 +256,13 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
+                  border: Border.all(
+                    color: isDark ? Colors.white12 : Colors.grey.shade300,
+                  ),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: Obx(() {
@@ -257,22 +273,52 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                         .toList();
                     final categories = listFromAuth.isNotEmpty
                         ? listFromAuth
-                        : ['General', 'Technology', 'Music', 'Art & Design', 'Gaming', 'Fitness', 'Education', 'Business', 'Food', 'Travel', 'Sports', 'Science', 'Entertainment', 'Lifestyle', 'Other'];
+                        : [
+                            'General',
+                            'Technology',
+                            'Music',
+                            'Art & Design',
+                            'Gaming',
+                            'Fitness',
+                            'Education',
+                            'Business',
+                            'Food',
+                            'Travel',
+                            'Sports',
+                            'Science',
+                            'Entertainment',
+                            'Lifestyle',
+                            'Other',
+                          ];
                     if (!categories.contains(_selectedCategory)) {
                       categories.insert(0, _selectedCategory);
                     }
                     return DropdownButton<String>(
                       value: _selectedCategory,
                       isExpanded: true,
-                      dropdownColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
-                      style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: Colors.grey),
+                      dropdownColor: isDark
+                          ? const Color(0xff1A1A1A)
+                          : Colors.white,
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black87,
+                        fontSize: 15,
+                      ),
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: Colors.grey,
+                      ),
                       items: categories
-                          .map((c) => DropdownMenuItem(
-                                value: c,
-                                child: Text(c, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
-                              ))
+                          .map(
+                            (c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(
+                                c,
+                                style: TextStyle(
+                                  color: isDark ? Colors.white : Colors.black87,
+                                ),
+                              ),
+                            ),
+                          )
                           .toList(),
                       onChanged: (v) => setState(() => _selectedCategory = v!),
                     );
@@ -325,14 +371,14 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
   }
 
   Widget _label(String text, bool isDark) => Text(
-        text,
-        style: TextStyle(
-          color: isDark ? Colors.white70 : Colors.black54,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.3,
-        ),
-      );
+    text,
+    style: TextStyle(
+      color: isDark ? Colors.white70 : Colors.black54,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.3,
+    ),
+  );
 
   Widget _inputField({
     required TextEditingController controller,
@@ -341,41 +387,53 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
     int? maxLength,
     String? Function(String?)? validator,
     required bool isDark,
-  }) =>
-      TextFormField(
-        controller: controller,
-        maxLines: maxLines,
-        maxLength: maxLength,
-        style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
-        validator: validator,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade400, fontSize: 14),
-          counterStyle: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
-          filled: true,
-          fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.grey.shade300),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(color: isDark ? Colors.white12 : Colors.grey.shade300),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xff00F5A0), width: 1.5),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xffFF4C6A)),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xffFF4C6A)),
-          ),
+  }) => TextFormField(
+    controller: controller,
+    maxLines: maxLines,
+    maxLength: maxLength,
+    style: TextStyle(
+      color: isDark ? Colors.white : Colors.black87,
+      fontSize: 15,
+    ),
+    validator: validator,
+    decoration: InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(
+        color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
+        fontSize: 14,
+      ),
+      counterStyle: TextStyle(
+        color: isDark ? Colors.grey : Colors.grey.shade600,
+      ),
+      filled: true,
+      fillColor: isDark
+          ? Colors.white.withValues(alpha: 0.05)
+          : Colors.grey.shade100,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(
+          color: isDark ? Colors.white12 : Colors.grey.shade300,
         ),
-      );
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(
+          color: isDark ? Colors.white12 : Colors.grey.shade300,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xff00F5A0), width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xffFF4C6A)),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xffFF4C6A)),
+      ),
+    ),
+  );
 }

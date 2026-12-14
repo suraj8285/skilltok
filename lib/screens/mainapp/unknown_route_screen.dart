@@ -13,7 +13,9 @@ class _UnknownRouteScreenState extends State<UnknownRouteScreen> {
   @override
   void initState() {
     super.initState();
-    print("UnknownRouteScreen: initState called, Get.currentRoute: ${Get.currentRoute}");
+    print(
+      "UnknownRouteScreen: initState called, Get.currentRoute: ${Get.currentRoute}",
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final canPop = Navigator.canPop(context);
       print("UnknownRouteScreen: canPop is $canPop");
@@ -31,9 +33,7 @@ class _UnknownRouteScreenState extends State<UnknownRouteScreen> {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: Colors.black,
-      body: Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      ),
+      body: Center(child: CircularProgressIndicator(color: Colors.white)),
     );
   }
 }

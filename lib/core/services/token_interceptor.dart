@@ -15,11 +15,14 @@ class TokenInterceptor extends Interceptor {
 
   @override
   Future<void> onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('token');
     final host = options.uri.host.toLowerCase();
-    final isExternal = host.contains('amazonaws.com') ||
+    final isExternal =
+        host.contains('amazonaws.com') ||
         host.contains('cloudfront.net') ||
         host.contains('google.com') ||
         host.contains('googleapis.com');
@@ -36,10 +39,13 @@ class TokenInterceptor extends Interceptor {
 
   @override
   Future<void> onResponse(
-      Response response, ResponseInterceptorHandler handler) async {
+    Response response,
+    ResponseInterceptorHandler handler,
+  ) async {
     final statusCode = response.statusCode;
     final host = response.requestOptions.uri.host.toLowerCase();
-    final isExternal = host.contains('amazonaws.com') ||
+    final isExternal =
+        host.contains('amazonaws.com') ||
         host.contains('cloudfront.net') ||
         host.contains('google.com') ||
         host.contains('googleapis.com');
@@ -63,10 +69,13 @@ class TokenInterceptor extends Interceptor {
 
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final statusCode = err.response?.statusCode;
     final host = err.requestOptions.uri.host.toLowerCase();
-    final isExternal = host.contains('amazonaws.com') ||
+    final isExternal =
+        host.contains('amazonaws.com') ||
         host.contains('cloudfront.net') ||
         host.contains('google.com') ||
         host.contains('googleapis.com');
@@ -90,20 +99,28 @@ class TokenInterceptor extends Interceptor {
   }
 
   Future<Response?> _handleTokenRefreshAndRetry(
-      RequestOptions requestOptions, int? statusCode) async {
+    RequestOptions requestOptions,
+    int? statusCode,
+  ) async {
     if (requestOptions.extra['is_retry'] == true) {
-      debugPrint('⚠️ [TokenInterceptor] Request already retried once (${requestOptions.path}). Skipping second refresh.');
+      debugPrint(
+        '⚠️ [TokenInterceptor] Request already retried once (${requestOptions.path}). Skipping second refresh.',
+      );
       return null;
     }
 
-    debugPrint('⚠️ [TokenInterceptor] $statusCode Auth error detected on ${requestOptions.path}. Delegating token refresh...');
+    debugPrint(
+      '⚠️ [TokenInterceptor] $statusCode Auth error detected on ${requestOptions.path}. Delegating token refresh...',
+    );
 
     final newAccessToken = await TokenRefreshManager().refreshToken();
     if (newAccessToken != null && newAccessToken.isNotEmpty) {
       final opts = requestOptions;
       opts.extra['is_retry'] = true;
       opts.headers['Authorization'] = 'Bearer $newAccessToken';
-      debugPrint('🔄 [TokenInterceptor] Retrying failed request (${opts.path}) with new access token...');
+      debugPrint(
+        '🔄 [TokenInterceptor] Retrying failed request (${opts.path}) with new access token...',
+      );
       try {
         final retriedResponse = await dio.fetch(opts);
         return retriedResponse;
@@ -114,5 +131,4 @@ class TokenInterceptor extends Interceptor {
     }
     return null;
   }
-
-
+}

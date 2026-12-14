@@ -10,12 +10,14 @@ class CommunityService {
   late final Dio _dio;
 
   CommunityService() {
-    _dio = Dio(BaseOptions(
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
-      headers: {'Content-Type': 'application/json'},
-      validateStatus: (status) => status != null && status < 500,
-    ));
+    _dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 15),
+        headers: {'Content-Type': 'application/json'},
+        validateStatus: (status) => status != null && status < 500,
+      ),
+    );
 
     // Same SSL-bypass pattern as AuthController
     final adapter = IOHttpClientAdapter();
@@ -28,19 +30,20 @@ class CommunityService {
 
     CurlLogger.attach(_dio);
 
-    _dio.interceptors.add(LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-      requestHeader: false,
-      responseHeader: false,
-      error: true,
-      logPrint: (o) => print('COMMUNITY: $o'),
-    ));
+    _dio.interceptors.add(
+      LogInterceptor(
+        requestBody: true,
+        responseBody: true,
+        requestHeader: false,
+        responseHeader: false,
+        error: true,
+        logPrint: (o) => print('COMMUNITY: $o'),
+      ),
+    );
   }
 
-  Options _authOpts(String token) => Options(
-        headers: {'Authorization': 'Bearer $token'},
-      );
+  Options _authOpts(String token) =>
+      Options(headers: {'Authorization': 'Bearer $token'});
 
   // List all communities
   Future<List<CommunityModel>> listCommunities(String token) async {
@@ -159,7 +162,9 @@ class CommunityService {
 
   // Get members
   Future<List<Map<String, dynamic>>> getCommunityMembers(
-      String token, String id) async {
+    String token,
+    String id,
+  ) async {
     final res = await _dio.get(
       ApiConstants.getCommunityMembers(id),
       options: _authOpts(token),
@@ -188,7 +193,10 @@ class CommunityService {
 
   // Update community
   Future<bool> updateCommunity(
-      String token, String id, Map<String, dynamic> data) async {
+    String token,
+    String id,
+    Map<String, dynamic> data,
+  ) async {
     final res = await _dio.patch(
       ApiConstants.updateCommunity(id),
       data: data,
@@ -205,12 +213,17 @@ class CommunityService {
       options: _authOpts(token),
     );
     print('deleteCommunity status: ${res.statusCode}');
-    return res.statusCode != null && res.statusCode! >= 200 && res.statusCode! < 300;
+    return res.statusCode != null &&
+        res.statusCode! >= 200 &&
+        res.statusCode! < 300;
   }
 
   // Get community messages
   Future<List<CommunityMessageModel>> getCommunityMessages(
-      String token, String communityId, {String currentUserId = ''}) async {
+    String token,
+    String communityId, {
+    String currentUserId = '',
+  }) async {
     final res = await _dio.get(
       ApiConstants.communityMessages(communityId),
       options: _authOpts(token),
@@ -230,10 +243,12 @@ class CommunityService {
       }
       return raw
           .whereType<Map>()
-          .map((e) => CommunityMessageModel.fromMap(
-                Map<String, dynamic>.from(e),
-                currentUserId: currentUserId,
-              ))
+          .map(
+            (e) => CommunityMessageModel.fromMap(
+              Map<String, dynamic>.from(e),
+              currentUserId: currentUserId,
+            ),
+          )
           .toList();
     }
     return [];
@@ -249,10 +264,7 @@ class CommunityService {
   }) async {
     final res = await _dio.post(
       ApiConstants.communityMessages(communityId),
-      data: {
-        'message_type': messageType,
-        'content': content,
-      },
+      data: {'message_type': messageType, 'content': content},
       options: _authOpts(token),
     );
     print('sendCommunityMessage status: ${res.statusCode}');
@@ -302,9 +314,7 @@ class CommunityService {
   }) async {
     final res = await _dio.put(
       ApiConstants.communitySettings(communityId),
-      data: {
-        'only_admins_can_message': onlyAdminsCanMessage,
-      },
+      data: {'only_admins_can_message': onlyAdminsCanMessage},
       options: _authOpts(token),
     );
     print('updateCommunitySettings status: ${res.statusCode}');
@@ -320,9 +330,7 @@ class CommunityService {
   ) async {
     final res = await _dio.put(
       ApiConstants.updateMemberRole(communityId, userId),
-      data: {
-        'role': role,
-      },
+      data: {'role': role},
       options: _authOpts(token),
     );
     print('updateMemberRole status: ${res.statusCode}');
@@ -335,10 +343,7 @@ class CommunityService {
     try {
       final fileName = file.path.split(Platform.pathSeparator).last;
       final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(
-          file.path,
-          filename: fileName,
-        ),
+        'file': await MultipartFile.fromFile(file.path, filename: fileName),
       });
 
       final res = await _dio.post(

@@ -28,13 +28,7 @@ class ShimmerLoader extends StatelessWidget {
             child: Container(color: Colors.black),
           ),
           if (centerIcon != null)
-            Center(
-              child: Icon(
-                centerIcon,
-                color: Colors.white24,
-                size: 40,
-              ),
-            ),
+            Center(child: Icon(centerIcon, color: Colors.white24, size: 40)),
         ],
       ),
     );

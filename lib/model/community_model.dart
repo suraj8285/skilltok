@@ -27,17 +27,29 @@ class CommunityModel {
 
   factory CommunityModel.fromMap(Map<String, dynamic> map) {
     print('DEBUG CommunityModel.fromMap map: $map');
-    final rawOnlyAdmin = map['onlyAdminsCanMessage'] ?? map['only_admins_can_message'];
+    final rawOnlyAdmin =
+        map['onlyAdminsCanMessage'] ?? map['only_admins_can_message'];
     final bool parsedOnlyAdmin = rawOnlyAdmin == null
         ? true
-        : (rawOnlyAdmin == true || rawOnlyAdmin.toString() == '1' || rawOnlyAdmin.toString().toLowerCase() == 'true');
+        : (rawOnlyAdmin == true ||
+              rawOnlyAdmin.toString() == '1' ||
+              rawOnlyAdmin.toString().toLowerCase() == 'true');
 
-    String avatarStr = (map['avatar'] ?? map['avatar_url'] ?? map['image'] ?? map['logo'] ?? '').toString().trim();
+    String avatarStr =
+        (map['avatar'] ??
+                map['avatar_url'] ??
+                map['image'] ??
+                map['logo'] ??
+                '')
+            .toString()
+            .trim();
     if (avatarStr == 'null' || avatarStr == 'undefined') {
       avatarStr = '';
     }
 
-    String categoryStr = (map['category'] ?? map['topic'] ?? map['type'] ?? '').toString().trim();
+    String categoryStr = (map['category'] ?? map['topic'] ?? map['type'] ?? '')
+        .toString()
+        .trim();
     if (categoryStr == 'null' || categoryStr == 'undefined') {
       categoryStr = '';
     }
@@ -48,8 +60,15 @@ class CommunityModel {
       description: (map['description'] ?? map['desc'] ?? '').toString(),
       category: categoryStr,
       avatar: avatarStr,
-      memberCount: _parseInt(map['memberCount'] ?? map['member_count'] ?? map['members_count'] ?? map['members'] ?? 0),
-      isJoined: map['isJoined'] == true ||
+      memberCount: _parseInt(
+        map['memberCount'] ??
+            map['member_count'] ??
+            map['members_count'] ??
+            map['members'] ??
+            0,
+      ),
+      isJoined:
+          map['isJoined'] == true ||
           map['is_joined'] == true ||
           map['joined'] == true ||
           (map['role'] != null &&
@@ -58,7 +77,8 @@ class CommunityModel {
       ownerId: _parseOwnerId(map['ownerId'] ?? map['owner_id'] ?? map['owner']),
       createdAt: (map['createdAt'] ?? map['created_at'] ?? '').toString(),
       onlyAdminsCanMessage: parsedOnlyAdmin,
-      userRole: (map['userRole'] ?? map['user_role'] ?? map['role'] ?? '').toString(),
+      userRole: (map['userRole'] ?? map['user_role'] ?? map['role'] ?? '')
+          .toString(),
     );
   }
 

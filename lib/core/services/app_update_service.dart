@@ -16,8 +16,9 @@ class AppUpdateService extends GetxService {
   final RxString currentAppVersion = "1.0.1".obs;
   final RxString buildNumber = "".obs;
 
-  static String get installedVersion =>
-      Get.isRegistered<AppUpdateService>() ? to.currentAppVersion.value : "1.0.1";
+  static String get installedVersion => Get.isRegistered<AppUpdateService>()
+      ? to.currentAppVersion.value
+      : "1.0.1";
 
   final RxBool isChecking = false.obs;
   final RxBool hasUpdateAvailable = false.obs;
@@ -43,7 +44,9 @@ class AppUpdateService extends GetxService {
         currentAppVersion.value = info.version;
         buildNumber.value = info.buildNumber;
         _isInfoLoaded = true;
-        debugPrint("AppUpdateService: Automatically loaded version from pubspec: ${info.version}+${info.buildNumber}");
+        debugPrint(
+          "AppUpdateService: Automatically loaded version from pubspec: ${info.version}+${info.buildNumber}",
+        );
       }
     } catch (e) {
       debugPrint("AppUpdateService: PackageInfo error (using fallback): $e");
@@ -66,10 +69,18 @@ class AppUpdateService extends GetxService {
       final clean1 = v1.split('+').first.split('-').first.trim();
       final clean2 = v2.split('+').first.split('-').first.trim();
 
-      final parts1 = clean1.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-      final parts2 = clean2.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+      final parts1 = clean1
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
+      final parts2 = clean2
+          .split('.')
+          .map((e) => int.tryParse(e) ?? 0)
+          .toList();
 
-      final maxLen = parts1.length > parts2.length ? parts1.length : parts2.length;
+      final maxLen = parts1.length > parts2.length
+          ? parts1.length
+          : parts2.length;
       for (int i = 0; i < maxLen; i++) {
         final p1 = i < parts1.length ? parts1[i] : 0;
         final p2 = i < parts2.length ? parts2[i] : 0;
@@ -84,7 +95,10 @@ class AppUpdateService extends GetxService {
 
   /// Check for app update.
   /// If [isManual] is true (e.g. from Settings), shows a notification even if already updated.
-  Future<void> checkForUpdate({bool isManual = false, BuildContext? context}) async {
+  Future<void> checkForUpdate({
+    bool isManual = false,
+    BuildContext? context,
+  }) async {
     if (isChecking.value) return;
 
     try {
@@ -99,18 +113,31 @@ class AppUpdateService extends GetxService {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
 
-        final String remoteLatest = (data['latestVersion'] ?? data['latest_version'] ?? currentAppVersion.value).toString();
-        final String remoteMin = (data['minVersion'] ?? data['min_version'] ?? currentAppVersion.value).toString();
-        final bool forceFlag = (data['forceUpdate'] ?? data['force_update'] ?? false) == true;
-        final String url = (data['updateUrl'] ?? data['update_url'] ?? '').toString();
-        final String notes = (data['releaseNotes'] ?? data['release_notes'] ?? '').toString();
+        final String remoteLatest =
+            (data['latestVersion'] ??
+                    data['latest_version'] ??
+                    currentAppVersion.value)
+                .toString();
+        final String remoteMin =
+            (data['minVersion'] ??
+                    data['min_version'] ??
+                    currentAppVersion.value)
+                .toString();
+        final bool forceFlag =
+            (data['forceUpdate'] ?? data['force_update'] ?? false) == true;
+        final String url = (data['updateUrl'] ?? data['update_url'] ?? '')
+            .toString();
+        final String notes =
+            (data['releaseNotes'] ?? data['release_notes'] ?? '').toString();
 
         latestVersion.value = remoteLatest;
         updateUrl.value = url;
         releaseNotes.value = notes;
 
-        final bool isNewerAvailable = compareVersions(currentAppVersion.value, remoteLatest) < 0;
-        final bool isBelowMinVersion = compareVersions(currentAppVersion.value, remoteMin) < 0;
+        final bool isNewerAvailable =
+            compareVersions(currentAppVersion.value, remoteLatest) < 0;
+        final bool isBelowMinVersion =
+            compareVersions(currentAppVersion.value, remoteMin) < 0;
         final bool requireForce = forceFlag || isBelowMinVersion;
 
         hasUpdateAvailable.value = isNewerAvailable;
@@ -130,13 +157,17 @@ class AppUpdateService extends GetxService {
         }
       } else {
         if (isManual) {
-          _showErrorNotice("Could not check for update. Please try again later.");
+          _showErrorNotice(
+            "Could not check for update. Please try again later.",
+          );
         }
       }
     } catch (e) {
       debugPrint("AppUpdateService check error: $e");
       if (isManual) {
-        _showErrorNotice("Network error. Please check your internet connection.");
+        _showErrorNotice(
+          "Network error. Please check your internet connection.",
+        );
       }
     } finally {
       isChecking.value = false;
@@ -187,14 +218,19 @@ class AppUpdateService extends GetxService {
         canPop: !force,
         child: Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 24,
+            vertical: 24,
+          ),
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xff181824) : Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.shade200,
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : Colors.grey.shade200,
                 width: 1.5,
               ),
               boxShadow: [
@@ -252,7 +288,10 @@ class AppUpdateService extends GetxService {
 
                 // Version Chip
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
@@ -292,17 +331,23 @@ class AppUpdateService extends GetxService {
                     constraints: const BoxConstraints(maxHeight: 120),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.04)
+                          : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade300,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.grey.shade300,
                       ),
                     ),
                     child: SingleChildScrollView(
                       child: Text(
                         notes,
                         style: TextStyle(
-                          color: isDark ? Colors.white.withValues(alpha: 0.85) : Colors.black87,
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.85)
+                              : Colors.black87,
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -343,14 +388,18 @@ class AppUpdateService extends GetxService {
                         final targetUrl = url.isNotEmpty
                             ? url
                             : (Platform.isIOS
-                                ? "https://apps.apple.com/app/skilltok/id123456789"
-                                : "https://play.google.com/store/apps/details?id=com.skilltok.app");
+                                  ? "https://apps.apple.com/app/skilltok/id123456789"
+                                  : "https://play.google.com/store/apps/details?id=com.skilltok.app");
                         Helpers.openUrl(targetUrl);
                       },
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.download_rounded, color: Colors.black, size: 20),
+                          Icon(
+                            Icons.download_rounded,
+                            color: Colors.black,
+                            size: 20,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             "Update Now",

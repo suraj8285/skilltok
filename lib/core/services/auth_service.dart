@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 import '../../api_Constant/api_Constant.dart';
 
 class AuthService {
-
   Map<String, String> get _jsonHeaders => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -18,7 +17,9 @@ class AuthService {
   dynamic _safedecode(http.Response response) {
     final body = response.body.trim();
     debugPrint('🌐 [${response.statusCode}] ${response.request?.url}');
-    debugPrint('📦 Body preview: ${body.substring(0, body.length.clamp(0, 200))}');
+    debugPrint(
+      '📦 Body preview: ${body.substring(0, body.length.clamp(0, 200))}',
+    );
 
     if (!body.startsWith('{') && !body.startsWith('[')) {
       debugPrint('Non-JSON response — likely HTML error page');
@@ -62,10 +63,7 @@ class AuthService {
     final response = await http.post(
       Uri.parse(ApiConstants.login),
       headers: _jsonHeaders,
-      body: jsonEncode({
-        "email": email,
-        "password": password,
-      }),
+      body: jsonEncode({"email": email, "password": password}),
     );
     final data = _safedecode(response);
     return {
@@ -86,7 +84,7 @@ class AuthService {
     if (response.statusCode == 401 || response.statusCode == 403) {
       return {
         "success": false,
-        "expired": true,   // ← use this to redirect to login
+        "expired": true, // ← use this to redirect to login
         "data": {"message": "Session expired. Please login again."},
       };
     }
@@ -97,7 +95,11 @@ class AuthService {
     };
   }
 
-  Future<Map<String, dynamic>> getMyVideos(String token, {int page = 1, int limit = 100}) async {
+  Future<Map<String, dynamic>> getMyVideos(
+    String token, {
+    int page = 1,
+    int limit = 100,
+  }) async {
     final response = await http.get(
       Uri.parse('${ApiConstants.myvideos}?page=$page&limit=$limit'),
       headers: _authHeaders(token),
@@ -118,7 +120,10 @@ class AuthService {
     };
   }
 
-  Future<Map<String, dynamic>> getUserProfile(String userId, String token) async {
+  Future<Map<String, dynamic>> getUserProfile(
+    String userId,
+    String token,
+  ) async {
     final response = await http.get(
       Uri.parse(ApiConstants.userById(userId)),
       headers: token.isNotEmpty ? _authHeaders(token) : _jsonHeaders,
@@ -139,16 +144,25 @@ class AuthService {
     };
   }
 
-  Future<Map<String, dynamic>> getUserVideos(String userId, String token, {int page = 1, int limit = 100}) async {
+  Future<Map<String, dynamic>> getUserVideos(
+    String userId,
+    String token, {
+    int page = 1,
+    int limit = 100,
+  }) async {
     final response = await http.get(
-      Uri.parse('${ApiConstants.creatorVideos(userId)}?page=$page&limit=$limit'),
+      Uri.parse(
+        '${ApiConstants.creatorVideos(userId)}?page=$page&limit=$limit',
+      ),
       headers: token.isNotEmpty ? _authHeaders(token) : _jsonHeaders,
     );
     var data = _safedecode(response);
 
     if (response.statusCode != 200 || data == null) {
       final altResponse = await http.get(
-        Uri.parse('${ApiConstants.baseUrl}/api/videos/user/$userId?page=$page&limit=$limit'),
+        Uri.parse(
+          '${ApiConstants.baseUrl}/api/videos/user/$userId?page=$page&limit=$limit',
+        ),
         headers: token.isNotEmpty ? _authHeaders(token) : _jsonHeaders,
       );
       data = _safedecode(altResponse);

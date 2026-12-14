@@ -7,9 +7,9 @@ class InterestModel {
 
   factory InterestModel.fromJson(Map<String, dynamic> json) {
     return InterestModel(
-      id: json['id'] ?? json['interest_id'],
-      name: json['name'] ?? '',
-      icon: json['icon'],
+      id: (json['id'] ?? json['interest_id'] ?? 0) as int,
+      name: (json['name'] ?? '').toString(),
+      icon: json['icon']?.toString(),
     );
   }
 }

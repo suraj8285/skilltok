@@ -63,7 +63,8 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
       _pauseCurrent();
     } else if (state == AppLifecycleState.resumed) {
       if (widget.isActive) {
@@ -103,7 +104,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
   void _recordView(int index) {
     if (index < 0 || index >= _videos.length) return;
     final video = _videos[index];
-    final videoId = (video['id'] ?? video['_id'] ?? video['videoId'] ?? '').toString().trim();
+    final videoId = (video['id'] ?? video['_id'] ?? video['videoId'] ?? '')
+        .toString()
+        .trim();
     if (videoId.isEmpty || _viewedVideoIds.contains(videoId)) return;
 
     _viewedVideoIds.add(videoId);
@@ -111,9 +114,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
     Future.microtask(() async {
       try {
         final token = await _getToken();
-        final headers = <String, String>{
-          'Content-Type': 'application/json',
-        };
+        final headers = <String, String>{'Content-Type': 'application/json'};
         if (token.isNotEmpty) {
           headers['Authorization'] = 'Bearer $token';
         }
@@ -122,7 +123,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
           headers: headers,
         );
         if (res.statusCode == 200) {
-          debugPrint('👁️ [ReelsScreen] Video $videoId view recorded successfully');
+          debugPrint(
+            '👁️ [ReelsScreen] Video $videoId view recorded successfully',
+          );
           final currentViews = video['view_count'] ?? video['viewCount'] ?? 0;
           if (currentViews is num) {
             video['view_count'] = currentViews.toInt() + 1;
@@ -141,7 +144,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
 
   Future<void> _loadFeed({bool refresh = true}) async {
     if (!mounted) return;
-    
+
     if (refresh) {
       _preloadTimer?.cancel();
       for (final v in _videos) {
@@ -184,26 +187,35 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         debugPrint('Reels API Response Page $_page: ${response.body}');
-        
-        final List raw = data['videos'] ?? 
-                        data['data']?['videos'] ?? 
-                        data['data'] ?? 
-                        (data is List ? data : []);
+
+        final List<dynamic> raw =
+            (data['videos'] ??
+                data['data']?['videos'] ??
+                data['data'] ??
+                (data is List ? data : [])) as List<dynamic>;
 
         final newVideos = raw
             .map((v) => Map<String, dynamic>.from(v as Map))
             .where((v) {
-              final mediaType = (v['media_type'] ?? v['mediaType'] ?? v['type'] ?? '').toString().toLowerCase().trim();
-              final url = (v['video_url'] ?? v['videoUrl'] ?? '').toString().trim();
-              return mediaType != 'image' && mediaType != 'photo' && url.isNotEmpty;
+              final mediaType =
+                  (v['media_type'] ?? v['mediaType'] ?? v['type'] ?? '')
+                      .toString()
+                      .toLowerCase()
+                      .trim();
+              final url = (v['video_url'] ?? v['videoUrl'] ?? '')
+                  .toString()
+                  .trim();
+              return mediaType != 'image' &&
+                  mediaType != 'photo' &&
+                  url.isNotEmpty;
             })
             .toList();
 
         // Check pagination if available
         final pagination = data['pagination'];
         if (pagination != null) {
-          final totalPages = pagination['totalPages'] ?? 1;
-          final currentPage = pagination['page'] ?? _page;
+          final totalPages = (pagination['totalPages'] ?? 1) as int;
+          final currentPage = (pagination['page'] ?? _page) as int;
           _hasMore = currentPage < totalPages;
         } else {
           _hasMore = newVideos.length >= 10;
@@ -211,14 +223,33 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
 
         WidgetsBinding.instance.addPostFrameCallback((_) {
           for (int i = 0; i < newVideos.length; i++) {
-            final videoId = (newVideos[i]['id'] ?? newVideos[i]['_id'] ?? '').toString();
+            final videoId = (newVideos[i]['id'] ?? newVideos[i]['_id'] ?? '')
+                .toString();
             if (videoId.isNotEmpty && token.isNotEmpty) {
               final likeCtrl = Get.find<LikeController>();
-              final rawLikes = newVideos[i]['likes_count'] ?? newVideos[i]['like_count'] ?? newVideos[i]['likesCount'] ?? newVideos[i]['likes'] ?? 0;
-              final int initialCount = (rawLikes is int) ? rawLikes : int.tryParse(rawLikes.toString()) ?? 0;
-              final rawComments = newVideos[i]['comment_count'] ?? newVideos[i]['comments'] ?? 0;
-              final int initialCCount = (rawComments is int) ? rawComments : int.tryParse(rawComments.toString()) ?? 0;
-              likeCtrl.setInitialData(videoId, newVideos[i]['is_liked'] == true || newVideos[i]['_isLiked'] == true, initialCount, initialCCount);
+              final rawLikes =
+                  newVideos[i]['likes_count'] ??
+                  newVideos[i]['like_count'] ??
+                  newVideos[i]['likesCount'] ??
+                  newVideos[i]['likes'] ??
+                  0;
+              final int initialCount = (rawLikes is int)
+                  ? rawLikes
+                  : int.tryParse(rawLikes.toString()) ?? 0;
+              final rawComments =
+                  newVideos[i]['comment_count'] ??
+                  newVideos[i]['comments'] ??
+                  0;
+              final int initialCCount = (rawComments is int)
+                  ? rawComments
+                  : int.tryParse(rawComments.toString()) ?? 0;
+              likeCtrl.setInitialData(
+                videoId,
+                newVideos[i]['is_liked'] == true ||
+                    newVideos[i]['_isLiked'] == true,
+                initialCount,
+                initialCCount,
+              );
             }
           }
         });
@@ -246,7 +277,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
             if (!mounted) return;
             for (int i = 2; i < _videos.length && i < 6; i++) {
               final v = _videos[i];
-              final u = (v['video_url'] ?? v['videoUrl'] ?? v['video'] ?? '').toString().trim();
+              final u = (v['video_url'] ?? v['videoUrl'] ?? v['video'] ?? '')
+                  .toString()
+                  .trim();
               if (u.isNotEmpty) VideoCacheService().cacheVideo(u);
             }
           });
@@ -264,9 +297,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       setState(() {
         if (refresh) {
           final errorMsg = e.toString().toLowerCase();
-          if (errorMsg.contains('socketexception') || 
-              errorMsg.contains('network') || 
-              errorMsg.contains('connection failed') || 
+          if (errorMsg.contains('socketexception') ||
+              errorMsg.contains('network') ||
+              errorMsg.contains('connection failed') ||
               errorMsg.contains('unreachable')) {
             _error = "Please check your internet connection";
           } else {
@@ -289,8 +322,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (mounted && index < _videos.length) {
-          setState(() =>
-          _videos[index]['_isFollowing'] = data['following'] == true);
+          setState(
+            () => _videos[index]['_isFollowing'] = data['following'] == true,
+          );
         }
       }
     } catch (_) {}
@@ -301,22 +335,40 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
     if (_videos[index]['_ctrl'] != null) return;
 
     final video = _videos[index];
-    final creatorId = (video['user_id'] ?? video['userId'] ?? video['creator_id'] ?? video['creatorId'] ?? '').toString();
+    final creatorId =
+        (video['user_id'] ??
+                video['userId'] ??
+                video['creator_id'] ??
+                video['creatorId'] ??
+                '')
+            .toString();
     if (creatorId.isNotEmpty) {
       _fetchFollowStatus(creatorId, index);
     }
-    final mediaType = (video['media_type'] ?? video['mediaType'] ?? video['type'] ?? '').toString().toLowerCase();
-    final url = (video['video_url'] ?? video['videoUrl'] ?? '').toString().trim();
+    final mediaType =
+        (video['media_type'] ?? video['mediaType'] ?? video['type'] ?? '')
+            .toString()
+            .toLowerCase();
+    final url = (video['video_url'] ?? video['videoUrl'] ?? '')
+        .toString()
+        .trim();
 
-    if (mediaType == 'image' || mediaType == 'photo' || url.isEmpty || !VideoCacheService().isVideoUrl(url)) {
-      debugPrint('📷 Index $index is an image/photo post ($url), skipping VideoPlayer initialization');
+    if (mediaType == 'image' ||
+        mediaType == 'photo' ||
+        url.isEmpty ||
+        !VideoCacheService().isVideoUrl(url)) {
+      debugPrint(
+        '📷 Index $index is an image/photo post ($url), skipping VideoPlayer initialization',
+      );
       return;
     }
 
     final cachedFile = await VideoCacheService().getCachedFile(url);
 
     if (!mounted || index < _currentIndex - 1 || index > _currentIndex + 1) {
-      debugPrint('🛑 [_initVideo] Index $index is no longer in sliding window, aborting initialization');
+      debugPrint(
+        '🛑 [_initVideo] Index $index is no longer in sliding window, aborting initialization',
+      );
       return;
     }
 
@@ -331,7 +383,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
         Uri.parse(url),
         httpHeaders: const {'User-Agent': 'Mozilla/5.0', 'Accept': '*/*'},
       );
-      
+
       // Start caching in background immediately for network videos
       VideoCacheService().cacheVideo(url);
     }
@@ -349,7 +401,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       }
 
       if (index < _currentIndex - 1 || index > _currentIndex + 1) {
-        debugPrint('🧹 [_initVideo] Index $index scrolled past during initialization, disposing controller');
+        debugPrint(
+          '🧹 [_initVideo] Index $index scrolled past during initialization, disposing controller',
+        );
         if (_videos[index]['_ctrl'] == ctrl) {
           _videos[index]['_ctrl'] = null;
           ctrl.dispose();
@@ -383,7 +437,9 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
             debugPrint('Deleted corrupted cache file: ${cachedFile.path}');
           }
         } catch (_) {}
-        if (mounted && index >= _currentIndex - 1 && index <= _currentIndex + 1) {
+        if (mounted &&
+            index >= _currentIndex - 1 &&
+            index <= _currentIndex + 1) {
           _initVideoFromNetwork(index, url);
         }
       }
@@ -440,7 +496,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
       _initVideo(index);
     }
     _recordView(index);
-    
+
     // Pagination: Load more when reaching near the end
     if (index >= _videos.length - 3 && !_isLoadingMore && _hasMore) {
       _loadFeed(refresh: false);
@@ -461,9 +517,12 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
           _videos[i]['_ctrl'] = null;
           farCtrl.dispose();
           debugPrint('🧹 Disposed video controller at index $i to free memory');
-          
+
           final video = _videos[i];
-          final url = (video['video_url'] ?? video['videoUrl'] ?? video['video'] ?? '').toString().trim();
+          final url =
+              (video['video_url'] ?? video['videoUrl'] ?? video['video'] ?? '')
+                  .toString()
+                  .trim();
           if (url.isNotEmpty) {
             VideoCacheService().cacheVideo(url);
           }
@@ -474,22 +533,30 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
 
   Future<void> _toggleFollow(int index) async {
     final video = _videos[index];
-    final creatorId = (video['user_id'] ??
-        video['userId'] ??
-        video['creator_id'] ??
-        video['creatorId'] ??
-        '')
-        .toString();
+    final creatorId =
+        (video['user_id'] ??
+                video['userId'] ??
+                video['creator_id'] ??
+                video['creatorId'] ??
+                '')
+            .toString();
     if (creatorId.isEmpty) return;
     final token = await _getToken();
     if (token.isEmpty) return;
 
-    final isFollowing = video['is_following'] == true || video['_isFollowing'] == true;
-    
+    final isFollowing =
+        video['is_following'] == true || video['_isFollowing'] == true;
+
     void updateFollowStatus(bool status) {
       setState(() {
         for (var v in _videos) {
-          final cid = (v['user_id'] ?? v['userId'] ?? v['creator_id'] ?? v['creatorId'] ?? '').toString();
+          final cid =
+              (v['user_id'] ??
+                      v['userId'] ??
+                      v['creator_id'] ??
+                      v['creatorId'] ??
+                      '')
+                  .toString();
           if (cid == creatorId) {
             v['is_following'] = status;
             v['_isFollowing'] = status;
@@ -533,12 +600,13 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
   void _openUserProfile(int index) {
     if (index < 0 || index >= _videos.length) return;
     final video = _videos[index];
-    final creatorId = (video['user_id'] ??
-            video['userId'] ??
-            video['creator_id'] ??
-            video['creatorId'] ??
-            '')
-        .toString();
+    final creatorId =
+        (video['user_id'] ??
+                video['userId'] ??
+                video['creator_id'] ??
+                video['creatorId'] ??
+                '')
+            .toString();
     if (creatorId.isEmpty) return;
 
     final ctrl = video['_ctrl'] as VideoPlayerController?;
@@ -546,9 +614,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ProfileScreen(userId: creatorId),
-      ),
+      MaterialPageRoute(builder: (_) => ProfileScreen(userId: creatorId)),
     );
   }
 
@@ -604,11 +670,19 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.wifi_off_rounded, color: isDark ? Colors.white38 : Colors.grey.shade400, size: 56),
+                Icon(
+                  Icons.wifi_off_rounded,
+                  color: isDark ? Colors.white38 : Colors.grey.shade400,
+                  size: 56,
+                ),
                 const SizedBox(height: 14),
-                Text(_error,
-                    style: TextStyle(color: isDark ? Colors.white60 : Colors.grey.shade700),
-                    textAlign: TextAlign.center),
+                Text(
+                  _error,
+                  style: TextStyle(
+                    color: isDark ? Colors.white60 : Colors.grey.shade700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 18),
                 ElevatedButton(
                   onPressed: _loadFeed,
@@ -630,11 +704,19 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.interests_outlined, color: isDark ? Colors.white38 : Colors.grey.shade400, size: 56),
+                Icon(
+                  Icons.interests_outlined,
+                  color: isDark ? Colors.white38 : Colors.grey.shade400,
+                  size: 56,
+                ),
                 const SizedBox(height: 14),
                 Text(
                   'No reels related to your interest',
-                  style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 16, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: isDark ? Colors.white70 : Colors.black87,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 18),
@@ -659,7 +741,8 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
           scrollDirection: Axis.vertical,
           itemCount: _videos.length,
           onPageChanged: _onPageChanged,
-          itemBuilder: (context, index) => RepaintBoundary(child: _buildReelPage(index)),
+          itemBuilder: (context, index) =>
+              RepaintBoundary(child: _buildReelPage(index)),
         ),
       );
     });
@@ -670,14 +753,29 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
     final ctrl = video['_ctrl'] as VideoPlayerController?;
     final videoId = (video['id'] ?? video['_id'] ?? '').toString();
     final title = (video['title'] ?? '').toString();
-    final username = (video['username'] ?? video['channel_name'] ?? 'unknown').toString();
+    final username = (video['username'] ?? video['channel_name'] ?? 'unknown')
+        .toString();
     final avatar = (video['avatar_url'] ?? video['avatarUrl'] ?? '').toString();
     final description = (video['description'] ?? '').toString();
-    final category = (video['category'] ?? video['interestName'] ?? video['interest_name'] ?? '').toString();
+    final category =
+        (video['category'] ??
+                video['interestName'] ??
+                video['interest_name'] ??
+                '')
+            .toString();
     final location = (video['location'] ?? '').toString().trim();
-    final taggedUsers = parseTaggedUsers(video['tagged_users'] ?? video['taggedUsers']);
-    final creatorId = (video['user_id'] ?? video['userId'] ?? video['creator_id'] ?? video['creatorId'] ?? '').toString();
-    final isFollowing = video['is_following'] == true || video['_isFollowing'] == true;
+    final taggedUsers = parseTaggedUsers(
+      video['tagged_users'] ?? video['taggedUsers'],
+    );
+    final creatorId =
+        (video['user_id'] ??
+                video['userId'] ??
+                video['creator_id'] ??
+                video['creatorId'] ??
+                '')
+            .toString();
+    final isFollowing =
+        video['is_following'] == true || video['_isFollowing'] == true;
 
     return GestureDetector(
       onTap: _togglePlayPause,
@@ -691,10 +789,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           if (ctrl != null)
-            _ReelVideoView(
-              controller: ctrl,
-              thumbnail: _buildThumbnail(video),
-            )
+            _ReelVideoView(controller: ctrl, thumbnail: _buildThumbnail(video))
           else
             _buildThumbnail(video),
 
@@ -727,7 +822,11 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                   accent: _accent,
                   onTap: () => _toggleFollow(index),
                   onAvatarTap: () => _openUserProfile(index),
-                  isMe: creatorId == (Get.isRegistered<AuthController>() ? Get.find<AuthController>().userId.value : ''),
+                  isMe:
+                      creatorId ==
+                      (Get.isRegistered<AuthController>()
+                          ? Get.find<AuthController>().userId.value
+                          : ''),
                 ),
                 const SizedBox(height: 22),
                 Obx(() {
@@ -755,20 +854,27 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                   );
                 }),
                 const SizedBox(height: 18),
-                  _SideAction(
-                    icon: Icons.reply_outlined,
-                    label: '',
-                    color: Colors.white,
-                    onTap: () {
-                      final videoId = (video['id'] ?? video['_id'] ?? '').toString();
-                      final creator = (video['username'] ?? video['channel_name'] ?? 'unknown').toString();
-                      if (videoId.isNotEmpty) {
-                        final shareUrl = ApiConstants.shareVideoUrl(videoId);
-                        Share.share('Check out this amazing video by @$creator on Skilltok! 🚀\n$shareUrl');
-                      }
-                    },
-                    flipHorizontally: true,
-                  ),
+                _SideAction(
+                  icon: Icons.reply_outlined,
+                  label: '',
+                  color: Colors.white,
+                  onTap: () {
+                    final videoId = (video['id'] ?? video['_id'] ?? '')
+                        .toString();
+                    final creator =
+                        (video['username'] ??
+                                video['channel_name'] ??
+                                'unknown')
+                            .toString();
+                    if (videoId.isNotEmpty) {
+                      final shareUrl = ApiConstants.shareVideoUrl(videoId);
+                      Share.share(
+                        'Check out this amazing video by @$creator on Skilltok! 🚀\n$shareUrl',
+                      );
+                    }
+                  },
+                  flipHorizontally: true,
+                ),
                 const SizedBox(height: 18),
                 _SideAction(
                   icon: _muted
@@ -818,8 +924,11 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                           color: AppColors.warning,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.storefront_rounded,
-                            color: Colors.white, size: 12),
+                        child: const Icon(
+                          Icons.storefront_rounded,
+                          color: Colors.white,
+                          size: 12,
+                        ),
                       ),
                     ],
                   ),
@@ -829,7 +938,11 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.location_on_rounded, color: Color(0xffFF4C6A), size: 13),
+                      const Icon(
+                        Icons.location_on_rounded,
+                        color: Color(0xffFF4C6A),
+                        size: 13,
+                      ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
@@ -854,7 +967,10 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                   GestureDetector(
                     onTap: () => showTaggedUsersSheet(context, taggedUsers),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black45,
                         borderRadius: BorderRadius.circular(12),
@@ -863,7 +979,11 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.person_pin_rounded, color: AppColors.primaryGreen, size: 13),
+                          const Icon(
+                            Icons.person_pin_rounded,
+                            color: AppColors.primaryGreen,
+                            size: 13,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             taggedUsers.length == 1
@@ -883,7 +1003,10 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                 if (category.isNotEmpty && category != 'General') ...[
                   const SizedBox(height: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(16),
@@ -892,7 +1015,11 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.interests_rounded, color: Color(0xff00F5A0), size: 12),
+                        const Icon(
+                          Icons.interests_rounded,
+                          color: Color(0xff00F5A0),
+                          size: 12,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           category,
@@ -949,16 +1076,17 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildThumbnail(Map<String, dynamic> video) {
-    final img = (video['thumbnail_url'] ??
-        video['thumbnailUrl'] ??
-        video['thumbnail'] ??
-        video['image_url'] ??
-        video['imageUrl'] ??
-        video['image'] ??
-        video['video_url'] ??
-        video['videoUrl'] ??
-        '')
-        .toString();
+    final img =
+        (video['thumbnail_url'] ??
+                video['thumbnailUrl'] ??
+                video['thumbnail'] ??
+                video['image_url'] ??
+                video['imageUrl'] ??
+                video['image'] ??
+                video['video_url'] ??
+                video['videoUrl'] ??
+                '')
+            .toString();
     if (img.isEmpty) return Container(color: Colors.black);
     return Image.network(
       img,
@@ -981,10 +1109,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
 class _ReelVideoView extends StatefulWidget {
   final VideoPlayerController controller;
   final Widget thumbnail;
-  const _ReelVideoView({
-    required this.controller,
-    required this.thumbnail,
-  });
+  const _ReelVideoView({required this.controller, required this.thumbnail});
 
   @override
   State<_ReelVideoView> createState() => _ReelVideoViewState();
@@ -1136,8 +1261,9 @@ class _AvatarWithFollow extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 20,
                   backgroundColor: Colors.grey[800],
-                  backgroundImage:
-                  avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                  backgroundImage: avatarUrl.isNotEmpty
+                      ? NetworkImage(avatarUrl)
+                      : null,
                   child: avatarUrl.isEmpty
                       ? const Icon(Icons.person, color: Colors.white, size: 20)
                       : null,
@@ -1157,10 +1283,10 @@ class _AvatarWithFollow extends StatelessWidget {
                     gradient: isFollowing
                         ? null
                         : LinearGradient(
-                      colors: [accent, AppColors.accent],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                            colors: [accent, AppColors.accent],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
                     color: isFollowing ? Colors.white24 : null,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.black, width: 2),
@@ -1223,7 +1349,9 @@ class _SideAction extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.black.withValues(alpha: 0.28),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
                   ),
                   child: iconWidget,
                 ),
@@ -1331,5 +1459,3 @@ class _ExpandableCaptionState extends State<_ExpandableCaption> {
     );
   }
 }
-
-

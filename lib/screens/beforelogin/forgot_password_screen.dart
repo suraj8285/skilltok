@@ -54,10 +54,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.08),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeOut,
-    ));
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
     _fadeController.forward();
 
     _emailFocus.addListener(() => setState(() {}));
@@ -127,10 +124,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   Future<void> _handleSendOtp() async {
     if (!_canSendOtp) return;
     final email = emailController.text.trim().toLowerCase();
-    final sent = await _authController.sendOtp(
-      email: email,
-      purpose: 'reset',
-    );
+    final sent = await _authController.sendOtp(email: email, purpose: 'reset');
     if (sent) {
       setState(() {
         isOtpSent = true;
@@ -220,10 +214,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     gradient: const LinearGradient(
-                      colors: [
-                        AppColors.accent,
-                        AppColors.accentDark,
-                      ],
+                      colors: [AppColors.accent, AppColors.accentDark],
                     ),
                     boxShadow: _canSendOtp
                         ? [
@@ -284,10 +275,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     gradient: const LinearGradient(
-                      colors: [
-                        AppColors.accent,
-                        AppColors.accentDark,
-                      ],
+                      colors: [AppColors.accent, AppColors.accentDark],
                     ),
                     boxShadow: _hasResetInputs
                         ? [
@@ -346,7 +334,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 ? "Didn't receive code?"
                 : "Resend code in ${_resendTimer}s",
             style: TextStyle(
-              color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black54,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.5)
+                  : Colors.black54,
               fontSize: 12,
             ),
           ),
@@ -389,8 +379,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         focusNode: _confirmPasswordFocus,
         obscure: obscureConfirmPassword,
         hint: "re-enter new password",
-        onToggle: () => setState(
-            () => obscureConfirmPassword = !obscureConfirmPassword),
+        onToggle: () =>
+            setState(() => obscureConfirmPassword = !obscureConfirmPassword),
         isDark: isDark,
       ),
       if (confirmPasswordController.text.isNotEmpty &&
@@ -492,7 +482,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                 Text(
                                   "Forgot Password",
                                   style: TextStyle(
-                                    color: isDark ? Colors.white : Colors.black87,
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
                                     fontSize: 28,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: -0.5,
@@ -562,7 +554,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                               child: Text(
                                 "Back to Login",
                                 style: TextStyle(
-                                  color: isDark ? AppColors.accent : Colors.black87,
+                                  color: isDark
+                                      ? AppColors.accent
+                                      : Colors.black87,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
                                 ),
@@ -628,7 +622,9 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade700,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.6)
+            : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -669,7 +665,9 @@ class _InputField extends StatelessWidget {
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withValues(alpha: 0.6)
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
@@ -677,7 +675,7 @@ class _InputField extends StatelessWidget {
                 BoxShadow(
                   color: AppColors.accent.withValues(alpha: 0.08),
                   blurRadius: 12,
-                )
+                ),
               ]
             : [],
       ),
@@ -696,20 +694,26 @@ class _InputField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.3)
+                      : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: suffixIcon,
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );
@@ -744,7 +748,9 @@ class _PasswordField extends StatelessWidget {
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withValues(alpha: 0.6)
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
@@ -752,7 +758,7 @@ class _PasswordField extends StatelessWidget {
                 BoxShadow(
                   color: AppColors.accent.withValues(alpha: 0.08),
                   blurRadius: 12,
-                )
+                ),
               ]
             : [],
       ),
@@ -767,29 +773,35 @@ class _PasswordField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.3)
+                      : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
             onPressed: onToggle,
             icon: Icon(
-              obscure
-                  ? Icons.visibility_off_rounded
-                  : Icons.visibility_rounded,
-              color: isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600,
+              obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.3)
+                  : Colors.grey.shade600,
               size: 20,
             ),
           ),
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );

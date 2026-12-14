@@ -4,14 +4,33 @@ import '../../model/video_editor_models.dart';
 class VideoColorMath {
   /// Identity color matrix (20 elements)
   static const List<double> identityMatrix = [
-    1, 0, 0, 0, 0,
-    0, 1, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    0, 0, 0, 1, 0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
   ];
 
   /// Interpolates between identity matrix and target matrix based on intensity (0.0 - 1.0)
-  static List<double> interpolateMatrix(List<double>? target, double intensity) {
+  static List<double> interpolateMatrix(
+    List<double>? target,
+    double intensity,
+  ) {
     final base = target ?? identityMatrix;
     if (intensity >= 1.0) return List<double>.from(base);
     if (intensity <= 0.0) return List<double>.from(identityMatrix);
@@ -32,7 +51,8 @@ class VideoColorMath {
     required double contrast,
     required double saturation,
   }) {
-    final isNormal = (filter.id == 'normal' || filter.matrix == null) &&
+    final isNormal =
+        (filter.id == 'normal' || filter.matrix == null) &&
         intensity == 1.0 &&
         brightness == 0.0 &&
         contrast == 1.0 &&

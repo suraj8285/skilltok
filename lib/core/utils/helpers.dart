@@ -3,8 +3,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 class Helpers {
   static void showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   static Future<void> openUrl(String urlString) async {
@@ -15,17 +16,11 @@ class Helpers {
         mode: LaunchMode.inAppBrowserView,
       );
       if (!launched) {
-        await launchUrl(
-          url,
-          mode: LaunchMode.externalApplication,
-        );
+        await launchUrl(url, mode: LaunchMode.externalApplication);
       }
     } catch (_) {
       try {
-        await launchUrl(
-          url,
-          mode: LaunchMode.externalApplication,
-        );
+        await launchUrl(url, mode: LaunchMode.externalApplication);
       } catch (e) {
         debugPrint("Could not launch $urlString: $e");
       }

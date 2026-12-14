@@ -20,12 +20,16 @@ class LoggingHttpClient extends http.BaseClient {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
       final host = request.url.host.toLowerCase();
-      final isExternal = host.contains('amazonaws.com') ||
+      final isExternal =
+          host.contains('amazonaws.com') ||
           host.contains('cloudfront.net') ||
           host.contains('google.com') ||
           host.contains('googleapis.com');
 
-      if (!isExternal && token != null && token.isNotEmpty && !request.headers.containsKey('Authorization')) {
+      if (!isExternal &&
+          token != null &&
+          token.isNotEmpty &&
+          !request.headers.containsKey('Authorization')) {
         request.headers['Authorization'] = 'Bearer $token';
       }
     } catch (_) {}
@@ -48,22 +52,30 @@ class LoggingHttpClient extends http.BaseClient {
       final response = await _inner.send(request);
 
       final host = request.url.host.toLowerCase();
-      final isExternal = host.contains('amazonaws.com') ||
+      final isExternal =
+          host.contains('amazonaws.com') ||
           host.contains('cloudfront.net') ||
           host.contains('google.com') ||
           host.contains('googleapis.com');
 
       // Detect 401 Unauthorized / 403 Forbidden for backend http calls (ignore external S3/CDNs)
-      final isAuthError = !isExternal && (response.statusCode == 401 || response.statusCode == 403);
-      final isRefreshEndpoint = request.url.path.contains('/api/auth/refresh') ||
+      final isAuthError =
+          !isExternal &&
+          (response.statusCode == 401 || response.statusCode == 403);
+      final isRefreshEndpoint =
+          request.url.path.contains('/api/auth/refresh') ||
           request.url.path.contains('/api/auth/login');
 
       if (isAuthError && !isRefreshEndpoint) {
-        debugPrint('⚠️ [LoggingHttpClient] ${response.statusCode} Auth error detected on ${request.url.path}. Delegating token refresh...');
+        debugPrint(
+          '⚠️ [LoggingHttpClient] ${response.statusCode} Auth error detected on ${request.url.path}. Delegating token refresh...',
+        );
         final newAccessToken = await TokenRefreshManager().refreshToken();
 
         if (newAccessToken != null && newAccessToken.isNotEmpty) {
-          debugPrint('🔄 [LoggingHttpClient] Retrying failed request (${request.url.path}) with new access token...');
+          debugPrint(
+            '🔄 [LoggingHttpClient] Retrying failed request (${request.url.path}) with new access token...',
+          );
           final newRequest = _copyRequest(request, newAccessToken);
           return await _inner.send(newRequest);
         }
@@ -131,7 +143,9 @@ class CurlInterceptor extends Interceptor {
       final curl = CurlLogger.generateCurl(
         method: options.method,
         url: options.uri,
-        headers: options.headers.map((k, v) => MapEntry(k.toString(), v.toString())),
+        headers: options.headers.map(
+          (k, v) => MapEntry(k.toString(), v.toString()),
+        ),
         data: options.data,
       );
       print('\n==================== 🚀 cURL REQUEST 🚀 ====================');
@@ -148,7 +162,9 @@ class CurlInterceptor extends Interceptor {
     if (printResponse) {
       print('\n==================== ✅ API RESPONSE ✅ ====================');
       print('URL: ${response.requestOptions.uri}');
-      print('Status Code: ${response.statusCode} ${response.statusMessage ?? ''}');
+      print(
+        'Status Code: ${response.statusCode} ${response.statusMessage ?? ''}',
+      );
       print('Response Headers: ${response.headers.map}');
       print('Response Body:');
       CurlLogger.printPrettyJson(response.data);

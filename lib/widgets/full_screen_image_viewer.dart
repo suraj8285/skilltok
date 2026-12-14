@@ -39,8 +39,11 @@ class FullScreenImageViewer extends StatelessWidget {
               )
             : null,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -48,7 +51,8 @@ class FullScreenImageViewer extends StatelessWidget {
         children: [
           GestureDetector(
             onVerticalDragEnd: (details) {
-              if (details.primaryVelocity! > 500 || details.primaryVelocity! < -500) {
+              if (details.primaryVelocity! > 500 ||
+                  details.primaryVelocity! < -500) {
                 Navigator.pop(context);
               }
             },
@@ -60,13 +64,20 @@ class FullScreenImageViewer extends StatelessWidget {
                 child: Hero(
                   tag: tag,
                   // flightShuttleBuilder fixes the stretching/dragging issue during animation
-                  flightShuttleBuilder: (flightContext, animation, direction, fromContext, toContext) {
-                    final Hero toHero = toContext.widget as Hero;
-                    return Material(
-                      color: Colors.transparent,
-                      child: toHero.child,
-                    );
-                  },
+                  flightShuttleBuilder:
+                      (
+                        flightContext,
+                        animation,
+                        direction,
+                        fromContext,
+                        toContext,
+                      ) {
+                        final Hero toHero = toContext.widget as Hero;
+                        return Material(
+                          color: Colors.transparent,
+                          child: toHero.child,
+                        );
+                      },
                   child: InteractiveViewer(
                     panEnabled: true,
                     minScale: 1.0,
@@ -83,8 +94,11 @@ class FullScreenImageViewer extends StatelessWidget {
                         );
                       },
                       errorBuilder: (context, error, stackTrace) {
-                        return const Icon(Icons.error_outline_rounded,
-                            color: Colors.white60, size: 48);
+                        return const Icon(
+                          Icons.error_outline_rounded,
+                          color: Colors.white60,
+                          size: 48,
+                        );
                       },
                     ),
                   ),
@@ -100,7 +114,11 @@ class FullScreenImageViewer extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.location_on_rounded, color: Color(0xffFF4C6A), size: 16),
+                    const Icon(
+                      Icons.location_on_rounded,
+                      color: Color(0xffFF4C6A),
+                      size: 16,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       location!.trim(),
@@ -123,7 +141,10 @@ class FullScreenImageViewer extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => showTaggedUsersSheet(context, parsedTagged),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black54,
                       borderRadius: BorderRadius.circular(16),
@@ -132,11 +153,19 @@ class FullScreenImageViewer extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.person_pin_rounded, color: Color(0xff00F5A0), size: 16),
+                        const Icon(
+                          Icons.person_pin_rounded,
+                          color: Color(0xff00F5A0),
+                          size: 16,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           '${parsedTagged.length} tagged',
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),

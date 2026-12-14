@@ -17,7 +17,9 @@ class InitialBinding extends Bindings {
     Get.put<LikeController>(LikeController(), permanent: true);
     Get.put<CommunityController>(CommunityController(), permanent: true);
     Get.put<AppUpdateService>(AppUpdateService(), permanent: true);
-    Get.putAsync<DeepLinkService>(() => DeepLinkService().init(), permanent: true);
+    Get.putAsync<DeepLinkService>(
+      () => DeepLinkService().init(),
+      permanent: true,
+    );
   }
 }
-

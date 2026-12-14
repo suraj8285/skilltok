@@ -35,8 +35,9 @@ class LocationService {
       final photonUri = Uri.parse(
         'https://photon.komoot.io/api/?q=${Uri.encodeComponent(cleanQuery)}&limit=6',
       );
-      final response =
-          await _client.get(photonUri).timeout(const Duration(seconds: 4));
+      final response = await _client
+          .get(photonUri)
+          .timeout(const Duration(seconds: 4));
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -48,7 +49,8 @@ class LocationService {
           final name = props['name']?.toString() ?? '';
           if (name.isEmpty) continue;
 
-          final city = props['city']?.toString() ??
+          final city =
+              props['city']?.toString() ??
               props['town']?.toString() ??
               props['district']?.toString();
           final state = props['state']?.toString();
@@ -64,11 +66,13 @@ class LocationService {
           final subtitle = subtitleParts.join(', ');
           final fullAddress = subtitle.isNotEmpty ? '$name, $subtitle' : name;
 
-          suggestions.add(LocationSuggestion(
-            title: name,
-            subtitle: subtitle,
-            fullAddress: fullAddress,
-          ));
+          suggestions.add(
+            LocationSuggestion(
+              title: name,
+              subtitle: subtitle,
+              fullAddress: fullAddress,
+            ),
+          );
         }
 
         if (suggestions.isNotEmpty) {
@@ -84,13 +88,12 @@ class LocationService {
       final nominatimUri = Uri.parse(
         'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(cleanQuery)}&format=json&addressdetails=1&limit=6',
       );
-      final response = await _client.get(
-        nominatimUri,
-        headers: {'User-Agent': 'SkillTokApp/1.0'},
-      ).timeout(const Duration(seconds: 4));
+      final response = await _client
+          .get(nominatimUri, headers: {'User-Agent': 'SkillTokApp/1.0'})
+          .timeout(const Duration(seconds: 4));
 
       if (response.statusCode == 200) {
-        final List data = json.decode(response.body);
+        final List data = json.decode(response.body) as List;
         final List<LocationSuggestion> suggestions = [];
 
         for (var item in data) {
@@ -101,11 +104,13 @@ class LocationService {
           final title = parts.first;
           final subtitle = parts.skip(1).take(3).join(', ');
 
-          suggestions.add(LocationSuggestion(
-            title: title,
-            subtitle: subtitle,
-            fullAddress: displayName,
-          ));
+          suggestions.add(
+            LocationSuggestion(
+              title: title,
+              subtitle: subtitle,
+              fullAddress: displayName,
+            ),
+          );
         }
 
         return suggestions;

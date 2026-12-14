@@ -30,7 +30,14 @@ class VideoFilterPresetPanel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
             child: Row(
               children: [
-                const Text('Intensity', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Intensity',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 Expanded(
                   child: Slider(
                     value: filterIntensity,
@@ -41,7 +48,14 @@ class VideoFilterPresetPanel extends StatelessWidget {
                     onChanged: onIntensityChanged,
                   ),
                 ),
-                Text('${(filterIntensity * 100).toInt()}%', style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text(
+                  '${(filterIntensity * 100).toInt()}%',
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
           ),
@@ -81,24 +95,48 @@ class VideoFilterPresetPanel extends StatelessWidget {
                                 colorFilter: filter.matrix != null
                                     ? ColorFilter.matrix(filter.matrix!)
                                     : const ColorFilter.matrix([
-                                        1, 0, 0, 0, 0,
-                                        0, 1, 0, 0, 0,
-                                        0, 0, 1, 0, 0,
-                                        0, 0, 0, 1, 0,
+                                        1,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        1,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        1,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        1,
+                                        0,
                                       ]),
                                 child: Image.memory(
                                   timelineThumbnails.first,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => Container(
                                     color: Colors.grey.shade800,
-                                    child: const Icon(Icons.movie_rounded, color: Colors.white38, size: 16),
+                                    child: const Icon(
+                                      Icons.movie_rounded,
+                                      color: Colors.white38,
+                                      size: 16,
+                                    ),
                                   ),
                                 ),
                               )
                             : Container(
                                 decoration: const BoxDecoration(
                                   gradient: LinearGradient(
-                                    colors: [Colors.purpleAccent, Colors.pinkAccent, Colors.orangeAccent],
+                                    colors: [
+                                      Colors.purpleAccent,
+                                      Colors.pinkAccent,
+                                      Colors.orangeAccent,
+                                    ],
                                   ),
                                 ),
                               ),
@@ -154,7 +192,14 @@ class VideoEditorAdjustPanel extends StatelessWidget {
             children: [
               const SizedBox(
                 width: 75,
-                child: Text('Brightness', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Brightness',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               Expanded(
                 child: SizedBox(
@@ -175,7 +220,14 @@ class VideoEditorAdjustPanel extends StatelessWidget {
             children: [
               const SizedBox(
                 width: 75,
-                child: Text('Contrast', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Contrast',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               Expanded(
                 child: SizedBox(
@@ -196,7 +248,14 @@ class VideoEditorAdjustPanel extends StatelessWidget {
             children: [
               const SizedBox(
                 width: 75,
-                child: Text('Saturation', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                child: Text(
+                  'Saturation',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
               Expanded(
                 child: SizedBox(
@@ -244,7 +303,10 @@ class VideoEditorSpeedPanel extends StatelessWidget {
               onTap: () => onSpeedSelected(speed),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: isSel ? AppColors.accent : Colors.white12,
                   borderRadius: BorderRadius.circular(16),
@@ -298,7 +360,11 @@ class VideoEditorTrimPanel extends StatelessWidget {
             children: [
               Text(
                 'Trim: ${trimStart.toStringAsFixed(1)}s - ${trimEnd.toStringAsFixed(1)}s',
-                style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -309,7 +375,11 @@ class VideoEditorTrimPanel extends StatelessWidget {
                 ),
                 child: Text(
                   '${trimmedDur.toStringAsFixed(1)}s / ${dur.toStringAsFixed(1)}s (min 1s)',
-                  style: const TextStyle(color: Colors.yellowAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.yellowAccent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -343,7 +413,11 @@ class VideoEditorTrimPanel extends StatelessWidget {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Container(
                                       color: Colors.grey.shade800,
-                                      child: const Icon(Icons.movie_rounded, color: Colors.white38, size: 16),
+                                      child: const Icon(
+                                        Icons.movie_rounded,
+                                        color: Colors.white38,
+                                        size: 16,
+                                      ),
                                     ),
                                   ),
                                 );
@@ -353,7 +427,10 @@ class VideoEditorTrimPanel extends StatelessWidget {
                               child: SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.accent,
+                                ),
                               ),
                             ),
                     ),
@@ -362,14 +439,18 @@ class VideoEditorTrimPanel extends StatelessWidget {
                       width: leftPx,
                       top: 0,
                       bottom: 0,
-                      child: Container(color: Colors.black.withValues(alpha: 0.7)),
+                      child: Container(
+                        color: Colors.black.withValues(alpha: 0.7),
+                      ),
                     ),
                     Positioned(
                       left: rightPx,
                       right: 0,
                       top: 0,
                       bottom: 0,
-                      child: Container(color: Colors.black.withValues(alpha: 0.7)),
+                      child: Container(
+                        color: Colors.black.withValues(alpha: 0.7),
+                      ),
                     ),
                     Positioned(
                       left: leftPx,
@@ -378,14 +459,23 @@ class VideoEditorTrimPanel extends StatelessWidget {
                       bottom: 0,
                       child: Container(
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFFFD700), width: 2.5),
+                          border: Border.all(
+                            color: const Color(0xFFFFD700),
+                            width: 2.5,
+                          ),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Container(width: 10, color: const Color(0xFFFFD700)),
-                            Container(width: 10, color: const Color(0xFFFFD700)),
+                            Container(
+                              width: 10,
+                              color: const Color(0xFFFFD700),
+                            ),
+                            Container(
+                              width: 10,
+                              color: const Color(0xFFFFD700),
+                            ),
                           ],
                         ),
                       ),
@@ -393,7 +483,10 @@ class VideoEditorTrimPanel extends StatelessWidget {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onHorizontalDragUpdate: (details) {
-                        final localX = details.localPosition.dx.clamp(0.0, maxWidth);
+                        final localX = details.localPosition.dx.clamp(
+                          0.0,
+                          maxWidth,
+                        );
                         final newTime = (localX / maxWidth) * dur;
 
                         final distToStart = (newTime - trimStart).abs();
@@ -401,11 +494,17 @@ class VideoEditorTrimPanel extends StatelessWidget {
 
                         if (distToStart < distToEnd) {
                           final maxStart = trimEnd - 1.0;
-                          final validStart = newTime.clamp(0.0, maxStart >= 0 ? maxStart : 0.0);
+                          final validStart = newTime.clamp(
+                            0.0,
+                            maxStart >= 0 ? maxStart : 0.0,
+                          );
                           onTrimChanged(validStart, trimEnd);
                         } else {
                           final minEnd = trimStart + 1.0;
-                          final validEnd = newTime.clamp(minEnd <= dur ? minEnd : dur, dur);
+                          final validEnd = newTime.clamp(
+                            minEnd <= dur ? minEnd : dur,
+                            dur,
+                          );
                           onTrimChanged(trimStart, validEnd);
                         }
                       },
@@ -562,7 +661,10 @@ class VideoEditorAudioPanel extends StatelessWidget {
                       onTap: onToggleMute,
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: (isMuted || effectiveOrigVol == 0)
                               ? Colors.redAccent.withValues(alpha: 0.2)
@@ -589,7 +691,9 @@ class VideoEditorAudioPanel extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              isMuted || effectiveOrigVol == 0 ? 'MUTED' : '$origPercent%',
+                              isMuted || effectiveOrigVol == 0
+                                  ? 'MUTED'
+                                  : '$origPercent%',
                               style: TextStyle(
                                 color: isMuted || effectiveOrigVol == 0
                                     ? Colors.redAccent
@@ -609,25 +713,45 @@ class VideoEditorAudioPanel extends StatelessWidget {
                 // Volume Slider
                 Row(
                   children: [
-                    const Text('0%', style: TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w600)),
+                    const Text(
+                      '0%',
+                      style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     Expanded(
                       child: SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: 4,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 7,
+                          ),
+                          overlayShape: const RoundSliderOverlayShape(
+                            overlayRadius: 14,
+                          ),
                         ),
                         child: Slider(
                           value: effectiveOrigVol.clamp(0.0, 1.5),
                           min: 0.0,
                           max: 1.5,
-                          activeColor: isMuted ? Colors.redAccent : AppColors.accent,
+                          activeColor: isMuted
+                              ? Colors.redAccent
+                              : AppColors.accent,
                           inactiveColor: Colors.white12,
                           onChanged: (v) => onOriginalVolumeChanged(v),
                         ),
                       ),
                     ),
-                    const Text('150%', style: TextStyle(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w600)),
+                    const Text(
+                      '150%',
+                      style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -669,7 +793,9 @@ class VideoEditorAudioPanel extends StatelessWidget {
                           ),
                           child: Icon(
                             Icons.mic_rounded,
-                            color: isRecordingVoiceover ? Colors.redAccent : AppColors.accent,
+                            color: isRecordingVoiceover
+                                ? Colors.redAccent
+                                : AppColors.accent,
                             size: 16,
                           ),
                         ),
@@ -687,7 +813,10 @@ class VideoEditorAudioPanel extends StatelessWidget {
                     ),
                     if (voiceoverPath != null && !isRecordingVoiceover)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.accent.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
@@ -712,7 +841,9 @@ class VideoEditorAudioPanel extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.redAccent.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: Colors.redAccent.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -739,12 +870,23 @@ class VideoEditorAudioPanel extends StatelessWidget {
                             backgroundColor: Colors.redAccent,
                             foregroundColor: Colors.white,
                             elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             minimumSize: Size.zero,
                           ),
                           icon: const Icon(Icons.stop_rounded, size: 14),
-                          label: const Text('STOP', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          label: const Text(
+                            'STOP',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           onPressed: onStopRecording,
                         ),
                       ],
@@ -755,7 +897,9 @@ class VideoEditorAudioPanel extends StatelessWidget {
                   SliderTheme(
                     data: SliderTheme.of(context).copyWith(
                       trackHeight: 4,
-                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 7,
+                      ),
                     ),
                     child: Slider(
                       value: voiceoverVolume.clamp(0.0, 1.5),
@@ -768,14 +912,22 @@ class VideoEditorAudioPanel extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 14),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: Colors.greenAccent,
+                        size: 14,
+                      ),
                       const SizedBox(width: 4),
                       const Expanded(
                         child: Text(
                           'Voiceover Added',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -783,13 +935,27 @@ class VideoEditorAudioPanel extends StatelessWidget {
                         onTap: onStartRecording,
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 4,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: const [
-                              Icon(Icons.mic_rounded, color: AppColors.accent, size: 13),
+                              Icon(
+                                Icons.mic_rounded,
+                                color: AppColors.accent,
+                                size: 13,
+                              ),
                               SizedBox(width: 2),
-                              Text('Re-record', style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+                              Text(
+                                'Re-record',
+                                style: TextStyle(
+                                  color: AppColors.accent,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -799,12 +965,26 @@ class VideoEditorAudioPanel extends StatelessWidget {
                         onTap: onDeleteVoiceover,
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           child: Row(
                             children: const [
-                              Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 13),
+                              Icon(
+                                Icons.delete_outline_rounded,
+                                color: Colors.redAccent,
+                                size: 13,
+                              ),
                               SizedBox(width: 4),
-                              Text('Remove', style: TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold)),
+                              Text(
+                                'Remove',
+                                style: TextStyle(
+                                  color: Colors.redAccent,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -818,7 +998,10 @@ class VideoEditorAudioPanel extends StatelessWidget {
                       onTap: onStartRecording,
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
@@ -827,12 +1010,18 @@ class VideoEditorAudioPanel extends StatelessWidget {
                             ],
                           ),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppColors.accent.withValues(alpha: 0.6)),
+                          border: Border.all(
+                            color: AppColors.accent.withValues(alpha: 0.6),
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: const [
-                            Icon(Icons.mic_rounded, color: AppColors.accent, size: 18),
+                            Icon(
+                              Icons.mic_rounded,
+                              color: AppColors.accent,
+                              size: 18,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Record Voice Over',
@@ -889,7 +1078,10 @@ class VideoEditorAudioPanel extends StatelessWidget {
                     ),
                     if (selectedMusic != null)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.accent.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
@@ -912,7 +1104,9 @@ class VideoEditorAudioPanel extends StatelessWidget {
                   SliderTheme(
                     data: SliderTheme.of(context).copyWith(
                       trackHeight: 4,
-                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 7,
+                      ),
                     ),
                     child: Slider(
                       value: musicVolume.clamp(0.0, 1.0),
@@ -942,13 +1136,23 @@ class VideoEditorAudioPanel extends StatelessWidget {
                             color: AppColors.accent.withValues(alpha: 0.2),
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: selectedMusic!.coverUrl != null && selectedMusic!.coverUrl!.isNotEmpty
+                          child:
+                              selectedMusic!.coverUrl != null &&
+                                  selectedMusic!.coverUrl!.isNotEmpty
                               ? CachedNetworkImage(
                                   imageUrl: selectedMusic!.coverUrl!,
                                   fit: BoxFit.cover,
-                                  errorWidget: (_, __, ___) => const Icon(Icons.music_note_rounded, color: AppColors.accent, size: 20),
+                                  errorWidget: (_, __, ___) => const Icon(
+                                    Icons.music_note_rounded,
+                                    color: AppColors.accent,
+                                    size: 20,
+                                  ),
                                 )
-                              : const Icon(Icons.music_note_rounded, color: AppColors.accent, size: 20),
+                              : const Icon(
+                                  Icons.music_note_rounded,
+                                  color: AppColors.accent,
+                                  size: 20,
+                                ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -959,13 +1163,20 @@ class VideoEditorAudioPanel extends StatelessWidget {
                                 selectedMusic!.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
                               ),
                               Text(
                                 selectedMusic!.artist,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: Colors.white54, fontSize: 10),
+                                style: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 10,
+                                ),
                               ),
                             ],
                           ),
@@ -974,13 +1185,27 @@ class VideoEditorAudioPanel extends StatelessWidget {
                           onTap: onOpenPicker,
                           borderRadius: BorderRadius.circular(12),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: const [
-                                Icon(Icons.swap_horiz_rounded, color: AppColors.accent, size: 14),
+                                Icon(
+                                  Icons.swap_horiz_rounded,
+                                  color: AppColors.accent,
+                                  size: 14,
+                                ),
                                 SizedBox(width: 2),
-                                Text('Change', style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+                                Text(
+                                  'Change',
+                                  style: TextStyle(
+                                    color: AppColors.accent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -990,13 +1215,27 @@ class VideoEditorAudioPanel extends StatelessWidget {
                           onTap: () => onMusicChanged(null),
                           borderRadius: BorderRadius.circular(12),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: const [
-                                Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 14),
+                                Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.redAccent,
+                                  size: 14,
+                                ),
                                 SizedBox(width: 2),
-                                Text('Remove', style: TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold)),
+                                Text(
+                                  'Remove',
+                                  style: TextStyle(
+                                    color: Colors.redAccent,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -1009,17 +1248,28 @@ class VideoEditorAudioPanel extends StatelessWidget {
                   // Start Offset Slider
                   Row(
                     children: [
-                      const Text('Start Offset', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Start Offset',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       Expanded(
                         child: SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 3,
-                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                            thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 6,
+                            ),
                           ),
                           child: Slider(
                             value: musicStartOffset,
                             min: 0.0,
-                            max: selectedMusic!.durationSec > 1.0 ? selectedMusic!.durationSec - 1.0 : 0.0,
+                            max: selectedMusic!.durationSec > 1.0
+                                ? selectedMusic!.durationSec - 1.0
+                                : 0.0,
                             activeColor: AppColors.accent,
                             inactiveColor: Colors.white12,
                             onChanged: onMusicStartOffsetChanged,
@@ -1028,7 +1278,11 @@ class VideoEditorAudioPanel extends StatelessWidget {
                       ),
                       Text(
                         '${musicStartOffset.toStringAsFixed(1)}s',
-                        style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: AppColors.accent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -1039,7 +1293,10 @@ class VideoEditorAudioPanel extends StatelessWidget {
                       onTap: onOpenPicker,
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.accent,
                           borderRadius: BorderRadius.circular(20),
@@ -1054,7 +1311,11 @@ class VideoEditorAudioPanel extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: const [
-                            Icon(Icons.add_rounded, color: Colors.black, size: 18),
+                            Icon(
+                              Icons.add_rounded,
+                              color: Colors.black,
+                              size: 18,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               'Add Music Track',
@@ -1101,8 +1362,14 @@ class VideoEditorAudioPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildCapCutPreset(String label, double value, double currentVal, bool muted) {
-    final bool isSelected = !muted && (currentVal - value).abs() < 0.05 || (muted && value == 0.0);
+  Widget _buildCapCutPreset(
+    String label,
+    double value,
+    double currentVal,
+    bool muted,
+  ) {
+    final bool isSelected =
+        !muted && (currentVal - value).abs() < 0.05 || (muted && value == 0.0);
     return InkWell(
       onTap: () {
         if (value == 0.0) {
@@ -1168,7 +1435,10 @@ class VideoEditorRatioTransformPanel extends StatelessWidget {
                 onTap: () => onRatioSelected(r),
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isSel ? AppColors.accent : Colors.white12,
                     borderRadius: BorderRadius.circular(14),
@@ -1186,12 +1456,20 @@ class VideoEditorRatioTransformPanel extends StatelessWidget {
             }),
             const SizedBox(width: 16),
             IconButton(
-              icon: const Icon(Icons.rotate_90_degrees_ccw_rounded, color: Colors.white, size: 22),
+              icon: const Icon(
+                Icons.rotate_90_degrees_ccw_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
               onPressed: onRotate,
               tooltip: 'Rotate',
             ),
             IconButton(
-              icon: Icon(Icons.flip_rounded, color: isFlipped ? AppColors.accent : Colors.white, size: 22),
+              icon: Icon(
+                Icons.flip_rounded,
+                color: isFlipped ? AppColors.accent : Colors.white,
+                size: 22,
+              ),
               onPressed: onFlip,
               tooltip: 'Flip',
             ),
@@ -1246,7 +1524,11 @@ class VideoEditorCropPanel extends StatelessWidget {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.refresh_rounded, color: AppColors.accent, size: 14),
+                  Icon(
+                    Icons.refresh_rounded,
+                    color: AppColors.accent,
+                    size: 14,
+                  ),
                   SizedBox(width: 4),
                   Text(
                     'Reset',
@@ -1268,7 +1550,10 @@ class VideoEditorCropPanel extends StatelessWidget {
               onTap: () => onRatioSelected(r),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isSel ? AppColors.accent : Colors.white12,
                   borderRadius: BorderRadius.circular(14),
@@ -1307,10 +1592,12 @@ class VideoEditorOverlayTimingPanel extends StatefulWidget {
   });
 
   @override
-  State<VideoEditorOverlayTimingPanel> createState() => _VideoEditorOverlayTimingPanelState();
+  State<VideoEditorOverlayTimingPanel> createState() =>
+      _VideoEditorOverlayTimingPanelState();
 }
 
-class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTimingPanel> {
+class _VideoEditorOverlayTimingPanelState
+    extends State<VideoEditorOverlayTimingPanel> {
   int _selectedTabIndex = 0; // 0: Text, 1: Stickers
 
   @override
@@ -1326,9 +1613,14 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
             GestureDetector(
               onTap: () => setState(() => _selectedTabIndex = 0),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: _selectedTabIndex == 0 ? AppColors.accent : Colors.white12,
+                  color: _selectedTabIndex == 0
+                      ? AppColors.accent
+                      : Colors.white12,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -1345,9 +1637,14 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
             GestureDetector(
               onTap: () => setState(() => _selectedTabIndex = 1),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: _selectedTabIndex == 1 ? AppColors.accent : Colors.white12,
+                  color: _selectedTabIndex == 1
+                      ? AppColors.accent
+                      : Colors.white12,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -1388,7 +1685,10 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
       itemBuilder: (context, index) {
         final item = widget.textOverlays[index];
         final start = item.startTime.clamp(0.0, maxDur);
-        final end = (item.endTime > maxDur ? maxDur : item.endTime).clamp(start + 0.5, maxDur);
+        final end = (item.endTime > maxDur ? maxDur : item.endTime).clamp(
+          start + 0.5,
+          maxDur,
+        );
 
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
@@ -1403,19 +1703,31 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
             children: [
               Row(
                 children: [
-                  const Icon(Icons.title_rounded, color: AppColors.accent, size: 14),
+                  const Icon(
+                    Icons.title_rounded,
+                    color: AppColors.accent,
+                    size: 14,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       item.text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   Text(
                     '${start.toStringAsFixed(1)}s - ${end.toStringAsFixed(1)}s',
-                    style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -1425,8 +1737,12 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 3,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                    ),
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 12,
+                    ),
                   ),
                   child: RangeSlider(
                     values: RangeValues(start, end),
@@ -1435,7 +1751,9 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
                     activeColor: AppColors.accent,
                     inactiveColor: Colors.white24,
                     onChanged: (RangeValues values) {
-                      final updatedList = List<TextOverlayItem>.from(widget.textOverlays);
+                      final updatedList = List<TextOverlayItem>.from(
+                        widget.textOverlays,
+                      );
                       updatedList[index] = item.copyWith(
                         startTime: values.start,
                         endTime: values.end,
@@ -1468,7 +1786,10 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
       itemBuilder: (context, index) {
         final item = widget.stickerOverlays[index];
         final start = item.startTime.clamp(0.0, maxDur);
-        final end = (item.endTime > maxDur ? maxDur : item.endTime).clamp(start + 0.5, maxDur);
+        final end = (item.endTime > maxDur ? maxDur : item.endTime).clamp(
+          start + 0.5,
+          maxDur,
+        );
 
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
@@ -1488,12 +1809,20 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
                   const Expanded(
                     child: Text(
                       'Sticker / Emoji',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   Text(
                     '${start.toStringAsFixed(1)}s - ${end.toStringAsFixed(1)}s',
-                    style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),
@@ -1503,8 +1832,12 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
                     trackHeight: 3,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                    ),
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 12,
+                    ),
                   ),
                   child: RangeSlider(
                     values: RangeValues(start, end),
@@ -1513,7 +1846,9 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
                     activeColor: AppColors.accent,
                     inactiveColor: Colors.white24,
                     onChanged: (RangeValues values) {
-                      final updatedList = List<StickerOverlayItem>.from(widget.stickerOverlays);
+                      final updatedList = List<StickerOverlayItem>.from(
+                        widget.stickerOverlays,
+                      );
                       updatedList[index] = item.copyWith(
                         startTime: values.start,
                         endTime: values.end,
@@ -1578,16 +1913,30 @@ class VideoEditorDrawingPanel extends StatelessWidget {
               InkWell(
                 onTap: () => onEraserToggled(!isEraser),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: isEraser ? AppColors.accent : Colors.white12,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.cleaning_services_rounded, size: 16, color: isEraser ? Colors.black : Colors.white),
+                      Icon(
+                        Icons.cleaning_services_rounded,
+                        size: 16,
+                        color: isEraser ? Colors.black : Colors.white,
+                      ),
                       const SizedBox(width: 4),
-                      Text('Eraser', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isEraser ? Colors.black : Colors.white)),
+                      Text(
+                        'Eraser',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: isEraser ? Colors.black : Colors.white,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1595,19 +1944,34 @@ class VideoEditorDrawingPanel extends StatelessWidget {
               const SizedBox(width: 8),
               // Undo
               IconButton(
-                icon: const Icon(Icons.undo_rounded, color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.undo_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 onPressed: onUndo,
                 tooltip: 'Undo',
               ),
               // Clear All
               IconButton(
-                icon: const Icon(Icons.delete_sweep_rounded, color: Colors.redAccent, size: 20),
+                icon: const Icon(
+                  Icons.delete_sweep_rounded,
+                  color: Colors.redAccent,
+                  size: 20,
+                ),
                 onPressed: onClear,
                 tooltip: 'Clear All',
               ),
               const Spacer(),
               // Stroke Width
-              Text('${strokeWidth.toInt()}px', style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+              Text(
+                '${strokeWidth.toInt()}px',
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               SizedBox(
                 width: 100,
                 child: Slider(
@@ -1660,10 +2024,7 @@ class VideoEditorDrawingPanel extends StatelessWidget {
 class VideoEditorGiphyPanel extends StatelessWidget {
   final ValueChanged<String> onGifSelected;
 
-  const VideoEditorGiphyPanel({
-    super.key,
-    required this.onGifSelected,
-  });
+  const VideoEditorGiphyPanel({super.key, required this.onGifSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -1681,7 +2042,14 @@ class VideoEditorGiphyPanel extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Trending GIF Stickers', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+            child: Text(
+              'Trending GIF Stickers',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ),
         Expanded(
@@ -1706,8 +2074,18 @@ class VideoEditorGiphyPanel extends StatelessWidget {
                   child: CachedNetworkImage(
                     imageUrl: url,
                     fit: BoxFit.cover,
-                    placeholder: (_, __) => const Center(child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent))),
-                    errorWidget: (_, __, ___) => const Icon(Icons.gif_rounded, color: Colors.white54),
+                    placeholder: (_, __) => const Center(
+                      child: SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ),
+                    errorWidget: (_, __, ___) =>
+                        const Icon(Icons.gif_rounded, color: Colors.white54),
                   ),
                 ),
               );
@@ -1745,7 +2123,14 @@ class VideoEditorEffectsPanel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
             child: Row(
               children: [
-                const Text('Effect Intensity', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Effect Intensity',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 Expanded(
                   child: Slider(
                     value: effectIntensity,
@@ -1756,7 +2141,14 @@ class VideoEditorEffectsPanel extends StatelessWidget {
                     onChanged: onIntensityChanged,
                   ),
                 ),
-                Text('${(effectIntensity * 100).toInt()}%', style: const TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+                Text(
+                  '${(effectIntensity * 100).toInt()}%',
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1778,7 +2170,9 @@ class VideoEditorEffectsPanel extends StatelessWidget {
                   width: 72,
                   margin: const EdgeInsets.only(right: 12),
                   decoration: BoxDecoration(
-                    color: isSel ? AppColors.accent.withValues(alpha: 0.2) : Colors.white10,
+                    color: isSel
+                        ? AppColors.accent.withValues(alpha: 0.2)
+                        : Colors.white10,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSel ? AppColors.accent : Colors.white24,

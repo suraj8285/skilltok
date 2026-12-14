@@ -36,18 +36,34 @@ class ExploreVideo {
   factory ExploreVideo.fromJson(Map<String, dynamic> json) {
     return ExploreVideo(
       id: (json['id'] ?? json['_id'] ?? '').toString(),
-      title: json['title'] ?? '',
-      description: json['description'],
-      thumbnailUrl: json['thumbnail_url'] ?? json['thumbnailUrl'] ?? json['thumbnail'] ?? '',
-      videoUrl: json['video_url'] ?? json['videoUrl'] ?? '',
-      viewCount: json['view_count'] ?? json['views'] ?? 0,
-      likeCount: json['like_count'] ?? json['likes_count'] ?? json['likesCount'] ?? json['likes'] ?? 0,
-      commentCount: json['comment_count'] ?? json['comments'] ?? 0,
-      userId: (json['user_id'] ?? json['userId'] ?? json['creator_id'] ?? json['creatorId'] ?? '').toString(),
-      channelName: json['channel_name'],
-      username: json['username'],
-      avatarUrl: json['avatar_url'] ?? json['avatarUrl'] ?? '',
-      isLiked: json['is_liked'] ?? json['_isLiked'],
+      title: (json['title'] ?? '').toString(),
+      description: json['description']?.toString(),
+      thumbnailUrl:
+          (json['thumbnail_url'] ??
+                  json['thumbnailUrl'] ??
+                  json['thumbnail'] ??
+                  '')
+              .toString(),
+      videoUrl: (json['video_url'] ?? json['videoUrl'] ?? '').toString(),
+      viewCount: (json['view_count'] ?? json['views'] ?? 0) as int,
+      likeCount:
+          (json['like_count'] ??
+                  json['likes_count'] ??
+                  json['likesCount'] ??
+                  json['likes'] ??
+                  0) as int,
+      commentCount: (json['comment_count'] ?? json['comments'] ?? 0) as int,
+      userId:
+          (json['user_id'] ??
+                  json['userId'] ??
+                  json['creator_id'] ??
+                  json['creatorId'] ??
+                  '')
+              .toString(),
+      channelName: json['channel_name']?.toString(),
+      username: json['username']?.toString(),
+      avatarUrl: (json['avatar_url'] ?? json['avatarUrl'] ?? '').toString(),
+      isLiked: (json['is_liked'] ?? json['_isLiked']) as bool?,
       location: json['location']?.toString(),
       taggedUsers: (json['tagged_users'] ?? json['taggedUsers'])?.toString(),
     );
@@ -100,11 +116,11 @@ class ExploreCreator {
       parsedFollowers = int.tryParse(rawFollowers) ?? 0;
     }
     return ExploreCreator(
-      id: json['id'] ?? '',
-      username: json['username'] ?? '',
-      avatarUrl: json['avatar_url'] ?? json['avatar'] ?? '',
-      channelName: json['channel_name'] ?? '',
-      fullName: json['full_name'] ?? json['fullName'] ?? '',
+      id: (json['id'] ?? '').toString(),
+      username: (json['username'] ?? '').toString(),
+      avatarUrl: (json['avatar_url'] ?? json['avatar'] ?? '').toString(),
+      channelName: (json['channel_name'] ?? '').toString(),
+      fullName: (json['full_name'] ?? json['fullName'] ?? '').toString(),
       followerCount: parsedFollowers,
     );
   }
@@ -128,14 +144,16 @@ class ExploreResponse {
         .where((v) {
           final user = v['user'] ?? v['creator'] ?? v['author'];
           if (user is Map) {
-            final isDeactivated = user['is_deactivated'] == true ||
+            final isDeactivated =
+                user['is_deactivated'] == true ||
                 user['isDeactivated'] == true ||
                 user['is_active'] == false ||
                 user['isActive'] == false ||
                 user['status'] == 'deactivated';
             if (isDeactivated) return false;
           }
-          final isDeactivated = v['is_deactivated'] == true ||
+          final isDeactivated =
+              v['is_deactivated'] == true ||
               v['isDeactivated'] == true ||
               v['is_active'] == false ||
               v['status'] == 'deactivated';
@@ -145,10 +163,10 @@ class ExploreResponse {
         .toList();
 
     return ExploreResponse(
-      success: json['success'] ?? false,
+      success: (json['success'] ?? false) as bool,
       videos: activeVideos,
       pagination: json['pagination'] != null
-          ? Pagination.fromJson(json['pagination'])
+          ? Pagination.fromJson(json['pagination'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -175,7 +193,8 @@ class SearchResponse {
     final activeCreators = rawCreators
         .whereType<Map<String, dynamic>>()
         .where((c) {
-          final isDeactivated = c['is_deactivated'] == true ||
+          final isDeactivated =
+              c['is_deactivated'] == true ||
               c['isDeactivated'] == true ||
               c['is_active'] == false ||
               c['isActive'] == false ||
@@ -190,14 +209,16 @@ class SearchResponse {
         .where((v) {
           final user = v['user'] ?? v['creator'] ?? v['author'];
           if (user is Map) {
-            final isDeactivated = user['is_deactivated'] == true ||
+            final isDeactivated =
+                user['is_deactivated'] == true ||
                 user['isDeactivated'] == true ||
                 user['is_active'] == false ||
                 user['isActive'] == false ||
                 user['status'] == 'deactivated';
             if (isDeactivated) return false;
           }
-          final isDeactivated = v['is_deactivated'] == true ||
+          final isDeactivated =
+              v['is_deactivated'] == true ||
               v['isDeactivated'] == true ||
               v['is_active'] == false ||
               v['status'] == 'deactivated';
@@ -207,11 +228,11 @@ class SearchResponse {
         .toList();
 
     return SearchResponse(
-      success: json['success'] ?? false,
+      success: (json['success'] ?? false) as bool,
       creators: activeCreators,
       videos: activeVideos,
       pagination: json['pagination'] != null
-          ? Pagination.fromJson(json['pagination'])
+          ? Pagination.fromJson(json['pagination'] as Map<String, dynamic>)
           : null,
     );
   }
@@ -232,10 +253,10 @@ class Pagination {
 
   factory Pagination.fromJson(Map<String, dynamic> json) {
     return Pagination(
-      page: json['page'] ?? 1,
-      limit: json['limit'] ?? 20,
-      total: json['total'],
-      totalPages: json['totalPages'],
+      page: (json['page'] ?? 1) as int,
+      limit: (json['limit'] ?? 20) as int,
+      total: json['total'] as int?,
+      totalPages: json['totalPages'] as int?,
     );
   }
 }

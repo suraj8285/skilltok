@@ -120,8 +120,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     });
   }
 
-
-
   // ───────────────────────────── Media helpers ─────────────────────────────
   Future<File?> _generateThumbnail(String videoPath) async {
     try {
@@ -479,7 +477,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           : (_selectedInterestName ?? 'General');
       request.fields['description'] = caption;
       request.fields['category'] =
-      (_selectedInterestName != null && _selectedInterestName!.isNotEmpty)
+          (_selectedInterestName != null && _selectedInterestName!.isNotEmpty)
           ? _selectedInterestName!
           : 'General';
 
@@ -711,18 +709,18 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             onTap: isUploading
                                 ? () {}
                                 : () async {
-                              await _videoController?.dispose();
-                              _videoController = null;
-                              setState(() {
-                                _selectedTab = 0;
-                                _selectedMedia = null;
-                                _originalPhotoFile = null;
-                                _originalVideoFile = null;
-                                _thumbnailFile = null;
-                                _isVideoInitialized = false;
-                                _taggedUsers = [];
-                              });
-                            },
+                                    await _videoController?.dispose();
+                                    _videoController = null;
+                                    setState(() {
+                                      _selectedTab = 0;
+                                      _selectedMedia = null;
+                                      _originalPhotoFile = null;
+                                      _originalVideoFile = null;
+                                      _thumbnailFile = null;
+                                      _isVideoInitialized = false;
+                                      _taggedUsers = [];
+                                    });
+                                  },
                           ),
                           _TabItem(
                             label: 'Reel',
@@ -731,18 +729,18 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             onTap: isUploading
                                 ? () {}
                                 : () async {
-                              await _videoController?.dispose();
-                              _videoController = null;
-                              setState(() {
-                                _selectedTab = 1;
-                                _selectedMedia = null;
-                                _originalPhotoFile = null;
-                                _originalVideoFile = null;
-                                _thumbnailFile = null;
-                                _isVideoInitialized = false;
-                                _taggedUsers = [];
-                              });
-                            },
+                                    await _videoController?.dispose();
+                                    _videoController = null;
+                                    setState(() {
+                                      _selectedTab = 1;
+                                      _selectedMedia = null;
+                                      _originalPhotoFile = null;
+                                      _originalVideoFile = null;
+                                      _thumbnailFile = null;
+                                      _isVideoInitialized = false;
+                                      _taggedUsers = [];
+                                    });
+                                  },
                           ),
                         ],
                       ),
@@ -762,8 +760,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             onTap: isUploading
                                 ? null
                                 : (_isVideo && _isVideoInitialized
-                                ? _togglePlayPause
-                                : _showMediaPicker),
+                                      ? _togglePlayPause
+                                      : _showMediaPicker),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
                               curve: Curves.easeOutCubic,
@@ -781,8 +779,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               clipBehavior: Clip.antiAlias,
                               child: _selectedMedia != null
                                   ? (_isVideo
-                                  ? _buildVideoPreview()
-                                  : _buildImagePreview())
+                                        ? _buildVideoPreview()
+                                        : _buildImagePreview())
                                   : _buildUploadPlaceholder(isReel),
                             ),
                           ),
@@ -848,9 +846,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                       border: InputBorder.none,
                                       isDense: true,
                                       contentPadding:
-                                      const EdgeInsets.symmetric(
-                                        vertical: 8,
-                                      ),
+                                          const EdgeInsets.symmetric(
+                                            vertical: 8,
+                                          ),
                                       counterText: "",
                                     ),
                                   ),
@@ -932,10 +930,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                           final id = (i['_id'] ?? i['id'] ?? '')
                                               .toString();
                                           final name =
-                                          (i['name'] ??
-                                              i['title'] ??
-                                              'Unnamed')
-                                              .toString();
+                                              (i['name'] ??
+                                                      i['title'] ??
+                                                      'Unnamed')
+                                                  .toString();
                                           return DropdownMenuItem<String>(
                                             value: id,
                                             child: Text(
@@ -949,22 +947,22 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                         onChanged: isUploading
                                             ? null
                                             : (val) {
-                                          final picked = items.firstWhere(
-                                                (e) =>
-                                            (e['_id'] ?? e['id'])
-                                                .toString() ==
-                                                val,
-                                            orElse: () => {},
-                                          );
-                                          setState(() {
-                                            _selectedInterestId = val;
-                                            _selectedInterestName =
-                                                (picked['name'] ??
-                                                    picked['title'] ??
-                                                    '')
-                                                    .toString();
-                                          });
-                                        },
+                                                final picked = items.firstWhere(
+                                                  (e) =>
+                                                      (e['_id'] ?? e['id'])
+                                                          .toString() ==
+                                                      val,
+                                                  orElse: () => {},
+                                                );
+                                                setState(() {
+                                                  _selectedInterestId = val;
+                                                  _selectedInterestName =
+                                                      (picked['name'] ??
+                                                              picked['title'] ??
+                                                              '')
+                                                          .toString();
+                                                });
+                                              },
                                       ),
                                     ),
                                   ),
@@ -1006,7 +1004,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                             _onLocationQueryChanged(val),
                                         decoration: InputDecoration(
                                           hintText:
-                                          'Add Location (e.g. Mumbai, India)…',
+                                              'Add Location (e.g. Mumbai, India)…',
                                           hintStyle: TextStyle(
                                             color: _textDimColor,
                                             fontSize: 14,
@@ -1014,9 +1012,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                           border: InputBorder.none,
                                           isDense: true,
                                           contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            vertical: 6,
-                                          ),
+                                              const EdgeInsets.symmetric(
+                                                vertical: 6,
+                                              ),
                                         ),
                                       ),
                                     ),
@@ -1084,7 +1082,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                           shrinkWrap: true,
                                           padding: EdgeInsets.zero,
                                           itemCount:
-                                          _locationSuggestions.length,
+                                              _locationSuggestions.length,
                                           separatorBuilder: (_, __) => Divider(
                                             height: 1,
                                             color: isDark
@@ -1093,7 +1091,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                           ),
                                           itemBuilder: (context, index) {
                                             final item =
-                                            _locationSuggestions[index];
+                                                _locationSuggestions[index];
                                             return InkWell(
                                               onTap: () {
                                                 _locationController.text =
@@ -1103,7 +1101,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                                 setState(() {
                                                   _locationSuggestions = [];
                                                   _showLocationSuggestions =
-                                                  false;
+                                                      false;
                                                 });
                                                 FocusScope.of(
                                                   context,
@@ -1111,10 +1109,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                               },
                                               child: Padding(
                                                 padding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 12,
-                                                  vertical: 8,
-                                                ),
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 8,
+                                                    ),
                                                 child: Row(
                                                   children: [
                                                     const Icon(
@@ -1127,8 +1125,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                                     Expanded(
                                                       child: Column(
                                                         crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
                                                           Text(
                                                             item.title,
@@ -1136,8 +1134,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                                               color: _textColor,
                                                               fontSize: 13,
                                                               fontWeight:
-                                                              FontWeight
-                                                                  .w600,
+                                                                  FontWeight
+                                                                      .w600,
                                                             ),
                                                           ),
                                                           if (item
@@ -1147,13 +1145,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                                               item.subtitle,
                                                               style: TextStyle(
                                                                 color:
-                                                                _textDimColor,
+                                                                    _textDimColor,
                                                                 fontSize: 11,
                                                               ),
                                                               maxLines: 1,
                                                               overflow:
-                                                              TextOverflow
-                                                                  .ellipsis,
+                                                                  TextOverflow
+                                                                      .ellipsis,
                                                             ),
                                                         ],
                                                       ),
@@ -1185,56 +1183,56 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                   scrollDirection: Axis.horizontal,
                                   child: Row(
                                     children:
-                                    [
-                                      'Mumbai',
-                                      'Delhi',
-                                      'Bengaluru',
-                                      'Goa',
-                                      'Dubai',
-                                      'New York',
-                                    ].map((city) {
-                                      final isSelected = _locationController
-                                          .text
-                                          .contains(city);
-                                      return Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: 6,
-                                        ),
-                                        child: ChoiceChip(
-                                          label: Text(
-                                            city,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: isSelected
-                                                  ? Colors.black
-                                                  : (isDark
-                                                  ? Colors.white70
-                                                  : Colors
-                                                  .grey
-                                                  .shade800),
+                                        [
+                                          'Mumbai',
+                                          'Delhi',
+                                          'Bengaluru',
+                                          'Goa',
+                                          'Dubai',
+                                          'New York',
+                                        ].map((city) {
+                                          final isSelected = _locationController
+                                              .text
+                                              .contains(city);
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 6,
                                             ),
-                                          ),
-                                          selected: isSelected,
-                                          selectedColor: AppColors.accent,
-                                          backgroundColor: _surfaceHiColor,
-                                          onSelected: (selected) {
-                                            setState(() {
-                                              _locationDebounceTimer
-                                                  ?.cancel();
-                                              _locationSuggestions = [];
-                                              _showLocationSuggestions =
-                                              false;
-                                              if (selected) {
-                                                _locationController.text =
-                                                '$city, India';
-                                              } else {
-                                                _locationController.clear();
-                                              }
-                                            });
-                                          },
-                                        ),
-                                      );
-                                    }).toList(),
+                                            child: ChoiceChip(
+                                              label: Text(
+                                                city,
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: isSelected
+                                                      ? Colors.black
+                                                      : (isDark
+                                                            ? Colors.white70
+                                                            : Colors
+                                                                  .grey
+                                                                  .shade800),
+                                                ),
+                                              ),
+                                              selected: isSelected,
+                                              selectedColor: AppColors.accent,
+                                              backgroundColor: _surfaceHiColor,
+                                              onSelected: (selected) {
+                                                setState(() {
+                                                  _locationDebounceTimer
+                                                      ?.cancel();
+                                                  _locationSuggestions = [];
+                                                  _showLocationSuggestions =
+                                                      false;
+                                                  if (selected) {
+                                                    _locationController.text =
+                                                        '$city, India';
+                                                  } else {
+                                                    _locationController.clear();
+                                                  }
+                                                });
+                                              },
+                                            ),
+                                          );
+                                        }).toList(),
                                   ),
                                 ),
                               ],
@@ -1317,10 +1315,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                 _OptionTile(
                                   icon: Icons.closed_caption_outlined,
                                   label:
-                                  _videoEditResult
-                                      ?.textOverlays
-                                      .isNotEmpty ==
-                                      true
+                                      _videoEditResult
+                                              ?.textOverlays
+                                              .isNotEmpty ==
+                                          true
                                       ? 'Text Overlays (${_videoEditResult!.textOverlays.length})'
                                       : 'Add Text / Overlays',
                                   onTap: _openMediaEditor,
@@ -1483,12 +1481,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               : FontWeight.bold,
                           shadows: item.bgMode == 0
                               ? const [
-                            Shadow(
-                              color: Colors.black87,
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ]
+                                  Shadow(
+                                    color: Colors.black87,
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ]
                               : null,
                         ),
                       ),
@@ -1857,8 +1855,8 @@ class _AppBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(22),
                 gradient: canPost
                     ? const LinearGradient(
-                  colors: [AppColors.accent, AppColors.accentDark],
-                )
+                        colors: [AppColors.accent, AppColors.accentDark],
+                      )
                     : null,
                 color: canPost
                     ? null
@@ -1870,12 +1868,12 @@ class _AppBar extends StatelessWidget {
                 ),
                 boxShadow: canPost
                     ? [
-                  BoxShadow(
-                    color: AppColors.accent.withValues(alpha: 0.35),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
+                        BoxShadow(
+                          color: AppColors.accent.withValues(alpha: 0.35),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ]
                     : null,
               ),
               child: Text(
@@ -1930,17 +1928,17 @@ class _TabItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             gradient: selected
                 ? const LinearGradient(
-              colors: [AppColors.accent, AppColors.accentDark],
-            )
+                    colors: [AppColors.accent, AppColors.accentDark],
+                  )
                 : null,
             boxShadow: selected
                 ? [
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.28),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ]
+                    BoxShadow(
+                      color: AppColors.accent.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
                 : null,
           ),
           child: Row(

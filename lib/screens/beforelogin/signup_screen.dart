@@ -265,7 +265,9 @@ class _SignupScreenState extends State<SignupScreen>
                                 Text(
                                   "SkillTok",
                                   style: TextStyle(
-                                    color: isDark ? Colors.white : Colors.black87,
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
                                     fontSize: 32,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: -0.5,
@@ -372,7 +374,9 @@ class _SignupScreenState extends State<SignupScreen>
 
                             if (loading) {
                               return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
                                 child: Row(
                                   children: [
                                     SizedBox(
@@ -390,7 +394,9 @@ class _SignupScreenState extends State<SignupScreen>
                                       "Generating username suggestions...",
                                       style: TextStyle(
                                         color: isDark
-                                            ? Colors.white.withValues(alpha: 0.4)
+                                            ? Colors.white.withValues(
+                                                alpha: 0.4,
+                                              )
                                             : Colors.grey.shade600,
                                         fontSize: 12,
                                       ),
@@ -412,14 +418,18 @@ class _SignupScreenState extends State<SignupScreen>
                                     Icon(
                                       Icons.auto_awesome_rounded,
                                       size: 13,
-                                      color: AppColors.accent.withValues(alpha: 0.9),
+                                      color: AppColors.accent.withValues(
+                                        alpha: 0.9,
+                                      ),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       "Suggested handles:",
                                       style: TextStyle(
                                         color: isDark
-                                            ? Colors.white.withValues(alpha: 0.55)
+                                            ? Colors.white.withValues(
+                                                alpha: 0.55,
+                                              )
                                             : Colors.grey.shade700,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
@@ -433,9 +443,8 @@ class _SignupScreenState extends State<SignupScreen>
                                         final base = emailVal.contains('@')
                                             ? emailVal.split('@').first
                                             : null;
-                                        _authController.fetchUsernameSuggestions(
-                                          base,
-                                        );
+                                        _authController
+                                            .fetchUsernameSuggestions(base);
                                       },
                                       child: Text(
                                         "Refresh",
@@ -478,17 +487,23 @@ class _SignupScreenState extends State<SignupScreen>
                                         ),
                                         decoration: BoxDecoration(
                                           color: isSelected
-                                              ? AppColors.accent.withValues(alpha: 0.2)
+                                              ? AppColors.accent.withValues(
+                                                  alpha: 0.2,
+                                                )
                                               : (isDark
-                                                  ? const Color(0xff181826)
-                                                  : Colors.grey.shade100),
-                                          borderRadius: BorderRadius.circular(20),
+                                                    ? const Color(0xff181826)
+                                                    : Colors.grey.shade100),
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
                                           border: Border.all(
                                             color: isSelected
                                                 ? AppColors.accent
                                                 : (isDark
-                                                    ? Colors.white.withValues(alpha: 0.12)
-                                                    : Colors.grey.shade300),
+                                                      ? Colors.white.withValues(
+                                                          alpha: 0.12,
+                                                        )
+                                                      : Colors.grey.shade300),
                                             width: 1,
                                           ),
                                         ),
@@ -498,8 +513,10 @@ class _SignupScreenState extends State<SignupScreen>
                                             color: isSelected
                                                 ? AppColors.accent
                                                 : (isDark
-                                                    ? Colors.white.withValues(alpha: 0.85)
-                                                    : Colors.black87),
+                                                      ? Colors.white.withValues(
+                                                          alpha: 0.85,
+                                                        )
+                                                      : Colors.black87),
                                             fontSize: 12,
                                             fontWeight: isSelected
                                                 ? FontWeight.w700
@@ -608,8 +625,10 @@ class _SignupScreenState extends State<SignupScreen>
                                       color: isAgree
                                           ? AppColors.accent
                                           : (isDark
-                                              ? Colors.white.withValues(alpha: 0.25)
-                                              : Colors.grey.shade400),
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.25,
+                                                  )
+                                                : Colors.grey.shade400),
                                       width: 1.5,
                                     ),
                                   ),
@@ -629,7 +648,9 @@ class _SignupScreenState extends State<SignupScreen>
                                     text: TextSpan(
                                       style: TextStyle(
                                         color: isDark
-                                            ? Colors.white.withValues(alpha: 0.5)
+                                            ? Colors.white.withValues(
+                                                alpha: 0.5,
+                                              )
                                             : Colors.grey.shade700,
                                         fontSize: 13,
                                       ),
@@ -694,10 +715,14 @@ class _SignupScreenState extends State<SignupScreen>
                                     )
                                   : AnimatedOpacity(
                                       opacity: _canSubmit ? 1.0 : 0.45,
-                                      duration: const Duration(milliseconds: 200),
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
                                       child: DecoratedBox(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(14),
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
                                           gradient: const LinearGradient(
                                             colors: [
                                               AppColors.accent,
@@ -720,9 +745,8 @@ class _SignupScreenState extends State<SignupScreen>
                                             backgroundColor: Colors.transparent,
                                             shadowColor: Colors.transparent,
                                             shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(
-                                                14,
-                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                             ),
                                           ),
                                           onPressed: _canSubmit
@@ -841,7 +865,9 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade700,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.6)
+            : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -887,7 +913,9 @@ class _InputField extends StatelessWidget {
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withValues(alpha: 0.6)
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
@@ -912,14 +940,18 @@ class _InputField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.3)
+                      : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: suffixIcon,
@@ -967,7 +999,9 @@ class _PasswordField extends StatelessWidget {
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withValues(alpha: 0.6)
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
@@ -991,21 +1025,27 @@ class _PasswordField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "your password",
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.3)
+                      : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
             onPressed: onToggle,
             icon: Icon(
               obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-              color: isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.3)
+                  : Colors.grey.shade600,
               size: 20,
             ),
           ),
@@ -1042,7 +1082,9 @@ class _RoleDropdown extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300,
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.grey.shade300,
           width: 1.5,
         ),
       ),

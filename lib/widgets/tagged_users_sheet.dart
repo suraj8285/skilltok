@@ -13,32 +13,47 @@ List<Map<String, String>> parseTaggedUsers(dynamic raw) {
   try {
     final decoded = jsonDecode(str);
     if (decoded is List) {
-      return decoded.map((e) {
-        if (e is Map) {
-          var parsedName = (e['name'] ?? e['full_name'] ?? e['channel_name'] ?? '').toString().trim();
-          if (parsedName.toLowerCase().endsWith(' community')) {
-            parsedName = parsedName.substring(0, parsedName.length - 10).trim();
-          }
-          return {
-            'id': (e['id'] ?? '').toString(),
-            'username': (e['username'] ?? '').toString(),
-            'name': parsedName,
-            'avatar': (e['avatar'] ?? e['avatar_url'] ?? '').toString(),
-          };
-        }
-        final val = e.toString().replaceAll('@', '').trim();
-        return {'id': '', 'username': val, 'name': val, 'avatar': ''};
-      }).where((m) => m['username']!.isNotEmpty).toList();
+      return decoded
+          .map((e) {
+            if (e is Map) {
+              var parsedName =
+                  (e['name'] ?? e['full_name'] ?? e['channel_name'] ?? '')
+                      .toString()
+                      .trim();
+              if (parsedName.toLowerCase().endsWith(' community')) {
+                parsedName = parsedName
+                    .substring(0, parsedName.length - 10)
+                    .trim();
+              }
+              return {
+                'id': (e['id'] ?? '').toString(),
+                'username': (e['username'] ?? '').toString(),
+                'name': parsedName,
+                'avatar': (e['avatar'] ?? e['avatar_url'] ?? '').toString(),
+              };
+            }
+            final val = e.toString().replaceAll('@', '').trim();
+            return {'id': '', 'username': val, 'name': val, 'avatar': ''};
+          })
+          .where((m) => m['username']!.isNotEmpty)
+          .toList();
     }
   } catch (_) {
-    final parts =
-        str.split(',').map((e) => e.trim().replaceAll('@', '')).where((e) => e.isNotEmpty);
-    return parts.map((u) => {'id': '', 'username': u, 'name': u, 'avatar': ''}).toList();
+    final parts = str
+        .split(',')
+        .map((e) => e.trim().replaceAll('@', ''))
+        .where((e) => e.isNotEmpty);
+    return parts
+        .map((u) => {'id': '', 'username': u, 'name': u, 'avatar': ''})
+        .toList();
   }
   return [];
 }
 
-void showTaggedUsersSheet(BuildContext context, List<Map<String, String>> taggedUsers) {
+void showTaggedUsersSheet(
+  BuildContext context,
+  List<Map<String, String>> taggedUsers,
+) {
   if (taggedUsers.isEmpty) return;
 
   showModalBottomSheet(
@@ -58,7 +73,11 @@ void showTaggedUsersSheet(BuildContext context, List<Map<String, String>> tagged
           decoration: BoxDecoration(
             color: isDark ? AppColors.surface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: isDark ? Colors.white12 : Colors.grey.shade300)),
+            border: Border(
+              top: BorderSide(
+                color: isDark ? Colors.white12 : Colors.grey.shade300,
+              ),
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -77,7 +96,11 @@ void showTaggedUsersSheet(BuildContext context, List<Map<String, String>> tagged
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
-                    const Icon(Icons.person_pin_rounded, color: AppColors.accent, size: 20),
+                    const Icon(
+                      Icons.person_pin_rounded,
+                      color: AppColors.accent,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Tagged People (${taggedUsers.length})',
@@ -89,19 +112,29 @@ void showTaggedUsersSheet(BuildContext context, List<Map<String, String>> tagged
                     ),
                     const Spacer(),
                     IconButton(
-                      icon: Icon(Icons.close_rounded, color: isDark ? Colors.white54 : Colors.grey.shade600, size: 20),
+                      icon: Icon(
+                        Icons.close_rounded,
+                        color: isDark ? Colors.white54 : Colors.grey.shade600,
+                        size: 20,
+                      ),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
                 ),
               ),
-              Divider(height: 1, color: isDark ? Colors.white10 : Colors.grey.shade300),
+              Divider(
+                height: 1,
+                color: isDark ? Colors.white10 : Colors.grey.shade300,
+              ),
               Flexible(
                 child: ListView.separated(
                   shrinkWrap: true,
                   padding: const EdgeInsets.all(12),
                   itemCount: taggedUsers.length,
-                  separatorBuilder: (_, __) => Divider(height: 1, color: isDark ? Colors.white10 : Colors.grey.shade300),
+                  separatorBuilder: (_, __) => Divider(
+                    height: 1,
+                    color: isDark ? Colors.white10 : Colors.grey.shade300,
+                  ),
                   itemBuilder: (context, index) {
                     final user = taggedUsers[index];
                     final username = (user['username'] ?? '').trim();
@@ -111,25 +144,50 @@ void showTaggedUsersSheet(BuildContext context, List<Map<String, String>> tagged
                     }
                     final avatar = user['avatar'] ?? '';
                     final userId = user['id'] ?? '';
-                    final displayName = (name.isNotEmpty && name.toLowerCase() != username.toLowerCase())
+                    final displayName =
+                        (name.isNotEmpty &&
+                            name.toLowerCase() != username.toLowerCase())
                         ? name
                         : username;
 
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: isDark ? AppColors.surfaceHi : Colors.grey.shade200,
-                        backgroundImage: avatar.isNotEmpty ? NetworkImage(avatar) : null,
-                        child: avatar.isEmpty ? Icon(Icons.person, color: isDark ? Colors.white70 : Colors.grey.shade600) : null,
+                        backgroundColor: isDark
+                            ? AppColors.surfaceHi
+                            : Colors.grey.shade200,
+                        backgroundImage: avatar.isNotEmpty
+                            ? NetworkImage(avatar)
+                            : null,
+                        child: avatar.isEmpty
+                            ? Icon(
+                                Icons.person,
+                                color: isDark
+                                    ? Colors.white70
+                                    : Colors.grey.shade600,
+                              )
+                            : null,
                       ),
                       title: Text(
                         displayName.isNotEmpty ? displayName : '@$username',
-                        style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.w600, fontSize: 14),
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black87,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                       subtitle: Text(
                         '@$username',
-                        style: TextStyle(color: isDark ? AppColors.textDim : Colors.grey.shade600, fontSize: 12),
+                        style: TextStyle(
+                          color: isDark
+                              ? AppColors.textDim
+                              : Colors.grey.shade600,
+                          fontSize: 12,
+                        ),
                       ),
-                      trailing: Icon(Icons.chevron_right_rounded, color: isDark ? Colors.white38 : Colors.grey.shade400),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: isDark ? Colors.white38 : Colors.grey.shade400,
+                      ),
                       onTap: () {
                         Navigator.pop(ctx);
                         if (userId.isNotEmpty) {

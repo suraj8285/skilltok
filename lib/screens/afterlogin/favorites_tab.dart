@@ -58,9 +58,9 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
       if (mounted) {
         setState(() {
           final msg = e.toString().toLowerCase();
-          if (msg.contains('socketexception') || 
-              msg.contains('network') || 
-              msg.contains('connection failed') || 
+          if (msg.contains('socketexception') ||
+              msg.contains('network') ||
+              msg.contains('connection failed') ||
               msg.contains('unreachable')) {
             _errorMessage = "Please check your internet connection";
           } else {
@@ -97,7 +97,11 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
                 children: [
                   Text(
                     "Failed to load favorites",
-                    style: const TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -149,17 +153,19 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
         ),
         itemBuilder: (context, index) {
           final post = _userPosts[index];
-          final img = (post['thumbnail_url'] ??
-                  post['thumbnailUrl'] ??
-                  post['thumbnail'] ??
-                  post['cover_url'] ??
-                  post['coverUrl'] ??
-                  post['image'] ??
-                  post['image_url'] ??
-                  '')
-              .toString();
+          final img =
+              (post['thumbnail_url'] ??
+                      post['thumbnailUrl'] ??
+                      post['thumbnail'] ??
+                      post['cover_url'] ??
+                      post['coverUrl'] ??
+                      post['image'] ??
+                      post['image_url'] ??
+                      '')
+                  .toString();
 
-          final likesRaw = post['like_count'] ??
+          final likesRaw =
+              post['like_count'] ??
               post['likes_count'] ??
               post['likesCount'] ??
               post['likes'] ??
@@ -171,10 +177,8 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
               await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => VideoReelScreen(
-                    videos: _userPosts,
-                    initialIndex: index,
-                  ),
+                  builder: (_) =>
+                      VideoReelScreen(videos: _userPosts, initialIndex: index),
                 ),
               );
               if (mounted) {
@@ -190,7 +194,8 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
                         ? Image.network(
                             img,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(color: Colors.white10),
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(color: Colors.white10),
                           )
                         : Container(color: Colors.white10),
                   ),
@@ -213,7 +218,11 @@ class _FavoritesTabState extends ConsumerState<FavoritesTab> {
                     left: 10,
                     child: Row(
                       children: [
-                        const Icon(Icons.favorite, color: Colors.white, size: 16),
+                        const Icon(
+                          Icons.favorite,
+                          color: Colors.white,
+                          size: 16,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           likes,

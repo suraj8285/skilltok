@@ -28,6 +28,7 @@ import '../../core/constants/app_colors.dart';
 import 'package:get/get.dart';
 
 enum FollowingFilter { all, community, favourites }
+
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -47,11 +48,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   static const double _kHeaderMaxHeight = 100.0;
 
   final GlobalKey<FollowingTabState> followingKey =
-  GlobalKey<FollowingTabState>();
+      GlobalKey<FollowingTabState>();
   final GlobalKey<ProfileScreenState> profileKey =
-  GlobalKey<ProfileScreenState>();
-  final GlobalKey<StoryScreenState> storyKey =
-  GlobalKey<StoryScreenState>();
+      GlobalKey<ProfileScreenState>();
+  final GlobalKey<StoryScreenState> storyKey = GlobalKey<StoryScreenState>();
 
   Worker? _deepLinkWorker;
   Worker? _profileDeepLinkWorker;
@@ -80,9 +80,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPendingDeepLink();
-      _deepLinkWorker = ever(pendingDeepLinkVideo, (_) => _checkPendingDeepLink());
+      _deepLinkWorker = ever(
+        pendingDeepLinkVideo,
+        (_) => _checkPendingDeepLink(),
+      );
       _checkPendingProfileDeepLink();
-      _profileDeepLinkWorker = ever(pendingDeepLinkProfile, (_) => _checkPendingProfileDeepLink());
+      _profileDeepLinkWorker = ever(
+        pendingDeepLinkProfile,
+        (_) => _checkPendingProfileDeepLink(),
+      );
 
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (mounted && Get.isRegistered<AppUpdateService>()) {
@@ -95,39 +101,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void _checkPendingDeepLink() {
     final videoMap = pendingDeepLinkVideo.value;
     final currentRoute = Get.currentRoute;
-    print("HomeScreen: _checkPendingDeepLink called, video null: ${videoMap == null}, currentRoute: $currentRoute");
+    print(
+      "HomeScreen: _checkPendingDeepLink called, video null: ${videoMap == null}, currentRoute: $currentRoute",
+    );
     if (videoMap != null) {
       if (_isCreator) {
         // Creators cannot watch other creators' video reels
         pendingDeepLinkVideo.value = null;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Creators can only manage and view their own uploaded content."),
+            content: Text(
+              "Creators can only manage and view their own uploaded content.",
+            ),
             duration: Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),
         );
         return;
       }
-      if (currentRoute.contains('VideoReel') || currentRoute.contains('video-reel')) {
-        print("HomeScreen: Already on VideoReelScreen, clearing pending link and skipping push");
+      if (currentRoute.contains('VideoReel') ||
+          currentRoute.contains('video-reel')) {
+        print(
+          "HomeScreen: Already on VideoReelScreen, clearing pending link and skipping push",
+        );
         pendingDeepLinkVideo.value = null;
         return;
       }
       pendingDeepLinkVideo.value = null;
-      print("HomeScreen: Cleared pendingDeepLinkVideo and scheduled push in 500ms");
+      print(
+        "HomeScreen: Cleared pendingDeepLinkVideo and scheduled push in 500ms",
+      );
 
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
-          if (Get.currentRoute.contains('VideoReel') || Get.currentRoute.contains('video-reel')) {
-            print("HomeScreen: Already on VideoReelScreen after delay, skipping push");
+          if (Get.currentRoute.contains('VideoReel') ||
+              Get.currentRoute.contains('video-reel')) {
+            print(
+              "HomeScreen: Already on VideoReelScreen after delay, skipping push",
+            );
             return;
           }
           print("HomeScreen: Pushing VideoReelScreen now via Get.to");
-          Get.to(() => VideoReelScreen(
-            videos: [videoMap],
-            initialIndex: 0,
-          ), preventDuplicates: false);
+          Get.to(
+            () => VideoReelScreen(videos: [videoMap], initialIndex: 0),
+            preventDuplicates: false,
+          );
         }
       });
     }
@@ -136,18 +154,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void _checkPendingProfileDeepLink() {
     final userId = pendingDeepLinkProfile.value;
     final currentRoute = Get.currentRoute;
-    print("HomeScreen: _checkPendingProfileDeepLink called, userId: $userId, currentRoute: $currentRoute");
+    print(
+      "HomeScreen: _checkPendingProfileDeepLink called, userId: $userId, currentRoute: $currentRoute",
+    );
     if (userId != null && userId.isNotEmpty) {
       pendingDeepLinkProfile.value = null;
-      print("HomeScreen: Cleared pendingDeepLinkProfile and scheduled push in 500ms");
+      print(
+        "HomeScreen: Cleared pendingDeepLinkProfile and scheduled push in 500ms",
+      );
 
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
-          if (Get.currentRoute == '/profile/$userId' || Get.currentRoute.contains(userId)) {
-            print("HomeScreen: Already showing profile for $userId, skipping duplicate push.");
+          if (Get.currentRoute == '/profile/$userId' ||
+              Get.currentRoute.contains(userId)) {
+            print(
+              "HomeScreen: Already showing profile for $userId, skipping duplicate push.",
+            );
             return;
           }
-          print("HomeScreen: Pushing ProfileScreen now via Get.to for userId: $userId");
+          print(
+            "HomeScreen: Pushing ProfileScreen now via Get.to for userId: $userId",
+          );
           Get.to(() => ProfileScreen(userId: userId), preventDuplicates: true);
         }
       });
@@ -177,6 +204,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _tabController.dispose();
     super.dispose();
   }
+
   String? profileImage;
   bool _onScrollNotification(ScrollNotification notification) {
     if (notification.metrics.axis != Axis.vertical) return false;
@@ -212,7 +240,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             _isNavVisible = false;
           });
         }
-      } else if (notification.direction == ScrollDirection.forward && !_isNavVisible) {
+      } else if (notification.direction == ScrollDirection.forward &&
+          !_isNavVisible) {
         setState(() {
           _isNavVisible = true;
         });
@@ -263,11 +292,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             SnackBar(
               content: const Row(
                 children: [
-                  Icon(Icons.arrow_back_rounded, color: AppColors.primaryGreen, size: 18),
+                  Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.primaryGreen,
+                    size: 18,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     "Press back again to exit",
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -355,16 +391,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 AnimatedContainer(
                                   duration: const Duration(milliseconds: 250),
                                   curve: Curves.easeInOut,
-                                  height: _isNavVisible ? _kHeaderMaxHeight : 0.0,
+                                  height: _isNavVisible
+                                      ? _kHeaderMaxHeight
+                                      : 0.0,
                                   child: ClipRect(
                                     child: OverflowBox(
                                       alignment: Alignment.topCenter,
                                       maxHeight: _kHeaderMaxHeight,
                                       minHeight: 0,
                                       child: AnimatedSlide(
-                                        duration: const Duration(milliseconds: 250),
+                                        duration: const Duration(
+                                          milliseconds: 250,
+                                        ),
                                         curve: Curves.easeInOut,
-                                        offset: _isNavVisible ? Offset.zero : const Offset(0, -1.0),
+                                        offset: _isNavVisible
+                                            ? Offset.zero
+                                            : const Offset(0, -1.0),
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -392,28 +434,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       );
                     }),
               _visitedIndices.contains(1)
-                ? (_isCreator
-                    ? const _CreatorCommunityView()
-                    : ReelsScreen(isActive: currentIndex == 1))
-                : const SizedBox.shrink(),
-            _visitedIndices.contains(2)
-                ? const CreatePostScreen()
-                : const SizedBox.shrink(),
-            _visitedIndices.contains(3)
-                ? StoryScreen(key: storyKey)
-                : const SizedBox.shrink(),
-            _visitedIndices.contains(4)
-                ? Obx(() => ProfileScreen(
-                    key: profileKey,
-                    userId: Get.find<AuthController>().userId.value,
-                  ))
-                : const SizedBox.shrink(),
-          ],
+                  ? (_isCreator
+                        ? const _CreatorCommunityView()
+                        : ReelsScreen(isActive: currentIndex == 1))
+                  : const SizedBox.shrink(),
+              _visitedIndices.contains(2)
+                  ? const CreatePostScreen()
+                  : const SizedBox.shrink(),
+              _visitedIndices.contains(3)
+                  ? StoryScreen(key: storyKey)
+                  : const SizedBox.shrink(),
+              _visitedIndices.contains(4)
+                  ? Obx(
+                      () => ProfileScreen(
+                        key: profileKey,
+                        userId: Get.find<AuthController>().userId.value,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
   }
+
   Widget _buildHeader(BuildContext context) {
     final isDark = Get.isRegistered<ThemeController>()
         ? ThemeController.to.isDarkMode.value
@@ -449,7 +494,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           const Spacer(),
           GestureDetector(
             onTap: () => Get.to(() => const NotificationScreen()),
-            child: topIcon(Icons.notifications_none_rounded, showDot: true, isDark: isDark),
+            child: topIcon(
+              Icons.notifications_none_rounded,
+              showDot: true,
+              isDark: isDark,
+            ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
@@ -465,7 +514,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 child: CircleAvatar(
                   radius: 16,
                   backgroundColor: Colors.grey.shade800,
-                  backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                  backgroundImage: avatarUrl.isNotEmpty
+                      ? NetworkImage(avatarUrl)
+                      : null,
                   child: avatarUrl.isEmpty
                       ? const Icon(Icons.person, color: Colors.white, size: 16)
                       : null,
@@ -479,7 +530,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             elevation: 12,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              side: BorderSide(color: isDark ? Colors.white10 : Colors.grey.shade300),
+              side: BorderSide(
+                color: isDark ? Colors.white10 : Colors.grey.shade300,
+              ),
             ),
             offset: const Offset(0, 45),
             onSelected: (value) async {
@@ -516,19 +569,62 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               }
             },
             itemBuilder: (context) => [
-              _menuItem("settings", Icons.settings_outlined, "Settings", AppColors.primaryGreen, isDark: isDark),
+              _menuItem(
+                "settings",
+                Icons.settings_outlined,
+                "Settings",
+                AppColors.primaryGreen,
+                isDark: isDark,
+              ),
               const PopupMenuDivider(),
-              _menuItem("communities", Icons.groups_2_outlined, "Communities", AppColors.accent, isDark: isDark),
+              _menuItem(
+                "communities",
+                Icons.groups_2_outlined,
+                "Communities",
+                AppColors.accent,
+                isDark: isDark,
+              ),
               const PopupMenuDivider(),
-              _menuItem("community", Icons.add_circle_outline_rounded, "New Community", AppColors.accent, isDark: isDark),
+              _menuItem(
+                "community",
+                Icons.add_circle_outline_rounded,
+                "New Community",
+                AppColors.accent,
+                isDark: isDark,
+              ),
               const PopupMenuDivider(),
-              _menuItem("appearance", Icons.palette_outlined, "Appearance", AppColors.gold, isDark: isDark),
+              _menuItem(
+                "appearance",
+                Icons.palette_outlined,
+                "Appearance",
+                AppColors.gold,
+                isDark: isDark,
+              ),
               const PopupMenuDivider(),
-              _menuItem("account", Icons.manage_accounts_outlined, "Account", AppColors.primaryGreen, isDark: isDark),
+              _menuItem(
+                "account",
+                Icons.manage_accounts_outlined,
+                "Account",
+                AppColors.primaryGreen,
+                isDark: isDark,
+              ),
               const PopupMenuDivider(),
-              _menuItem("link_device", Icons.devices_other_outlined, "Link Device", AppColors.accent, isDark: isDark),
+              _menuItem(
+                "link_device",
+                Icons.devices_other_outlined,
+                "Link Device",
+                AppColors.accent,
+                isDark: isDark,
+              ),
               const PopupMenuDivider(),
-              _menuItem("logout", Icons.logout, "Logout", AppColors.error, textColor: AppColors.error, isDark: isDark),
+              _menuItem(
+                "logout",
+                Icons.logout,
+                "Logout",
+                AppColors.error,
+                textColor: AppColors.error,
+                isDark: isDark,
+              ),
             ],
             child: Container(
               padding: const EdgeInsets.all(11),
@@ -537,7 +633,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 borderRadius: BorderRadius.circular(13),
                 border: isDark ? null : Border.all(color: Colors.grey.shade300),
               ),
-              child: Icon(Icons.menu_rounded, color: isDark ? Colors.white : Colors.black87, size: 18),
+              child: Icon(
+                Icons.menu_rounded,
+                color: isDark ? Colors.white : Colors.black87,
+                size: 18,
+              ),
             ),
           ),
         ],
@@ -546,13 +646,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   PopupMenuItem<String> _menuItem(
-      String value,
-      IconData icon,
-      String label,
-      Color iconColor, {
-        Color textColor = Colors.white,
-        required bool isDark,
-      }) {
+    String value,
+    IconData icon,
+    String label,
+    Color iconColor, {
+    Color textColor = Colors.white,
+    required bool isDark,
+  }) {
     return PopupMenuItem(
       value: value,
       child: Row(
@@ -566,7 +666,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             child: Icon(icon, color: iconColor, size: 18),
           ),
           const SizedBox(width: 10),
-          Text(label, style: TextStyle(color: isDark ? textColor : Colors.black87)),
+          Text(
+            label,
+            style: TextStyle(color: isDark ? textColor : Colors.black87),
+          ),
         ],
       ),
     );
@@ -610,7 +713,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
-
   double _measureTextWidth(String text, TextStyle style) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: style),
@@ -620,7 +722,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return painter.width;
   }
 
-  Widget _tabText(int index, String label, {Widget? trailing, bool isDropdown = false}) {
+  Widget _tabText(
+    int index,
+    String label, {
+    Widget? trailing,
+    bool isDropdown = false,
+  }) {
     final isDark = Get.isRegistered<ThemeController>()
         ? ThemeController.to.isDarkMode.value
         : true;
@@ -703,26 +810,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         _tabController.animateTo(0);
       },
       itemBuilder: (context) => [
-        _filterItem(FollowingFilter.all, Icons.dynamic_feed_rounded, "Following", isDark),
-        _filterItem(FollowingFilter.community, Icons.groups_2_rounded, "Community", isDark),
-        _filterItem(FollowingFilter.favourites, Icons.star_rounded, "Favourites", isDark),
+        _filterItem(
+          FollowingFilter.all,
+          Icons.dynamic_feed_rounded,
+          "Following",
+          isDark,
+        ),
+        _filterItem(
+          FollowingFilter.community,
+          Icons.groups_2_rounded,
+          "Community",
+          isDark,
+        ),
+        _filterItem(
+          FollowingFilter.favourites,
+          Icons.star_rounded,
+          "Favourites",
+          isDark,
+        ),
       ],
       child: child,
     );
   }
 
-  PopupMenuItem<FollowingFilter> _filterItem(FollowingFilter filter, IconData icon, String label, bool isDark) {
+  PopupMenuItem<FollowingFilter> _filterItem(
+    FollowingFilter filter,
+    IconData icon,
+    String label,
+    bool isDark,
+  ) {
     final selected = _followingFilter == filter;
     return PopupMenuItem(
       value: filter,
       child: Row(
         children: [
-          Icon(icon, color: selected ? AppColors.accent : (isDark ? Colors.white70 : Colors.grey.shade700), size: 18),
+          Icon(
+            icon,
+            color: selected
+                ? AppColors.accent
+                : (isDark ? Colors.white70 : Colors.grey.shade700),
+            size: 18,
+          ),
           const SizedBox(width: 10),
           Text(
             label,
             style: TextStyle(
-              color: selected ? AppColors.accent : (isDark ? Colors.white : Colors.black87),
+              color: selected
+                  ? AppColors.accent
+                  : (isDark ? Colors.white : Colors.black87),
               fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
@@ -730,14 +865,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ),
     );
   }
+
   Widget _buildFollowingArea() {
     return IndexedStack(
       index: _followingFilter.index,
       children: [
-        FollowingTab(
-          key: followingKey,
-          tabController: _tabController,
-        ),
+        FollowingTab(key: followingKey, tabController: _tabController),
         const Communitytab(),
         FavoritesTab(
           key: ValueKey(_followingFilter),
@@ -746,8 +879,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       ],
     );
   }
-
-
 
   Widget topIcon(IconData icon, {bool showDot = false, required bool isDark}) {
     return Stack(
@@ -760,7 +891,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             borderRadius: BorderRadius.circular(13),
             border: isDark ? null : Border.all(color: Colors.grey.shade300),
           ),
-          child: Icon(icon, color: isDark ? Colors.white : Colors.black87, size: 20),
+          child: Icon(
+            icon,
+            color: isDark ? Colors.white : Colors.black87,
+            size: 20,
+          ),
         ),
         if (showDot)
           Positioned(
@@ -772,7 +907,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               decoration: BoxDecoration(
                 color: AppColors.error,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: isDark ? Colors.black : Colors.white, width: 1.5),
+                border: Border.all(
+                  color: isDark ? Colors.black : Colors.white,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
@@ -788,7 +926,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           children: [
             Icon(Icons.hourglass_top_rounded, color: AppColors.gold, size: 18),
             SizedBox(width: 8),
-            Text("Coming Soon", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            Text(
+              "Coming Soon",
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
         shape: RoundedRectangleBorder(
@@ -911,16 +1055,22 @@ class _NotchedDock extends StatelessWidget {
                     child: Container(
                       height: 62,
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.black.withValues(alpha: 0.55) : Colors.white,
+                        color: isDark
+                            ? Colors.black.withValues(alpha: 0.55)
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
-                        boxShadow: isDark ? [] : [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        border: Border.all(
+                          color: isDark ? Colors.white10 : Colors.grey.shade300,
+                        ),
+                        boxShadow: isDark
+                            ? []
+                            : [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.08),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -958,10 +1108,15 @@ class _NotchedDock extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        border: Border.all(color: isDark ? Colors.black : Colors.white, width: 2),
+                        border: Border.all(
+                          color: isDark ? Colors.black : Colors.white,
+                          width: 2,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryGreen.withValues(alpha: 0.5),
+                            color: AppColors.primaryGreen.withValues(
+                              alpha: 0.5,
+                            ),
                             blurRadius: 20,
                             offset: const Offset(0, 4),
                           ),
@@ -998,7 +1153,9 @@ class _NotchedDock extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          color: selected ? AppColors.accent : (isDark ? Colors.grey : Colors.grey.shade600),
+          color: selected
+              ? AppColors.accent
+              : (isDark ? Colors.grey : Colors.grey.shade600),
           size: 24,
         ),
       ),
@@ -1022,11 +1179,20 @@ class _DockNotchClipper extends CustomClipper<Path> {
       clockwise: false,
     );
     path.lineTo(size.width - radius, 0);
-    path.arcToPoint(Offset(size.width, radius), radius: const Radius.circular(radius));
+    path.arcToPoint(
+      Offset(size.width, radius),
+      radius: const Radius.circular(radius),
+    );
     path.lineTo(size.width, size.height - radius);
-    path.arcToPoint(Offset(size.width - radius, size.height), radius: const Radius.circular(radius));
+    path.arcToPoint(
+      Offset(size.width - radius, size.height),
+      radius: const Radius.circular(radius),
+    );
     path.lineTo(radius, size.height);
-    path.arcToPoint(Offset(0, size.height - radius), radius: const Radius.circular(radius));
+    path.arcToPoint(
+      Offset(0, size.height - radius),
+      radius: const Radius.circular(radius),
+    );
     path.lineTo(0, radius);
     path.arcToPoint(Offset(radius, 0), radius: const Radius.circular(radius));
     path.close();
@@ -1058,80 +1224,76 @@ class _CreatorCommunityView extends StatelessWidget {
             )
           else
             Positioned.fill(
-              child: Image.asset(
-                'assets/light_theme.jpeg',
-                fit: BoxFit.cover,
-              ),
+              child: Image.asset('assets/light_theme.jpeg', fit: BoxFit.cover),
             ),
           if (isDark)
             Positioned.fill(
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.78),
-              ),
+              child: Container(color: Colors.black.withValues(alpha: 0.78)),
             ),
           SafeArea(
             bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceCard,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Image.asset(
-                      'assets/properlogo.png',
-                      width: 32,
-                      height: 32,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Communities',
-                    style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black87,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'New Community',
-                    onPressed: () {
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (_) => const CreateCommunitySheet(),
-                      );
-                    },
-                    icon: Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceCard,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white12),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceCard,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Image.asset(
+                          'assets/properlogo.png',
+                          width: 32,
+                          height: 32,
+                          fit: BoxFit.contain,
+                        ),
                       ),
-                      child: const Icon(Icons.add_rounded, color: AppColors.accent, size: 20),
-                    ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Communities',
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black87,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'New Community',
+                        onPressed: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => const CreateCommunitySheet(),
+                          );
+                        },
+                        icon: Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceCard,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white12),
+                          ),
+                          child: const Icon(
+                            Icons.add_rounded,
+                            color: AppColors.accent,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const Expanded(child: Communitytab(fabBottom: 100)),
+              ],
             ),
-            const Expanded(
-              child: Communitytab(fabBottom: 100),
-            ),
-          ],
-        ),
-      ),
-      ],
+          ),
+        ],
       );
     });
   }
 }
-

@@ -42,12 +42,18 @@ class _CommentsSheetState extends State<CommentsSheet> {
   }
 
   String _getCommentId(Map<String, dynamic> c) {
-    return (c['id'] ?? c['_id'] ?? c['comment_id'] ?? c['commentId'] ?? '').toString();
+    return (c['id'] ?? c['_id'] ?? c['comment_id'] ?? c['commentId'] ?? '')
+        .toString();
   }
 
   String? _getCommentParentId(Map<String, dynamic> c) {
-    final val = c['parent_id'] ?? c['parentId'] ?? c['parent_comment_id'] ?? c['parentCommentId'];
-    if (val == null || val.toString().isEmpty || val.toString() == 'null') return null;
+    final val =
+        c['parent_id'] ??
+        c['parentId'] ??
+        c['parent_comment_id'] ??
+        c['parentCommentId'];
+    if (val == null || val.toString().isEmpty || val.toString() == 'null')
+      return null;
     return val.toString();
   }
 
@@ -105,14 +111,21 @@ class _CommentsSheetState extends State<CommentsSheet> {
       );
       if (res.statusCode == 200 || res.statusCode == 201) {
         final data = jsonDecode(res.body);
-        final List raw = (data['comments'] ?? data['data'] ?? (data is List ? data : [])) as List;
+        final List raw =
+            (data['comments'] ?? data['data'] ?? (data is List ? data : []))
+                as List;
         if (!mounted) return;
-        final mapped = raw.map((c) => Map<String, dynamic>.from(c as Map)).toList();
+        final mapped = raw
+            .map((c) => Map<String, dynamic>.from(c as Map))
+            .toList();
         setState(() {
           _comments = _organizeComments(mapped);
           _loading = false;
         });
-        Get.find<LikeController>().updateCommentCount(widget.videoId, _comments.length);
+        Get.find<LikeController>().updateCommentCount(
+          widget.videoId,
+          _comments.length,
+        );
       } else if (mounted) {
         setState(() => _loading = false);
       }
@@ -155,7 +168,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
         }
 
         final authCtrl = Get.find<AuthController>();
-        newComment['user_id'] = newComment['user_id'] ?? newComment['userId'] ?? authCtrl.userId.value;
+        newComment['user_id'] =
+            newComment['user_id'] ??
+            newComment['userId'] ??
+            authCtrl.userId.value;
         newComment['username'] = newComment['username'] ?? 'You';
         if (replyId != null) {
           newComment['parent_id'] = newComment['parent_id'] ?? replyId;
@@ -166,7 +182,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
         setState(() {
           if (replyId != null) {
             // Find parent and insert reply directly underneath parent and existing replies
-            int parentIdx = _comments.indexWhere((c) => _getCommentId(c) == replyId);
+            int parentIdx = _comments.indexWhere(
+              (c) => _getCommentId(c) == replyId,
+            );
             if (parentIdx != -1) {
               int insertIdx = parentIdx + 1;
               while (insertIdx < _comments.length) {
@@ -209,7 +227,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final int currentCount = _getCommentLikesCount(comment);
 
     final bool newLikedState = !currentlyLiked;
-    final int newCount = currentlyLiked ? (currentCount > 0 ? currentCount - 1 : 0) : currentCount + 1;
+    final int newCount = currentlyLiked
+        ? (currentCount > 0 ? currentCount - 1 : 0)
+        : currentCount + 1;
 
     setState(() {
       _comments[index]['is_liked'] = newLikedState;
@@ -232,13 +252,19 @@ class _CommentsSheetState extends State<CommentsSheet> {
         final data = jsonDecode(res.body);
         if (data is Map && mounted) {
           setState(() {
-            final serverLiked = data['is_liked'] ?? data['isLiked'] ?? data['liked'];
+            final serverLiked =
+                data['is_liked'] ?? data['isLiked'] ?? data['liked'];
             if (serverLiked != null) {
-              final bool isL = serverLiked == true || serverLiked == 1 || serverLiked == 'true' || serverLiked == '1';
+              final bool isL =
+                  serverLiked == true ||
+                  serverLiked == 1 ||
+                  serverLiked == 'true' ||
+                  serverLiked == '1';
               _comments[index]['is_liked'] = isL;
               _comments[index]['isLiked'] = isL;
             }
-            final serverCount = data['likes_count'] ?? data['likesCount'] ?? data['likes'];
+            final serverCount =
+                data['likes_count'] ?? data['likesCount'] ?? data['likes'];
             if (serverCount != null) {
               final int cnt = int.tryParse(serverCount.toString()) ?? newCount;
               _comments[index]['likes_count'] = cnt;
@@ -326,7 +352,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
           return Container(
             decoration: BoxDecoration(
               color: isDark ? const Color(0xff141418) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
             ),
             child: Column(
               children: [
@@ -349,37 +377,61 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Divider(color: isDark ? Colors.white10 : Colors.grey.shade300, height: 1),
+                Divider(
+                  color: isDark ? Colors.white10 : Colors.grey.shade300,
+                  height: 1,
+                ),
                 Expanded(
                   child: _loading
                       ? const Center(
-                          child: CircularProgressIndicator(color: _accent))
+                          child: CircularProgressIndicator(color: _accent),
+                        )
                       : _comments.isEmpty
-                          ? Center(
-                              child: Text('Be the first to comment',
-                                  style: TextStyle(
-                                      color: isDark ? Colors.white54 : Colors.grey.shade600, fontSize: 14)),
-                            )
-                          : ListView.builder(
-                              controller: scrollController,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
-                              itemCount: _comments.length,
-                              itemBuilder: (_, i) => _buildCommentTile(i, isDark),
+                      ? Center(
+                          child: Text(
+                            'Be the first to comment',
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.white54
+                                  : Colors.grey.shade600,
+                              fontSize: 14,
                             ),
+                          ),
+                        )
+                      : ListView.builder(
+                          controller: scrollController,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          itemCount: _comments.length,
+                          itemBuilder: (_, i) => _buildCommentTile(i, isDark),
+                        ),
                 ),
-                Divider(color: isDark ? Colors.white10 : Colors.grey.shade300, height: 1),
+                Divider(
+                  color: isDark ? Colors.white10 : Colors.grey.shade300,
+                  height: 1,
+                ),
                 if (_replyToUsername != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    color: isDark ? Colors.white.withAlpha(13) : Colors.grey.shade100,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    color: isDark
+                        ? Colors.white.withAlpha(13)
+                        : Colors.grey.shade100,
                     child: Row(
                       children: [
                         const Icon(Icons.reply, color: _accent, size: 16),
                         const SizedBox(width: 8),
                         Text(
                           'Replying to @$_replyToUsername',
-                          style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 12, fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                            color: isDark ? Colors.white70 : Colors.black87,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                         const Spacer(),
                         GestureDetector(
@@ -387,7 +439,13 @@ class _CommentsSheetState extends State<CommentsSheet> {
                             _replyToCommentId = null;
                             _replyToUsername = null;
                           }),
-                          child: Icon(Icons.close, color: isDark ? Colors.white54 : Colors.grey.shade600, size: 16),
+                          child: Icon(
+                            Icons.close,
+                            color: isDark
+                                ? Colors.white54
+                                : Colors.grey.shade600,
+                            size: 16,
+                          ),
                         ),
                       ],
                     ),
@@ -407,30 +465,44 @@ class _CommentsSheetState extends State<CommentsSheet> {
                           focusNode: _commentFocus,
                           enabled: Get.find<AuthController>().isLoggedIn,
                           style: TextStyle(
-                              color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+                            color: isDark ? Colors.white : Colors.black87,
+                            fontSize: 14,
+                          ),
                           maxLines: null,
                           textCapitalization: TextCapitalization.sentences,
                           decoration: InputDecoration(
                             hintText: Get.find<AuthController>().isLoggedIn
                                 ? (_replyToUsername != null
-                                    ? 'Reply to @$_replyToUsername...'
-                                    : 'Add a comment...')
+                                      ? 'Reply to @$_replyToUsername...'
+                                      : 'Add a comment...')
                                 : 'Login to comment...',
-                            hintStyle: TextStyle(color: isDark ? Colors.white38 : Colors.grey.shade500),
+                            hintStyle: TextStyle(
+                              color: isDark
+                                  ? Colors.white38
+                                  : Colors.grey.shade500,
+                            ),
                             filled: true,
-                            fillColor: isDark ? Colors.white.withAlpha(15) : Colors.grey.shade100,
+                            fillColor: isDark
+                                ? Colors.white.withAlpha(15)
+                                : Colors.grey.shade100,
                             contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 12),
+                              horizontal: 18,
+                              vertical: 12,
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(28),
                               borderSide: BorderSide(
-                                color: isDark ? Colors.transparent : Colors.grey.shade300,
+                                color: isDark
+                                    ? Colors.transparent
+                                    : Colors.grey.shade300,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(28),
                               borderSide: BorderSide(
-                                color: isDark ? Colors.transparent : Colors.grey.shade300,
+                                color: isDark
+                                    ? Colors.transparent
+                                    : Colors.grey.shade300,
                               ),
                             ),
                           ),
@@ -455,8 +527,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Icon(Icons.arrow_upward_rounded,
-                                    color: Colors.black, size: 20),
+                                : const Icon(
+                                    Icons.arrow_upward_rounded,
+                                    color: Colors.black,
+                                    size: 20,
+                                  ),
                           ),
                         ),
                       ],
@@ -476,16 +551,20 @@ class _CommentsSheetState extends State<CommentsSheet> {
     Navigator.pop(context);
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => ProfileScreen(userId: authorId),
-      ),
+      MaterialPageRoute(builder: (_) => ProfileScreen(userId: authorId)),
     );
   }
 
   Widget _buildCommentTile(int index, bool isDark) {
     final comment = _comments[index];
-    final username = (comment['username'] ?? comment['user_name'] ?? 'User').toString();
-    final avatar = (comment['avatar_url'] ?? comment['avatarUrl'] ?? comment['avatar'] ?? '').toString();
+    final username = (comment['username'] ?? comment['user_name'] ?? 'User')
+        .toString();
+    final avatar =
+        (comment['avatar_url'] ??
+                comment['avatarUrl'] ??
+                comment['avatar'] ??
+                '')
+            .toString();
     final content = (comment['content'] ?? '').toString();
     final commentId = _getCommentId(comment);
     final isLiked = _isCommentLiked(comment);
@@ -493,10 +572,20 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final parentId = _getCommentParentId(comment);
 
     final currentUserId = Get.find<AuthController>().userId.value;
-    final commentUserId = (comment['user_id'] ?? comment['userId'] ?? comment['author_id'] ?? comment['authorId'] ?? '').toString();
-    final isMyComment = currentUserId.isNotEmpty && commentUserId.isNotEmpty && currentUserId == commentUserId;
+    final commentUserId =
+        (comment['user_id'] ??
+                comment['userId'] ??
+                comment['author_id'] ??
+                comment['authorId'] ??
+                '')
+            .toString();
+    final isMyComment =
+        currentUserId.isNotEmpty &&
+        commentUserId.isNotEmpty &&
+        currentUserId == commentUserId;
 
-    final createdAt = comment['created_at'] != null || comment['createdAt'] != null
+    final createdAt =
+        comment['created_at'] != null || comment['createdAt'] != null
         ? _timeAgo((comment['created_at'] ?? comment['createdAt']).toString())
         : '';
 
@@ -513,11 +602,16 @@ class _CommentsSheetState extends State<CommentsSheet> {
             onTap: () => _openAuthorProfile(commentUserId),
             child: CircleAvatar(
               radius: parentId != null ? 13 : 16,
-              backgroundColor: isDark ? Colors.grey[800]! : Colors.grey.shade300,
-              backgroundImage:
-                  avatar.isNotEmpty ? NetworkImage(avatar) : null,
+              backgroundColor: isDark
+                  ? Colors.grey[800]!
+                  : Colors.grey.shade300,
+              backgroundImage: avatar.isNotEmpty ? NetworkImage(avatar) : null,
               child: avatar.isEmpty
-                  ? Icon(Icons.person, color: isDark ? Colors.white : Colors.grey.shade700, size: parentId != null ? 15 : 18)
+                  ? Icon(
+                      Icons.person,
+                      color: isDark ? Colors.white : Colors.grey.shade700,
+                      size: parentId != null ? 15 : 18,
+                    )
                   : null,
             ),
           ),
@@ -544,9 +638,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       Text(
                         createdAt,
                         style: TextStyle(
-                            color: isDark ? Colors.white38 : Colors.grey.shade500, fontSize: 11),
+                          color: isDark ? Colors.white38 : Colors.grey.shade500,
+                          fontSize: 11,
+                        ),
                       ),
-                    ]
+                    ],
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -595,7 +691,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
               children: [
                 Icon(
                   isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: isLiked ? Colors.red : (isDark ? Colors.white38 : Colors.grey.shade500),
+                  color: isLiked
+                      ? Colors.red
+                      : (isDark ? Colors.white38 : Colors.grey.shade500),
                   size: 18,
                 ),
                 if (likesCount > 0)
@@ -603,7 +701,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       likesCount.toString(),
-                      style: TextStyle(color: isDark ? Colors.white38 : Colors.grey.shade500, fontSize: 10),
+                      style: TextStyle(
+                        color: isDark ? Colors.white38 : Colors.grey.shade500,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
               ],

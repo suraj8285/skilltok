@@ -13,7 +13,10 @@ class MessageReaction {
     this.isMyReaction = false,
   });
 
-  factory MessageReaction.fromMap(Map<String, dynamic> map, {String currentUserId = ''}) {
+  factory MessageReaction.fromMap(
+    Map<String, dynamic> map, {
+    String currentUserId = '',
+  }) {
     List<String> uIds = [];
     dynamic rawUsers = map['users'] ?? map['userIds'] ?? map['user_ids'];
 
@@ -31,7 +34,8 @@ class MessageReaction {
     final cnt = map['count'] != null
         ? (int.tryParse(map['count'].toString()) ?? uIds.length)
         : (uIds.isNotEmpty ? uIds.length : 1);
-    final myReacted = map['isMyReaction'] == true ||
+    final myReacted =
+        map['isMyReaction'] == true ||
         (currentUserId.isNotEmpty && uIds.contains(currentUserId));
 
     return MessageReaction(
@@ -89,7 +93,10 @@ class CommunityMessageModel {
     this.reactions = const [],
   });
 
-  factory CommunityMessageModel.fromMap(Map<String, dynamic> map, {String currentUserId = ''}) {
+  factory CommunityMessageModel.fromMap(
+    Map<String, dynamic> map, {
+    String currentUserId = '',
+  }) {
     List<MessageReaction> parsedReactions = [];
     dynamic rawReactions = map['reactions'];
 
@@ -102,7 +109,12 @@ class CommunityMessageModel {
     if (rawReactions is List) {
       parsedReactions = rawReactions
           .whereType<Map>()
-          .map((e) => MessageReaction.fromMap(Map<String, dynamic>.from(e), currentUserId: currentUserId))
+          .map(
+            (e) => MessageReaction.fromMap(
+              Map<String, dynamic>.from(e),
+              currentUserId: currentUserId,
+            ),
+          )
           .toList();
     }
 
@@ -110,18 +122,31 @@ class CommunityMessageModel {
       id: (map['id'] ?? map['_id'] ?? '').toString(),
       communityId: (map['community_id'] ?? map['communityId'] ?? '').toString(),
       senderId: (map['sender_id'] ?? map['senderId'] ?? '').toString(),
-      senderName: (map['sender_name'] ?? map['senderName'] ?? map['sender_username'] ?? 'User').toString(),
-      senderAvatar: (map['sender_avatar'] ?? map['senderAvatar'] ?? map['avatar_url'] ?? '').toString(),
-      messageType: (map['message_type'] ?? map['messageType'] ?? 'text').toString(),
+      senderName:
+          (map['sender_name'] ??
+                  map['senderName'] ??
+                  map['sender_username'] ??
+                  'User')
+              .toString(),
+      senderAvatar:
+          (map['sender_avatar'] ??
+                  map['senderAvatar'] ??
+                  map['avatar_url'] ??
+                  '')
+              .toString(),
+      messageType: (map['message_type'] ?? map['messageType'] ?? 'text')
+          .toString(),
       content: (map['content'] ?? '').toString(),
-      createdAt: DateTime.tryParse(map['created_at'] ?? map['createdAt'] ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(
+            (map['created_at'] ?? map['createdAt'] ?? '').toString(),
+          ) ??
+          DateTime.now(),
       reactions: parsedReactions,
     );
   }
 
-  CommunityMessageModel copyWith({
-    List<MessageReaction>? reactions,
-  }) {
+  CommunityMessageModel copyWith({List<MessageReaction>? reactions}) {
     return CommunityMessageModel(
       id: id,
       communityId: communityId,
@@ -135,4 +160,3 @@ class CommunityMessageModel {
     );
   }
 }
-

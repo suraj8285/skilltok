@@ -61,7 +61,9 @@ class ExploreState {
 
 final exploreRepositoryProvider = Provider((ref) => ExploreRepository());
 
-final exploreProvider = StateNotifierProvider<ExploreNotifier, ExploreState>((ref) {
+final exploreProvider = StateNotifierProvider<ExploreNotifier, ExploreState>((
+  ref,
+) {
   return ExploreNotifier(ref.watch(exploreRepositoryProvider));
 });
 
@@ -88,17 +90,24 @@ class ExploreNotifier extends StateNotifier<ExploreState> {
     if (state.isLoading || (!isRefresh && !state.hasMoreExplore)) return;
 
     if (isRefresh) {
-      state = state.copyWith(explorePage: 1, hasMoreExplore: true, exploreVideos: []);
+      state = state.copyWith(
+        explorePage: 1,
+        hasMoreExplore: true,
+        exploreVideos: [],
+      );
     }
 
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _repository.getExploreFeed(page: state.explorePage);
-      
+      final response = await _repository.getExploreFeed(
+        page: state.explorePage,
+      );
+
       final newVideos = response.videos;
-      final hasMore = response.pagination != null && 
-                       (response.pagination!.page < (response.pagination!.totalPages ?? 1));
+      final hasMore =
+          response.pagination != null &&
+          (response.pagination!.page < (response.pagination!.totalPages ?? 1));
 
       state = state.copyWith(
         exploreVideos: [...state.exploreVideos, ...newVideos],
@@ -109,9 +118,9 @@ class ExploreNotifier extends StateNotifier<ExploreState> {
     } catch (e) {
       String errorMsg = e.toString();
       final msg = errorMsg.toLowerCase();
-      if (msg.contains('socketexception') || 
-          msg.contains('network') || 
-          msg.contains('connection failed') || 
+      if (msg.contains('socketexception') ||
+          msg.contains('network') ||
+          msg.contains('connection failed') ||
           msg.contains('unreachable')) {
         errorMsg = "Please check your internet connection";
       }
@@ -121,31 +130,49 @@ class ExploreNotifier extends StateNotifier<ExploreState> {
 
   Future<void> search(String query, {bool isLoadMore = false}) async {
     if (query.isEmpty) {
-      state = state.copyWith(isSearching: false, searchVideos: [], searchCreators: [], searchPage: 1);
+      state = state.copyWith(
+        isSearching: false,
+        searchVideos: [],
+        searchCreators: [],
+        searchPage: 1,
+      );
       return;
     }
 
     if (state.isLoading || (isLoadMore && !state.hasMoreSearch)) return;
 
     if (!isLoadMore) {
-      state = state.copyWith(searchPage: 1, hasMoreSearch: true, searchVideos: [], searchCreators: [], isSearching: true);
+      state = state.copyWith(
+        searchPage: 1,
+        hasMoreSearch: true,
+        searchVideos: [],
+        searchCreators: [],
+        isSearching: true,
+      );
     }
 
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _repository.searchExplore(query, page: state.searchPage);
-      
+      final response = await _repository.searchExplore(
+        query,
+        page: state.searchPage,
+      );
+
       final newVideos = response.videos;
       final newCreators = response.creators;
-      
-      // Since SearchResponse pagination doesn't have totalPages in the prompt's example, 
+
+      // Since SearchResponse pagination doesn't have totalPages in the prompt's example,
       // we can use the length of results as a hint or just assume there's more if we got a full page.
       final hasMore = newVideos.length >= 20 || newCreators.length >= 20;
 
       state = state.copyWith(
-        searchVideos: isLoadMore ? [...state.searchVideos, ...newVideos] : newVideos,
-        searchCreators: isLoadMore ? [...state.searchCreators, ...newCreators] : newCreators,
+        searchVideos: isLoadMore
+            ? [...state.searchVideos, ...newVideos]
+            : newVideos,
+        searchCreators: isLoadMore
+            ? [...state.searchCreators, ...newCreators]
+            : newCreators,
         isLoading: false,
         searchPage: state.searchPage + 1,
         hasMoreSearch: hasMore,
@@ -154,9 +181,9 @@ class ExploreNotifier extends StateNotifier<ExploreState> {
     } catch (e) {
       String errorMsg = e.toString();
       final msg = errorMsg.toLowerCase();
-      if (msg.contains('socketexception') || 
-          msg.contains('network') || 
-          msg.contains('connection failed') || 
+      if (msg.contains('socketexception') ||
+          msg.contains('network') ||
+          msg.contains('connection failed') ||
           msg.contains('unreachable')) {
         errorMsg = "Please check your internet connection";
       }

@@ -59,7 +59,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       }
     });
 
-    if (widget.stories.isNotEmpty && _currentIndex >= 0 && _currentIndex < widget.stories.length) {
+    if (widget.stories.isNotEmpty &&
+        _currentIndex >= 0 &&
+        _currentIndex < widget.stories.length) {
       _loadCurrent();
     } else {
       Future.microtask(() {
@@ -94,7 +96,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     _progressController.reset();
 
     final bool usingPreloaded =
-        _current.mediaType == 'video' && _preloadedIndex == _currentIndex && _preloadedVideoController != null;
+        _current.mediaType == 'video' &&
+        _preloadedIndex == _currentIndex &&
+        _preloadedVideoController != null;
 
     await _videoController?.dispose();
     _videoController = null;
@@ -109,7 +113,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         _preloadedIndex = null;
       } else {
         try {
-          final fileInfo = await storyMediaCacheManager.getFileFromCache('story_media_${_current.id}');
+          final fileInfo = await storyMediaCacheManager.getFileFromCache(
+            'story_media_${_current.id}',
+          );
           if (fileInfo != null && await fileInfo.file.exists()) {
             controller = VideoPlayerController.file(fileInfo.file);
           } else {
@@ -123,7 +129,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
           }
         } catch (e) {
           debugPrint('Video cache/load error, fallback to network: $e');
-          controller = VideoPlayerController.networkUrl(Uri.parse(_current.mediaUrl));
+          controller = VideoPlayerController.networkUrl(
+            Uri.parse(_current.mediaUrl),
+          );
         }
       }
 
@@ -273,9 +281,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Story deleted')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Story deleted')));
 
         setState(() {
           _hasDeleted = true;
@@ -296,9 +304,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     } catch (e) {
       debugPrint('Error deleting story: $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to delete: $e')));
       setState(() => _isPaused = false);
       _progressController.forward();
       _videoController?.play();
@@ -315,9 +323,14 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.grey.shade900,
-        title: const Text('Delete Status', style: TextStyle(color: Colors.white)),
-        content: const Text('Are you sure you want to delete this status update?',
-            style: TextStyle(color: Colors.white70)),
+        title: const Text(
+          'Delete Status',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: const Text(
+          'Are you sure you want to delete this status update?',
+          style: TextStyle(color: Colors.white70),
+        ),
         actions: [
           TextButton(
             onPressed: () {
@@ -335,7 +348,10 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
               Navigator.pop(ctx);
               _deleteStory(story);
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.redAccent),
+            ),
           ),
         ],
       ),
@@ -401,11 +417,18 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                 builder: (context, snapshot) {
                   int count = story.viewCount;
                   if (snapshot.hasData) {
-                    count = snapshot.data!['view_count'] ?? snapshot.data!['viewCount'] ?? count;
+                    count =
+                        (snapshot.data!['view_count'] ??
+                        snapshot.data!['viewCount'] ??
+                        count) as int;
                   }
                   return Text(
                     '$count view${count == 1 ? '' : 's'}',
-                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   );
                 },
               ),
@@ -415,21 +438,29 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                   future: viewersFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator(color: Colors.white));
+                      return const Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      );
                     }
                     if (snapshot.hasError) {
                       return Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('Viewers loading error!', style: TextStyle(color: Colors.grey)),
+                            const Text(
+                              'Viewers loading error!',
+                              style: TextStyle(color: Colors.grey),
+                            ),
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: () {
                                 Navigator.pop(ctx);
                                 _showViewersSheet(story);
                               },
-                              child: const Text('Try Again', style: TextStyle(color: Colors.white70)),
+                              child: const Text(
+                                'Try Again',
+                                style: TextStyle(color: Colors.white70),
+                              ),
                             ),
                           ],
                         ),
@@ -437,31 +468,49 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                     }
 
                     final data = snapshot.data;
-                    final viewers = (data?['viewers'] as List?) ??
+                    final viewers =
+                        (data?['viewers'] as List?) ??
                         (data?['data'] as List?) ??
                         (data?['users'] as List?) ??
                         [];
 
                     if (viewers.isEmpty) {
                       return const Center(
-                        child: Text('No Views ', style: TextStyle(color: Colors.grey)),
+                        child: Text(
+                          'No Views ',
+                          style: TextStyle(color: Colors.grey),
+                        ),
                       );
                     }
                     return ListView.builder(
                       itemCount: viewers.length,
                       itemBuilder: (_, i) {
                         final v = viewers[i] as Map<String, dynamic>;
-                        final avatar = v['avatar_url'] ?? v['avatarUrl'] ?? v['avatar'] ?? '';
-                        final name = v['username'] ?? v['fullName'] ?? v['full_name'] ?? 'Unknown';
+                        final avatar =
+                            v['avatar_url'] ??
+                            v['avatarUrl'] ??
+                            v['avatar'] ??
+                            '';
+                        final name =
+                            v['username'] ??
+                            v['fullName'] ??
+                            v['full_name'] ??
+                            'Unknown';
 
                         return ListTile(
                           leading: CircleAvatar(
                             backgroundColor: Colors.white10,
                             backgroundImage: avatar.toString().isNotEmpty
-                                ? CachedNetworkImageProvider(avatar.toString(), cacheManager: storyMediaCacheManager)
+                                ? CachedNetworkImageProvider(
+                                    avatar.toString(),
+                                    cacheManager: storyMediaCacheManager,
+                                  )
                                 : null,
                             child: avatar.toString().isEmpty
-                                ? const Icon(Icons.person, color: Colors.white54)
+                                ? const Icon(
+                                    Icons.person,
+                                    color: Colors.white54,
+                                  )
                                 : null,
                           ),
                           title: Text(
@@ -552,21 +601,23 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                         ),
                         child: i < _currentIndex
                             ? const DecoratedBox(
-                          decoration: BoxDecoration(color: Colors.white),
-                        )
+                                decoration: BoxDecoration(color: Colors.white),
+                              )
                             : i == _currentIndex
                             ? AnimatedBuilder(
-                          animation: _progressController,
-                          builder: (context, _) {
-                            return FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: _progressController.value,
-                              child: const DecoratedBox(
-                                decoration: BoxDecoration(color: Colors.white),
-                              ),
-                            );
-                          },
-                        )
+                                animation: _progressController,
+                                builder: (context, _) {
+                                  return FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: _progressController.value,
+                                    child: const DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )
                             : const SizedBox.shrink(),
                       ),
                     );
@@ -583,11 +634,21 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                     CircleAvatar(
                       radius: 16,
                       backgroundColor: Colors.white10,
-                      backgroundImage: (story.avatarUrl != null && story.avatarUrl!.isNotEmpty)
-                          ? CachedNetworkImageProvider(story.avatarUrl!, cacheManager: storyMediaCacheManager)
+                      backgroundImage:
+                          (story.avatarUrl != null &&
+                              story.avatarUrl!.isNotEmpty)
+                          ? CachedNetworkImageProvider(
+                              story.avatarUrl!,
+                              cacheManager: storyMediaCacheManager,
+                            )
                           : null,
-                      child: (story.avatarUrl == null || story.avatarUrl!.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white54, size: 18)
+                      child:
+                          (story.avatarUrl == null || story.avatarUrl!.isEmpty)
+                          ? const Icon(
+                              Icons.person,
+                              color: Colors.white54,
+                              size: 18,
+                            )
                           : null,
                     ),
                     const SizedBox(width: 10),
@@ -618,9 +679,14 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                         ],
                       ),
                     ),
-                    if (widget.currentUserId != null && story.userId == widget.currentUserId)
+                    if (widget.currentUserId != null &&
+                        story.userId == widget.currentUserId)
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.white, size: 22),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.white,
+                          size: 22,
+                        ),
                         onPressed: () => _confirmDelete(story),
                       ),
                     IconButton(
@@ -631,7 +697,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                 ),
               ),
 
-              if (widget.currentUserId != null && story.userId == widget.currentUserId)
+              if (widget.currentUserId != null &&
+                  story.userId == widget.currentUserId)
                 Positioned(
                   bottom: 20,
                   left: 0,
@@ -658,11 +725,18 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.remove_red_eye, color: Colors.white, size: 16),
+                            const Icon(
+                              Icons.remove_red_eye,
+                              color: Colors.white,
+                              size: 16,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               '${story.viewCount}',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
@@ -688,13 +762,17 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         cacheKey: 'story_media_${story.id}',
         fit: BoxFit.contain,
         placeholder: (context, url) =>
-        const CircularProgressIndicator(color: Colors.white),
+            const CircularProgressIndicator(color: Colors.white),
         imageBuilder: (context, imageProvider) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _onImageReady(story));
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _onImageReady(story),
+          );
           return Image(image: imageProvider, fit: BoxFit.contain);
         },
         errorWidget: (context, url, error) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _onImageError(story));
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _onImageError(story),
+          );
           return const Text(
             'Photo loading error',
             style: TextStyle(color: Colors.grey),

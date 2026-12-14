@@ -10,9 +10,7 @@ import '../api_Constant/api_Constant.dart';
 import '../core/controllers/auth_controller.dart';
 
 class PaymentService {
-  static const Set<String> productIds = {
-    'skilltok_monthly_49',
-  };
+  static const Set<String> productIds = {'skilltok_monthly_49'};
   static const String productId = 'skilltok_monthly_49';
 
   final InAppPurchase _inAppPurchase = InAppPurchase.instance;
@@ -50,8 +48,7 @@ class PaymentService {
 
     _setPurchased(prefs.getBool('skilltok_payment_completed') ?? false);
 
-    _purchaseSubscription ??=
-        _inAppPurchase.purchaseStream.listen(
+    _purchaseSubscription ??= _inAppPurchase.purchaseStream.listen(
       _handlePurchaseUpdates,
       onDone: () {
         _purchaseSubscription?.cancel();
@@ -68,7 +65,9 @@ class PaymentService {
     return await _inAppPurchase.isAvailable();
   }
 
-  Future<ProductDetails?> getProduct({void Function(String)? onErrorDetails}) async {
+  Future<ProductDetails?> getProduct({
+    void Function(String)? onErrorDetails,
+  }) async {
     final available = await _inAppPurchase.isAvailable();
 
     if (!available) {
@@ -79,14 +78,10 @@ class PaymentService {
       return null;
     }
 
-    final response = await _inAppPurchase.queryProductDetails(
-      productIds,
-    );
+    final response = await _inAppPurchase.queryProductDetails(productIds);
 
     if (response.error != null) {
-      debugPrint(
-        'Product query error: ${response.error}',
-      );
+      debugPrint('Product query error: ${response.error}');
       onErrorDetails?.call(
         'Play Store query error: ${response.error!.message}',
       );
@@ -94,9 +89,7 @@ class PaymentService {
     }
 
     if (response.productDetails.isEmpty) {
-      debugPrint(
-        'Product not found in set: $productIds',
-      );
+      debugPrint('Product not found in set: $productIds');
       onErrorDetails?.call(
         'Product ($productIds) is not configured or not active on Google Play Console.',
       );
@@ -113,9 +106,11 @@ class PaymentService {
 
     try {
       String? detailError;
-      final product = await getProduct(onErrorDetails: (err) {
-        detailError = err;
-      });
+      final product = await getProduct(
+        onErrorDetails: (err) {
+          detailError = err;
+        },
+      );
 
       if (product == null) {
         _setLoading(false);
@@ -126,22 +121,15 @@ class PaymentService {
         return;
       }
 
-      final purchaseParam = PurchaseParam(
-        productDetails: product,
-      );
+      final purchaseParam = PurchaseParam(productDetails: product);
 
-      await _inAppPurchase.buyNonConsumable(
-        purchaseParam: purchaseParam,
-      );
+      await _inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
     } catch (e) {
       debugPrint('Buy product error: $e');
       _setLoading(false);
-      onPurchaseError?.call(
-        'Unable to process Google Play Store purchase: $e',
-      );
+      onPurchaseError?.call('Unable to process Google Play Store purchase: $e');
     }
   }
-
 
   Future<void> restorePurchases() async {
     try {
@@ -155,13 +143,9 @@ class PaymentService {
     }
   }
 
-  Future<void> _handlePurchaseUpdates(
-    List<PurchaseDetails> purchases,
-  ) async {
+  Future<void> _handlePurchaseUpdates(List<PurchaseDetails> purchases) async {
     for (final purchase in purchases) {
-      debugPrint(
-        'Purchase status: ${purchase.status}',
-      );
+      debugPrint('Purchase status: ${purchase.status}');
 
       switch (purchase.status) {
         case PurchaseStatus.pending:
@@ -175,9 +159,7 @@ class PaymentService {
 
         case PurchaseStatus.error:
           _setLoading(false);
-          debugPrint(
-            'Purchase error: ${purchase.error}',
-          );
+          debugPrint('Purchase error: ${purchase.error}');
           onPurchaseError?.call(purchase.error?.message);
           break;
 
@@ -188,9 +170,7 @@ class PaymentService {
     }
   }
 
-  Future<void> _completePurchase(
-    PurchaseDetails purchase,
-  ) async {
+  Future<void> _completePurchase(PurchaseDetails purchase) async {
     /*
      * IMPORTANT:
      * Purchase token is sent to backend API to update PostgreSQL database
@@ -209,7 +189,9 @@ class PaymentService {
               'productId': purchase.productID,
               'purchaseToken': purchase.verificationData.serverVerificationData,
               'orderId': purchase.purchaseID ?? '',
-              'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+              'platform': defaultTargetPlatform == TargetPlatform.iOS
+                  ? 'ios'
+                  : 'android',
             },
             options: Options(headers: authController.authHeader),
           );
@@ -232,10 +214,7 @@ class PaymentService {
     if (verifiedOnBackend) {
       final prefs = await SharedPreferences.getInstance();
 
-      await prefs.setBool(
-        'skilltok_payment_completed',
-        true,
-      );
+      await prefs.setBool('skilltok_payment_completed', true);
 
       _setPurchased(true);
       _setLoading(false);
@@ -260,4 +239,3 @@ class PaymentService {
     isPurchased.dispose();
   }
 }
-

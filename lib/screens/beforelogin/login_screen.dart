@@ -52,10 +52,7 @@ class _LoginScreenState extends State<LoginScreen>
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.08),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeOut,
-    ));
+    ).animate(CurvedAnimation(parent: _fadeController, curve: Curves.easeOut));
     _fadeController.forward();
 
     _emailFocus.addListener(() => setState(() {}));
@@ -66,9 +63,15 @@ class _LoginScreenState extends State<LoginScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPendingDeepLink();
-      _deepLinkWorker = ever(pendingDeepLinkVideo, (_) => _checkPendingDeepLink());
+      _deepLinkWorker = ever(
+        pendingDeepLinkVideo,
+        (_) => _checkPendingDeepLink(),
+      );
       _checkPendingProfileDeepLink();
-      _profileDeepLinkWorker = ever(pendingDeepLinkProfile, (_) => _checkPendingProfileDeepLink());
+      _profileDeepLinkWorker = ever(
+        pendingDeepLinkProfile,
+        (_) => _checkPendingProfileDeepLink(),
+      );
 
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted && Get.isRegistered<AppUpdateService>()) {
@@ -79,60 +82,84 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   void _checkPendingDeepLink() {
-    print("LoginScreen: _checkPendingDeepLink called, isLoggedIn: ${_authController.isLoggedIn}");
+    print(
+      "LoginScreen: _checkPendingDeepLink called, isLoggedIn: ${_authController.isLoggedIn}",
+    );
     if (_authController.isLoggedIn) return;
 
     final videoMap = pendingDeepLinkVideo.value;
     final currentRoute = Get.currentRoute;
-    print("LoginScreen: pending video is null: ${videoMap == null}, currentRoute: $currentRoute");
+    print(
+      "LoginScreen: pending video is null: ${videoMap == null}, currentRoute: $currentRoute",
+    );
     if (videoMap != null) {
-      if (currentRoute.contains('VideoReel') || currentRoute.contains('video-reel')) {
-        print("LoginScreen: Already on VideoReelScreen, clearing pending link and skipping push");
+      if (currentRoute.contains('VideoReel') ||
+          currentRoute.contains('video-reel')) {
+        print(
+          "LoginScreen: Already on VideoReelScreen, clearing pending link and skipping push",
+        );
         pendingDeepLinkVideo.value = null;
         return;
       }
       pendingDeepLinkVideo.value = null; // Clear it to avoid duplicate triggers
-      print("LoginScreen: Cleared pendingDeepLinkVideo and scheduled push in 500ms");
-      
+      print(
+        "LoginScreen: Cleared pendingDeepLinkVideo and scheduled push in 500ms",
+      );
+
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
-          if (Get.currentRoute.contains('VideoReel') || Get.currentRoute.contains('video-reel')) {
-            print("LoginScreen: Already on VideoReelScreen after delay, skipping push");
+          if (Get.currentRoute.contains('VideoReel') ||
+              Get.currentRoute.contains('video-reel')) {
+            print(
+              "LoginScreen: Already on VideoReelScreen after delay, skipping push",
+            );
             return;
           }
           print("LoginScreen: Pushing VideoReelScreen now via Get.to");
-          Get.to(() => VideoReelScreen(
-            videos: [videoMap],
-            initialIndex: 0,
-          ), preventDuplicates: false);
+          Get.to(
+            () => VideoReelScreen(videos: [videoMap], initialIndex: 0),
+            preventDuplicates: false,
+          );
         } else {
-          print("LoginScreen: Skipped pushing VideoReelScreen because LoginScreen is not mounted anymore");
+          print(
+            "LoginScreen: Skipped pushing VideoReelScreen because LoginScreen is not mounted anymore",
+          );
         }
       });
     }
   }
 
   void _checkPendingProfileDeepLink() {
-    print("LoginScreen: _checkPendingProfileDeepLink called, isLoggedIn: ${_authController.isLoggedIn}");
+    print(
+      "LoginScreen: _checkPendingProfileDeepLink called, isLoggedIn: ${_authController.isLoggedIn}",
+    );
     if (_authController.isLoggedIn) return;
 
     final userId = pendingDeepLinkProfile.value;
     final currentRoute = Get.currentRoute;
     print("LoginScreen: pending userId: $userId, currentRoute: $currentRoute");
     if (userId != null && userId.isNotEmpty) {
-      pendingDeepLinkProfile.value = null; // Clear it to avoid duplicate triggers
-      print("LoginScreen: Cleared pendingDeepLinkProfile and scheduled push in 500ms");
+      pendingDeepLinkProfile.value =
+          null; // Clear it to avoid duplicate triggers
+      print(
+        "LoginScreen: Cleared pendingDeepLinkProfile and scheduled push in 500ms",
+      );
 
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) {
-          if (Get.currentRoute == '/profile/$userId' || Get.currentRoute.contains(userId)) {
+          if (Get.currentRoute == '/profile/$userId' ||
+              Get.currentRoute.contains(userId)) {
             print("LoginScreen: Already showing profile screen, skipping push");
             return;
           }
-          print("LoginScreen: Pushing ProfileScreen now via Get.to for userId: $userId");
+          print(
+            "LoginScreen: Pushing ProfileScreen now via Get.to for userId: $userId",
+          );
           Get.to(() => ProfileScreen(userId: userId), preventDuplicates: true);
         } else {
-          print("LoginScreen: Skipped pushing ProfileScreen because LoginScreen is not mounted");
+          print(
+            "LoginScreen: Skipped pushing ProfileScreen because LoginScreen is not mounted",
+          );
         }
       });
     }
@@ -228,7 +255,9 @@ class _LoginScreenState extends State<LoginScreen>
                   child: Center(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 28, vertical: 24),
+                        horizontal: 28,
+                        vertical: 24,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -240,7 +269,9 @@ class _LoginScreenState extends State<LoginScreen>
                                 Text(
                                   "Welcome back",
                                   style: TextStyle(
-                                    color: isDark ? Colors.white : Colors.black87,
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
                                     fontSize: 30,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: -0.5,
@@ -282,7 +313,8 @@ class _LoginScreenState extends State<LoginScreen>
                             focusNode: _passwordFocus,
                             obscure: obscurePassword,
                             onToggle: () => setState(
-                                    () => obscurePassword = !obscurePassword),
+                              () => obscurePassword = !obscurePassword,
+                            ),
                             isDark: isDark,
                           ),
 
@@ -313,7 +345,9 @@ class _LoginScreenState extends State<LoginScreen>
                               child: Text(
                                 "Forgot password?",
                                 style: TextStyle(
-                                  color: AppColors.accent.withValues(alpha: 0.9),
+                                  color: AppColors.accent.withValues(
+                                    alpha: 0.9,
+                                  ),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -330,69 +364,73 @@ class _LoginScreenState extends State<LoginScreen>
                               height: 52,
                               child: loading
                                   ? const Center(
-                                child: SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    color: AppColors.accent,
-                                    strokeWidth: 2.5,
-                                  ),
-                                ),
-                              )
-                                  : AnimatedOpacity(
-                                opacity: _canSubmit ? 1.0 : 0.45,
-                                duration: const Duration(milliseconds: 200),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    gradient: const LinearGradient(
-                                      colors: [
-                                        AppColors.accent,
-                                        AppColors.accentDark,
-                                      ],
-                                    ),
-                                    boxShadow: _canSubmit
-                                        ? [
-                                      BoxShadow(
-                                        color: AppColors.accent
-                                            .withValues(alpha: 0.3),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, 6),
-                                      )
-                                    ]
-                                        : [],
-                                  ),
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.transparent,
-                                      shadowColor: Colors.transparent,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                        BorderRadius.circular(14),
+                                      child: SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          color: AppColors.accent,
+                                          strokeWidth: 2.5,
+                                        ),
                                       ),
-                                    ),
-                                    onPressed: _canSubmit
-                                        ? () => _authController.login(
-                                      email: emailController.text
-                                          .trim()
-                                          .toLowerCase(),
-                                      password: passwordController
-                                          .text
-                                          .trim(),
                                     )
-                                        : null,
-                                    child: const Text(
-                                      "Log in",
-                                      style: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 15,
-                                        letterSpacing: 0.3,
+                                  : AnimatedOpacity(
+                                      opacity: _canSubmit ? 1.0 : 0.45,
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                          gradient: const LinearGradient(
+                                            colors: [
+                                              AppColors.accent,
+                                              AppColors.accentDark,
+                                            ],
+                                          ),
+                                          boxShadow: _canSubmit
+                                              ? [
+                                                  BoxShadow(
+                                                    color: AppColors.accent
+                                                        .withValues(alpha: 0.3),
+                                                    blurRadius: 20,
+                                                    offset: const Offset(0, 6),
+                                                  ),
+                                                ]
+                                              : [],
+                                        ),
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.transparent,
+                                            shadowColor: Colors.transparent,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                          ),
+                                          onPressed: _canSubmit
+                                              ? () => _authController.login(
+                                                  email: emailController.text
+                                                      .trim()
+                                                      .toLowerCase(),
+                                                  password: passwordController
+                                                      .text
+                                                      .trim(),
+                                                )
+                                              : null,
+                                          child: const Text(
+                                            "Log in",
+                                            style: TextStyle(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 15,
+                                              letterSpacing: 0.3,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                              ),
                             );
                           }),
 
@@ -426,9 +464,7 @@ class _LoginScreenState extends State<LoginScreen>
                                         );
                                       },
                                   ),
-                                  const TextSpan(
-                                    text: " & ",
-                                  ),
+                                  const TextSpan(text: " & "),
                                   TextSpan(
                                     text: "Privacy Policy",
                                     style: const TextStyle(
@@ -458,8 +494,9 @@ class _LoginScreenState extends State<LoginScreen>
                                 ),
                               ),
                               Padding(
-                                padding:
-                                const EdgeInsets.symmetric(horizontal: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
                                 child: Text(
                                   "new here?",
                                   style: TextStyle(
@@ -497,8 +534,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
-                              onPressed: () =>
-                                  Get.toNamed(AppRoutes.signup),
+                              onPressed: () => Get.toNamed(AppRoutes.signup),
                               child: Text(
                                 "Create an account",
                                 style: TextStyle(
@@ -574,7 +610,9 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade700,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.6)
+            : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -611,16 +649,18 @@ class _InputField extends StatelessWidget {
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withValues(alpha: 0.6)
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.08),
-            blurRadius: 12,
-          )
-        ]
+                BoxShadow(
+                  color: AppColors.accent.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                ),
+              ]
             : [],
       ),
       child: TextField(
@@ -635,19 +675,25 @@ class _InputField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.3)
+                      : Colors.grey.shade600),
             size: 20,
           ),
           border: InputBorder.none,
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );
@@ -680,16 +726,18 @@ class _PasswordField extends StatelessWidget {
         border: Border.all(
           color: isFocused
               ? AppColors.accent.withValues(alpha: 0.6)
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+              : (isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
-          BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.08),
-            blurRadius: 12,
-          )
-        ]
+                BoxShadow(
+                  color: AppColors.accent.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                ),
+              ]
             : [],
       ),
       child: TextField(
@@ -703,27 +751,35 @@ class _PasswordField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "your password",
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.25)
+                : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
+                : (isDark
+                      ? Colors.white.withValues(alpha: 0.3)
+                      : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
             onPressed: onToggle,
             icon: Icon(
               obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-              color: isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.3)
+                  : Colors.grey.shade600,
               size: 20,
             ),
           ),
           border: InputBorder.none,
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );

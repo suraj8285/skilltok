@@ -66,24 +66,29 @@ class _CommunitytabState extends State<Communitytab> {
           return Stack(
             children: [
               RefreshIndicator(
-                  color: const Color(0xff00F5A0),
-                  backgroundColor: isDark ? const Color(0xff111111) : Colors.white,
-                  onRefresh: ctrl.fetchCommunities,
-                  child: CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      // ── Search bar ─────────────────────────────────
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                          child: _searchBar(isDark),
-                        ),
+                color: const Color(0xff00F5A0),
+                backgroundColor: isDark
+                    ? const Color(0xff111111)
+                    : Colors.white,
+                onRefresh: ctrl.fetchCommunities,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    // ── Search bar ─────────────────────────────────
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                        child: _searchBar(isDark),
                       ),
+                    ),
 
                     // ── My Communities ─────────────────────────────
                     Obx(() {
                       final mine = ctrl.myCommunities;
-                      if (mine.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                      if (mine.isEmpty)
+                        return const SliverToBoxAdapter(
+                          child: SizedBox.shrink(),
+                        );
                       return SliverToBoxAdapter(
                         child: _myCommunitiesSection(mine, ctrl, isDark),
                       );
@@ -92,11 +97,22 @@ class _CommunitytabState extends State<Communitytab> {
                     // ── Divider ─────────────────────────────────────
                     Obx(() {
                       final mine = ctrl.myCommunities;
-                      if (mine.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+                      if (mine.isEmpty)
+                        return const SliverToBoxAdapter(
+                          child: SizedBox.shrink(),
+                        );
                       return SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          child: Divider(color: isDark ? Colors.white10 : Colors.grey.shade300, height: 1),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          child: Divider(
+                            color: isDark
+                                ? Colors.white10
+                                : Colors.grey.shade300,
+                            height: 1,
+                          ),
                         ),
                       );
                     }),
@@ -116,16 +132,18 @@ class _CommunitytabState extends State<Communitytab> {
                               ),
                             ),
                             const Spacer(),
-                            Obx(() => ctrl.isLoading.value
-                                ? const SizedBox(
-                                    height: 16,
-                                    width: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Color(0xff00F5A0),
-                                    ),
-                                  )
-                                : const SizedBox.shrink()),
+                            Obx(
+                              () => ctrl.isLoading.value
+                                  ? const SizedBox(
+                                      height: 16,
+                                      width: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Color(0xff00F5A0),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
                           ],
                         ),
                       ),
@@ -151,14 +169,13 @@ class _CommunitytabState extends State<Communitytab> {
                       }).toList();
 
                       if (filtered.isEmpty) {
-                        return SliverToBoxAdapter(
-                          child: _emptyState(isDark),
-                        );
+                        return SliverToBoxAdapter(child: _emptyState(isDark));
                       }
 
                       return SliverList(
                         delegate: SliverChildBuilderDelegate(
-                          (context, i) => _communityCard(filtered[i], ctrl, isDark),
+                          (context, i) =>
+                              _communityCard(filtered[i], ctrl, isDark),
                           childCount: filtered.length,
                         ),
                       );
@@ -175,8 +192,11 @@ class _CommunitytabState extends State<Communitytab> {
                 right: 16,
                 child: Obx(() {
                   final authCtrl = Get.find<AuthController>();
-                  final isCreator = authCtrl.role.value.toLowerCase().trim() == 'creator';
-                  return isCreator ? _createFab(isDark) : const SizedBox.shrink();
+                  final isCreator =
+                      authCtrl.role.value.toLowerCase().trim() == 'creator';
+                  return isCreator
+                      ? _createFab(isDark)
+                      : const SizedBox.shrink();
                 }),
               ),
             ],
@@ -190,30 +210,49 @@ class _CommunitytabState extends State<Communitytab> {
   Widget _searchBar(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade100,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.grey.shade300,
+        ),
       ),
       child: TextField(
         controller: _searchCtrl,
-        style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
+        style: TextStyle(
+          color: isDark ? Colors.white : Colors.black87,
+          fontSize: 15,
+        ),
         onChanged: (v) => setState(() => _searchQuery = v.trim()),
         decoration: InputDecoration(
           hintText: 'Search communities...',
-          hintStyle: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade500),
-          prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.grey : Colors.grey.shade600),
+          hintStyle: TextStyle(
+            color: isDark ? Colors.grey.shade600 : Colors.grey.shade500,
+          ),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            color: isDark ? Colors.grey : Colors.grey.shade600,
+          ),
           suffixIcon: _searchQuery.isNotEmpty
               ? GestureDetector(
                   onTap: () {
                     _searchCtrl.clear();
                     setState(() => _searchQuery = '');
                   },
-                  child: Icon(Icons.clear_rounded, color: isDark ? Colors.grey : Colors.grey.shade600),
+                  child: Icon(
+                    Icons.clear_rounded,
+                    color: isDark ? Colors.grey : Colors.grey.shade600,
+                  ),
                 )
               : null,
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 14,
+            horizontal: 10,
+          ),
         ),
       ),
     );
@@ -221,7 +260,10 @@ class _CommunitytabState extends State<Communitytab> {
 
   // ── My Communities horizontal section ──────────────────────────
   Widget _myCommunitiesSection(
-      List<CommunityModel> mine, CommunityController ctrl, bool isDark) {
+    List<CommunityModel> mine,
+    CommunityController ctrl,
+    bool isDark,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -315,7 +357,10 @@ class _CommunitytabState extends State<Communitytab> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: isDark ? Colors.white70 : Colors.grey.shade700, fontSize: 11),
+              style: TextStyle(
+                color: isDark ? Colors.white70 : Colors.grey.shade700,
+                fontSize: 11,
+              ),
             ),
           ),
         ],
@@ -324,15 +369,25 @@ class _CommunitytabState extends State<Communitytab> {
   }
 
   // ── Community card ──────────────────────────────────────────────
-  Widget _communityCard(CommunityModel c, CommunityController ctrl, bool isDark) {
+  Widget _communityCard(
+    CommunityModel c,
+    CommunityController ctrl,
+    bool isDark,
+  ) {
     return GestureDetector(
       onTap: () => _openDetail(c),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.04)
+              : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.grey.shade300,
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -366,10 +421,13 @@ class _CommunitytabState extends State<Communitytab> {
                           Container(
                             margin: const EdgeInsets.only(left: 6),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color:
-                                  const Color(0xff00F5A0).withValues(alpha: 0.15),
+                              color: const Color(
+                                0xff00F5A0,
+                              ).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: const Text(
@@ -390,7 +448,9 @@ class _CommunitytabState extends State<Communitytab> {
                       Text(
                         c.description,
                         style: TextStyle(
-                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          color: isDark
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -402,18 +462,33 @@ class _CommunitytabState extends State<Communitytab> {
                     // Member count + category
                     Row(
                       children: [
-                        Icon(Icons.people_rounded,
-                            color: isDark ? Colors.grey.shade500 : Colors.grey.shade600, size: 13),
+                        Icon(
+                          Icons.people_rounded,
+                          color: isDark
+                              ? Colors.grey.shade500
+                              : Colors.grey.shade600,
+                          size: 13,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           '${_formatCount(c.memberCount)} members',
                           style: TextStyle(
-                              color: isDark ? Colors.grey.shade500 : Colors.grey.shade600, fontSize: 12),
+                            color: isDark
+                                ? Colors.grey.shade500
+                                : Colors.grey.shade600,
+                            fontSize: 12,
+                          ),
                         ),
                         if (c.category.isNotEmpty) ...[
                           const SizedBox(width: 8),
-                          Text('•',
-                              style: TextStyle(color: isDark ? Colors.grey.shade700 : Colors.grey.shade500)),
+                          Text(
+                            '•',
+                            style: TextStyle(
+                              color: isDark
+                                  ? Colors.grey.shade700
+                                  : Colors.grey.shade500,
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Align(
@@ -449,7 +524,9 @@ class _CommunitytabState extends State<Communitytab> {
       height: 40,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
+        border: Border.all(
+          color: isDark ? Colors.white12 : Colors.grey.shade300,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: url.isNotEmpty
@@ -513,7 +590,11 @@ class _CommunitytabState extends State<Communitytab> {
   }
 
   Widget _joinButton(
-      CommunityModel c, CommunityController ctrl, bool loading, bool isDark) {
+    CommunityModel c,
+    CommunityController ctrl,
+    bool loading,
+    bool isDark,
+  ) {
     if (ctrl.isOwner(c)) {
       return const SizedBox.shrink();
     }
@@ -541,17 +622,23 @@ class _CommunitytabState extends State<Communitytab> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: c.isJoined
-              ? (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade200)
+              ? (isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.grey.shade200)
               : const Color(0xff00F5A0),
           borderRadius: BorderRadius.circular(10),
           border: c.isJoined
-              ? Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300)
+              ? Border.all(
+                  color: isDark ? Colors.white12 : Colors.grey.shade300,
+                )
               : Border.all(color: Colors.transparent),
         ),
         child: Text(
           c.isJoined ? 'Joined' : 'Join',
           style: TextStyle(
-            color: c.isJoined ? (isDark ? Colors.white70 : Colors.black87) : Colors.black,
+            color: c.isJoined
+                ? (isDark ? Colors.white70 : Colors.black87)
+                : Colors.black,
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
@@ -596,7 +683,10 @@ class _CommunitytabState extends State<Communitytab> {
                 ? 'Be the first to create a community or pull down to refresh.'
                 : 'Try different keywords.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade600, fontSize: 13),
+            style: TextStyle(
+              color: isDark ? Colors.grey.shade600 : Colors.grey.shade600,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
@@ -647,9 +737,15 @@ class _CommunitytabState extends State<Communitytab> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade300),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.grey.shade300,
+        ),
       ),
       child: Row(
         children: [
@@ -661,9 +757,19 @@ class _CommunitytabState extends State<Communitytab> {
               children: [
                 _shimmerBox(height: 14, radius: 6, isDark: isDark),
                 const SizedBox(height: 8),
-                _shimmerBox(height: 11, radius: 6, widthFactor: 0.7, isDark: isDark),
+                _shimmerBox(
+                  height: 11,
+                  radius: 6,
+                  widthFactor: 0.7,
+                  isDark: isDark,
+                ),
                 const SizedBox(height: 8),
-                _shimmerBox(height: 10, radius: 6, widthFactor: 0.45, isDark: isDark),
+                _shimmerBox(
+                  height: 10,
+                  radius: 6,
+                  widthFactor: 0.45,
+                  isDark: isDark,
+                ),
               ],
             ),
           ),
@@ -688,7 +794,9 @@ class _CommunitytabState extends State<Communitytab> {
           width: w,
           height: height,
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.grey.shade300,
             borderRadius: BorderRadius.circular(radius),
           ),
         );

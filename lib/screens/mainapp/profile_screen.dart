@@ -13,6 +13,7 @@ import '../../api_Constant/api_Constant.dart';
 import '../afterlogin/following_tab.dart';
 import 'edit_profile_screen.dart';
 import 'video_reel_screen.dart';
+
 const String _kSkilltokLogoAsset = 'assets/skilltoklogo.jpg';
 
 class ProfileScreen extends StatefulWidget {
@@ -92,7 +93,9 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   bool get _isSelf {
-    final myId = Get.isRegistered<AuthController>() ? Get.find<AuthController>().userId.value : '';
+    final myId = Get.isRegistered<AuthController>()
+        ? Get.find<AuthController>().userId.value
+        : '';
     final target = _resolvedUserId.isNotEmpty ? _resolvedUserId : widget.userId;
     return widget.userId.isEmpty || target == myId;
   }
@@ -111,14 +114,21 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   Color get _textColor => _isDark ? Colors.white : Colors.black;
-  Color get _subTextColor => _isDark ? Colors.white.withValues(alpha: 0.85) : Colors.grey.shade800;
-  Color get _cardBgColor => _isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white;
-  Color get _borderColor => _isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300;
+  Color get _subTextColor =>
+      _isDark ? Colors.white.withValues(alpha: 0.85) : Colors.grey.shade800;
+  Color get _cardBgColor =>
+      _isDark ? Colors.white.withValues(alpha: 0.03) : Colors.white;
+  Color get _borderColor =>
+      _isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300;
 
   Future<Map<String, dynamic>> _loadProfile() async {
     final prefs = await SharedPreferences.getInstance();
-    final authTok = Get.isRegistered<AuthController>() ? Get.find<AuthController>().token.value : '';
-    final token = authTok.isNotEmpty ? authTok : (prefs.getString('token') ?? '');
+    final authTok = Get.isRegistered<AuthController>()
+        ? Get.find<AuthController>().token.value
+        : '';
+    final token = authTok.isNotEmpty
+        ? authTok
+        : (prefs.getString('token') ?? '');
 
     _hasNetworkError = false;
 
@@ -145,17 +155,23 @@ class ProfileScreenState extends State<ProfileScreen> {
           Map<String, dynamic> userMap = {};
           if (decoded is Map) {
             if (decoded['user'] is Map) {
-              userMap = Map<String, dynamic>.from(decoded['user']);
+              userMap = Map<String, dynamic>.from(decoded['user'] as Map);
             } else if (decoded['data'] is Map) {
-              userMap = Map<String, dynamic>.from(decoded['data']);
+              userMap = Map<String, dynamic>.from(decoded['data'] as Map);
             } else {
-              userMap = Map<String, dynamic>.from(decoded);
+              userMap = Map<String, dynamic>.from(decoded as Map);
             }
           }
 
           if (userMap.isNotEmpty) {
-            final status = (userMap['status'] ?? userMap['accountStatus'] ?? '').toString().toLowerCase();
-            _isAccountDeactivated = status == 'deactivated' || status == 'suspended' || status == 'banned' || userMap['isDeactivated'] == true;
+            final status = (userMap['status'] ?? userMap['accountStatus'] ?? '')
+                .toString()
+                .toLowerCase();
+            _isAccountDeactivated =
+                status == 'deactivated' ||
+                status == 'suspended' ||
+                status == 'banned' ||
+                userMap['isDeactivated'] == true;
             _userRole = _resolveRole(userMap, prefs);
             _roleResolved = true;
 
@@ -163,17 +179,24 @@ class ProfileScreenState extends State<ProfileScreen> {
             if (uid.isNotEmpty) _resolvedUserId = uid;
 
             // Initialize follow status from the profile response
-            final dynamic followVal = userMap['is_following'] ??
+            final dynamic followVal =
+                userMap['is_following'] ??
                 userMap['isFollowing'] ??
                 userMap['following'] ??
-                (decoded is Map ? (decoded['is_following'] ?? decoded['isFollowing'] ?? decoded['following']) : null);
+                (decoded is Map
+                    ? (decoded['is_following'] ??
+                          decoded['isFollowing'] ??
+                          decoded['following'])
+                    : null);
             if (followVal != null && mounted) {
               setState(() {
                 _isFollowingUser = followVal == true;
               });
             }
 
-            _userHighlights = _parseHighlights(userMap['highlights'] ?? userMap['stories_highlights']);
+            _userHighlights = _parseHighlights(
+              userMap['highlights'] ?? userMap['stories_highlights'],
+            );
             if (_isSelf && uid.isNotEmpty) {
               prefs.setString('userId', uid);
               prefs.setString('userRole', _userRole);
@@ -181,8 +204,10 @@ class ProfileScreenState extends State<ProfileScreen> {
 
             if (_isSelf && Get.isRegistered<AuthController>()) {
               final auth = Get.find<AuthController>();
-              if (userMap['avatar'] != null) auth.avatarUrl.value = userMap['avatar'].toString();
-              if (userMap['username'] != null) auth.username.value = userMap['username'].toString();
+              if (userMap['avatar'] != null)
+                auth.avatarUrl.value = userMap['avatar'].toString();
+              if (userMap['username'] != null)
+                auth.username.value = userMap['username'].toString();
             }
 
             if (_resolvedUserId.isNotEmpty) {
@@ -208,7 +233,9 @@ class ProfileScreenState extends State<ProfileScreen> {
           _countLoading = false;
           return <String, dynamic>{'username': widget.userId};
         } else if (res.statusCode >= 500) {
-          throw Exception('Server error (${res.statusCode}). Please try again later.');
+          throw Exception(
+            'Server error (${res.statusCode}). Please try again later.',
+          );
         }
       }
 
@@ -229,8 +256,12 @@ class ProfileScreenState extends State<ProfileScreen> {
     setState(() => _followLoading = true);
 
     final prefs = await SharedPreferences.getInstance();
-    final authTok = Get.isRegistered<AuthController>() ? Get.find<AuthController>().token.value : '';
-    final token = authTok.isNotEmpty ? authTok : (prefs.getString('token') ?? '');
+    final authTok = Get.isRegistered<AuthController>()
+        ? Get.find<AuthController>().token.value
+        : '';
+    final token = authTok.isNotEmpty
+        ? authTok
+        : (prefs.getString('token') ?? '');
     if (token.isEmpty) {
       if (mounted) setState(() => _followLoading = false);
       return;
@@ -346,10 +377,17 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   bool _looksLikeNetworkIssue(String message) {
     final msg = message.toLowerCase();
-    return msg.contains('socket') || msg.contains('network') || msg.contains('failed host lookup') || msg.contains('connection') || msg.contains('timeout') || msg.contains('unreachable');
+    return msg.contains('socket') ||
+        msg.contains('network') ||
+        msg.contains('failed host lookup') ||
+        msg.contains('connection') ||
+        msg.contains('timeout') ||
+        msg.contains('unreachable');
   }
 
-  Future<Map<String, dynamic>> _handleNetworkFailure(SharedPreferences prefs) async {
+  Future<Map<String, dynamic>> _handleNetworkFailure(
+    SharedPreferences prefs,
+  ) async {
     _hasNetworkError = true;
     _postsLoading = false;
     _interestsLoading = false;
@@ -369,7 +407,17 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   String _resolveRole(Map<String, dynamic> user, SharedPreferences prefs) {
-    final raw = (user['role'] ?? user['userType'] ?? user['user_type'] ?? user['accountType'] ?? user['account_type'] ?? prefs.getString('userRole') ?? 'user').toString().toLowerCase().trim();
+    final raw =
+        (user['role'] ??
+                user['userType'] ??
+                user['user_type'] ??
+                user['accountType'] ??
+                user['account_type'] ??
+                prefs.getString('userRole') ??
+                'user')
+            .toString()
+            .toLowerCase()
+            .trim();
     return raw == 'creator' ? 'creator' : 'user';
   }
 
@@ -381,7 +429,13 @@ class ProfileScreenState extends State<ProfileScreen> {
         return {
           'id': (m['id'] ?? m['_id'] ?? '').toString(),
           'title': (m['title'] ?? m['name'] ?? 'Highlight').toString(),
-          'cover': (m['cover'] ?? m['coverUrl'] ?? m['cover_url'] ?? m['image'] ?? '').toString(),
+          'cover':
+              (m['cover'] ??
+                      m['coverUrl'] ??
+                      m['cover_url'] ??
+                      m['image'] ??
+                      '')
+                  .toString(),
         };
       }
       return {'id': e.toString(), 'title': e.toString(), 'cover': ''};
@@ -400,16 +454,30 @@ class ProfileScreenState extends State<ProfileScreen> {
             ? decoded['data'] as Map
             : (decoded is Map ? decoded : {});
 
-        final rawFollowers = data['follower_count'] ?? data['followers_count'] ?? data['followersCount'] ?? data['followerCount'] ?? data['followers'];
-        final rawFollowing = data['following_count'] ?? data['followingCount'] ?? data['following'];
+        final rawFollowers =
+            data['follower_count'] ??
+            data['followers_count'] ??
+            data['followersCount'] ??
+            data['followerCount'] ??
+            data['followers'];
+        final rawFollowing =
+            data['following_count'] ??
+            data['followingCount'] ??
+            data['following'];
 
         final int parsedFollowers = (rawFollowers is int)
             ? rawFollowers
-            : (rawFollowers is List ? rawFollowers.length : int.tryParse(rawFollowers?.toString() ?? '0') ?? _followerCount);
+            : (rawFollowers is List
+                  ? rawFollowers.length
+                  : int.tryParse(rawFollowers?.toString() ?? '0') ??
+                        _followerCount);
 
         final int parsedFollowing = (rawFollowing is int)
             ? rawFollowing
-            : (rawFollowing is List ? rawFollowing.length : int.tryParse(rawFollowing?.toString() ?? '0') ?? _followingCount);
+            : (rawFollowing is List
+                  ? rawFollowing.length
+                  : int.tryParse(rawFollowing?.toString() ?? '0') ??
+                        _followingCount);
 
         if (!mounted) return;
         setState(() {
@@ -431,8 +499,12 @@ class ProfileScreenState extends State<ProfileScreen> {
     if (userId.isEmpty || _isSelf) return;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final authTok = Get.isRegistered<AuthController>() ? Get.find<AuthController>().token.value : '';
-      final token = authTok.isNotEmpty ? authTok : (prefs.getString('token') ?? '');
+      final authTok = Get.isRegistered<AuthController>()
+          ? Get.find<AuthController>().token.value
+          : '';
+      final token = authTok.isNotEmpty
+          ? authTok
+          : (prefs.getString('token') ?? '');
       if (token.isEmpty) return;
 
       final res = await http.get(
@@ -445,7 +517,8 @@ class ProfileScreenState extends State<ProfileScreen> {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (data is Map && mounted) {
-          final isFollowing = data['following'] == true ||
+          final isFollowing =
+              data['following'] == true ||
               data['is_following'] == true ||
               data['isFollowing'] == true;
           setState(() {
@@ -473,7 +546,9 @@ class ProfileScreenState extends State<ProfileScreen> {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token') ?? '';
 
-      final targetId = _resolvedUserId.isNotEmpty ? _resolvedUserId : widget.userId;
+      final targetId = _resolvedUserId.isNotEmpty
+          ? _resolvedUserId
+          : widget.userId;
       final myUserId = Get.isRegistered<AuthController>()
           ? Get.find<AuthController>().userId.value
           : (prefs.getString('userId') ?? '');
@@ -497,7 +572,9 @@ class ProfileScreenState extends State<ProfileScreen> {
           rawList = data;
         }
 
-        final parsedVideos = rawList.map((v) => Map<String, dynamic>.from(v as Map)).toList();
+        final parsedVideos = rawList
+            .map((v) => Map<String, dynamic>.from(v as Map))
+            .toList();
 
         if (parsedVideos.isNotEmpty || !isSelf) {
           if (!mounted) return;
@@ -511,15 +588,27 @@ class ProfileScreenState extends State<ProfileScreen> {
 
       final feedResult = await _authService.getMyVideos(token);
       if (feedResult['success'] == true) {
-        final rawVideos = (feedResult['data']?['videos'] as List? ?? feedResult['data']?['data'] as List? ?? []);
-        final filtered = rawVideos.map((v) => Map<String, dynamic>.from(v as Map)).where((v) {
-          final videoUserId = v['user_id']?.toString() ?? '';
-          final creatorId = v['creator_id']?.toString() ?? '';
-          final authorId = v['author_id']?.toString() ?? '';
-          final uid = v['uid']?.toString() ?? '';
-          final userField = v['user'] is Map ? (v['user']['_id'] ?? v['user']['id'] ?? '').toString() : '';
-          return videoUserId == targetId || creatorId == targetId || authorId == targetId || uid == targetId || userField == targetId;
-        }).toList();
+        final rawVideos =
+            (feedResult['data']?['videos'] as List? ??
+            feedResult['data']?['data'] as List? ??
+            []);
+        final filtered = rawVideos
+            .map((v) => Map<String, dynamic>.from(v as Map))
+            .where((v) {
+              final videoUserId = v['user_id']?.toString() ?? '';
+              final creatorId = v['creator_id']?.toString() ?? '';
+              final authorId = v['author_id']?.toString() ?? '';
+              final uid = v['uid']?.toString() ?? '';
+              final userField = v['user'] is Map
+                  ? (v['user']['_id'] ?? v['user']['id'] ?? '').toString()
+                  : '';
+              return videoUserId == targetId ||
+                  creatorId == targetId ||
+                  authorId == targetId ||
+                  uid == targetId ||
+                  userField == targetId;
+            })
+            .toList();
 
         if (!mounted) return;
         setState(() {
@@ -548,6 +637,7 @@ class ProfileScreenState extends State<ProfileScreen> {
     await _profileFuture;
     if (mounted) setState(() {});
   }
+
   Future<void> refreshProfile() async => _refresh();
 
   void _showFollowingSheet({bool isFollowers = false}) {
@@ -555,10 +645,8 @@ class ProfileScreenState extends State<ProfileScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => FollowingListSheet(
-        userId: _resolvedUserId,
-        isFollowers: isFollowers,
-      ),
+      builder: (context) =>
+          FollowingListSheet(userId: _resolvedUserId, isFollowers: isFollowers),
     ).then((_) {
       if (mounted) {
         _refresh();
@@ -566,7 +654,13 @@ class ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  Widget _netImage(String url, {required double? width, required double? height, BoxFit fit = BoxFit.cover, BorderRadius? radius}) {
+  Widget _netImage(
+    String url, {
+    required double? width,
+    required double? height,
+    BoxFit fit = BoxFit.cover,
+    BorderRadius? radius,
+  }) {
     Widget fallback = Image.asset(
       _kSkilltokLogoAsset,
       width: width,
@@ -582,7 +676,9 @@ class ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (_hasNetworkError || url.isEmpty) {
-      return radius != null ? ClipRRect(borderRadius: radius, child: fallback) : fallback;
+      return radius != null
+          ? ClipRRect(borderRadius: radius, child: fallback)
+          : fallback;
     }
 
     final child = Image.network(
@@ -590,21 +686,32 @@ class ProfileScreenState extends State<ProfileScreen> {
       width: width,
       height: height,
       fit: fit,
-      cacheWidth: (width != null && width > 0 && width.isFinite) ? (width * 2).toInt() : null,
+      cacheWidth: (width != null && width > 0 && width.isFinite)
+          ? (width * 2).toInt()
+          : null,
       errorBuilder: (_, __, ___) => fallback,
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
         return SizedBox(
           width: width,
           height: height,
-          child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: _accent)),
+          child: const Center(
+            child: CircularProgressIndicator(strokeWidth: 2, color: _accent),
+          ),
         );
       },
     );
-    return radius != null ? ClipRRect(borderRadius: radius, child: child) : child;
+    return radius != null
+        ? ClipRRect(borderRadius: radius, child: child)
+        : child;
   }
 
-  Widget _glass({required Widget child, EdgeInsetsGeometry? padding, BorderRadius? radius, Color? borderColor}) {
+  Widget _glass({
+    required Widget child,
+    EdgeInsetsGeometry? padding,
+    BorderRadius? radius,
+    Color? borderColor,
+  }) {
     final br = radius ?? BorderRadius.circular(20);
     return ClipRRect(
       borderRadius: br,
@@ -614,18 +721,24 @@ class ProfileScreenState extends State<ProfileScreen> {
           padding: padding ?? const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: _isDark ? null : Colors.white,
-            gradient: _isDark ? LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.07),
-                Colors.white.withValues(alpha: 0.03),
-              ],
-            ) : null,
+            gradient: _isDark
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.07),
+                      Colors.white.withValues(alpha: 0.03),
+                    ],
+                  )
+                : null,
             borderRadius: br,
             border: Border.all(color: borderColor ?? _borderColor),
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: _isDark ? 0.25 : 0.05), blurRadius: 24, offset: const Offset(0, 12)),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: _isDark ? 0.25 : 0.05),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
             ],
           ),
           child: Stack(
@@ -639,7 +752,11 @@ class ProfileScreenState extends State<ProfileScreen> {
                     height: 1,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Colors.transparent, Colors.white.withValues(alpha: 0.35), Colors.transparent],
+                        colors: [
+                          Colors.transparent,
+                          Colors.white.withValues(alpha: 0.35),
+                          Colors.transparent,
+                        ],
                       ),
                     ),
                   ),
@@ -671,16 +788,8 @@ class ProfileScreenState extends State<ProfileScreen> {
               Positioned.fill(
                 child: Container(color: Colors.black.withValues(alpha: 0.82)),
               ),
-              Positioned(
-                top: -60,
-                left: -40,
-                child: _glowBlob(_accent, 180),
-              ),
-              Positioned(
-                top: 120,
-                right: -60,
-                child: _glowBlob(_accent2, 160),
-              ),
+              Positioned(top: -60, left: -40, child: _glowBlob(_accent, 180)),
+              Positioned(top: 120, right: -60, child: _glowBlob(_accent2, 160)),
             ] else ...[
               Positioned.fill(
                 child: Image.asset(
@@ -698,7 +807,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                     return _loadingSplash();
                   }
                   if (snapshot.hasError) {
-                    final isNetwork = _looksLikeNetworkIssue(snapshot.error.toString());
+                    final isNetwork = _looksLikeNetworkIssue(
+                      snapshot.error.toString(),
+                    );
                     return Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -714,19 +825,37 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     width: 72,
                                     height: 72,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Icon(Icons.wifi_off_rounded, color: _subTextColor, size: 48),
+                                    errorBuilder: (_, __, ___) => Icon(
+                                      Icons.wifi_off_rounded,
+                                      color: _subTextColor,
+                                      size: 48,
+                                    ),
                                   ),
                                 )
                               else
-                                Icon(Icons.error_outline, color: _subTextColor, size: 48),
+                                Icon(
+                                  Icons.error_outline,
+                                  color: _subTextColor,
+                                  size: 48,
+                                ),
                               const SizedBox(height: 14),
                               Text(
-                                isNetwork ? "You're offline" : '${snapshot.error}',
+                                isNetwork
+                                    ? "You're offline"
+                                    : '${snapshot.error}',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: _subTextColor, fontSize: 14.5),
+                                style: TextStyle(
+                                  color: _subTextColor,
+                                  fontSize: 14.5,
+                                ),
                               ),
                               const SizedBox(height: 18),
-                              _profileButton(title: "Retry", icon: Icons.refresh_rounded, primary: true, onTap: _refresh),
+                              _profileButton(
+                                title: "Retry",
+                                icon: Icons.refresh_rounded,
+                                primary: true,
+                                onTap: _refresh,
+                              ),
                             ],
                           ),
                         ),
@@ -752,7 +881,9 @@ class ProfileScreenState extends State<ProfileScreen> {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [color.withValues(alpha: 0.18), Colors.transparent]),
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.18), Colors.transparent],
+          ),
         ),
       ),
     );
@@ -765,7 +896,11 @@ class ProfileScreenState extends State<ProfileScreen> {
         children: [
           _PulseLogo(accent: _accent, accent2: _accent2),
           const SizedBox(height: 18),
-          const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.4, color: _accent)),
+          const SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: _accent),
+          ),
         ],
       ),
     );
@@ -776,10 +911,15 @@ class ProfileScreenState extends State<ProfileScreen> {
       return _buildDeactivatedLayout(context, profile);
     }
     final isCreator = _userRole == 'creator';
-    return isCreator ? _buildCreatorLayout(context, profile) : _buildUserLayout(context, profile);
+    return isCreator
+        ? _buildCreatorLayout(context, profile)
+        : _buildUserLayout(context, profile);
   }
 
-  Widget _buildDeactivatedLayout(BuildContext context, Map<String, dynamic> profile) {
+  Widget _buildDeactivatedLayout(
+    BuildContext context,
+    Map<String, dynamic> profile,
+  ) {
     final username = (profile['username'] ?? '').toString();
     final displayName = username.isNotEmpty ? "@$username" : "Skilltok User";
 
@@ -807,8 +947,15 @@ class ProfileScreenState extends State<ProfileScreen> {
                           height: 80,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade200,
-                            border: Border.all(color: _isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300, width: 1.5),
+                            color: _isDark
+                                ? Colors.white.withValues(alpha: 0.06)
+                                : Colors.grey.shade200,
+                            border: Border.all(
+                              color: _isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.grey.shade300,
+                              width: 1.5,
+                            ),
                           ),
                           child: Icon(
                             Icons.person_rounded,
@@ -829,10 +976,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(height: 4),
                         Text(
                           "Skilltok User",
-                          style: TextStyle(
-                            color: _subTextColor,
-                            fontSize: 13,
-                          ),
+                          style: TextStyle(color: _subTextColor, fontSize: 13),
                         ),
                         const SizedBox(height: 20),
                         Row(
@@ -850,7 +994,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: _isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade200,
+                            color: _isDark
+                                ? Colors.white.withValues(alpha: 0.06)
+                                : Colors.grey.shade200,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: _borderColor),
                           ),
@@ -875,7 +1021,12 @@ class ProfileScreenState extends State<ProfileScreen> {
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: _isDark ? Colors.white.withValues(alpha: 0.2) : Colors.grey.shade400, width: 2),
+                          border: Border.all(
+                            color: _isDark
+                                ? Colors.white.withValues(alpha: 0.2)
+                                : Colors.grey.shade400,
+                            width: 2,
+                          ),
                         ),
                         child: Icon(
                           Icons.camera_alt_outlined,
@@ -929,32 +1080,32 @@ class ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            color: _subTextColor,
-            fontSize: 12,
-          ),
-        ),
+        Text(label, style: TextStyle(color: _subTextColor, fontSize: 12)),
       ],
     );
   }
 
   Widget _statDivider() {
-    return Container(
-      height: 24,
-      width: 1,
-      color: _borderColor,
-    );
+    return Container(height: 24, width: 1, color: _borderColor);
   }
 
   String _fullNameOf(Map<String, dynamic> profile) {
     final username = (profile['username'] ?? '').toString();
-    return (profile['fullName'] ?? profile['full_name'] ?? profile['name'] ?? (username.isNotEmpty ? username : 'User')).toString();
+    return (profile['fullName'] ??
+            profile['full_name'] ??
+            profile['name'] ??
+            (username.isNotEmpty ? username : 'User'))
+        .toString();
   }
 
   String _avatarOf(Map<String, dynamic> profile) {
-    return (profile['avatar'] ?? profile['avatarUrl'] ?? profile['avatar_url'] ?? profile['profileImage'] ?? profile['profile_image'] ?? '').toString();
+    return (profile['avatar'] ??
+            profile['avatarUrl'] ??
+            profile['avatar_url'] ??
+            profile['profileImage'] ??
+            profile['profile_image'] ??
+            '')
+        .toString();
   }
 
   Widget _topHandle() {
@@ -964,7 +1115,10 @@ class ProfileScreenState extends State<ProfileScreen> {
         Container(
           width: 40,
           height: 4,
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [_accent, _accent2]), borderRadius: BorderRadius.circular(4)),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [_accent, _accent2]),
+            borderRadius: BorderRadius.circular(4),
+          ),
         ),
       ],
     );
@@ -978,21 +1132,44 @@ class ProfileScreenState extends State<ProfileScreen> {
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.4)),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 10, spreadRadius: 0.5)],
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.25),
+            blurRadius: 10,
+            spreadRadius: 0.5,
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(isCreator ? Icons.verified_rounded : Icons.person_rounded, size: 12, color: color),
+          Icon(
+            isCreator ? Icons.verified_rounded : Icons.person_rounded,
+            size: 12,
+            color: color,
+          ),
           const SizedBox(width: 4),
-          Text(isCreator ? "Creator" : "User", style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
+          Text(
+            isCreator ? "Creator" : "User",
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _avatarCircle(String avatar, double diameter, {bool showBadge = false}) {
-    final heroTag = 'profile_avatar_${_resolvedUserId.isNotEmpty ? _resolvedUserId : widget.userId}';
+  Widget _avatarCircle(
+    String avatar,
+    double diameter, {
+    bool showBadge = false,
+  }) {
+    final heroTag =
+        'profile_avatar_${_resolvedUserId.isNotEmpty ? _resolvedUserId : widget.userId}';
 
     final avatarCore = Container(
       padding: const EdgeInsets.all(3),
@@ -1000,14 +1177,29 @@ class ProfileScreenState extends State<ProfileScreen> {
         shape: BoxShape.circle,
         gradient: const LinearGradient(colors: [_accent, _accent2]),
         boxShadow: [
-          BoxShadow(color: _accent.withValues(alpha: 0.4), blurRadius: 26, spreadRadius: 2),
-          BoxShadow(color: _accent2.withValues(alpha: 0.18), blurRadius: 40, spreadRadius: 4),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 8)),
+          BoxShadow(
+            color: _accent.withValues(alpha: 0.4),
+            blurRadius: 26,
+            spreadRadius: 2,
+          ),
+          BoxShadow(
+            color: _accent2.withValues(alpha: 0.18),
+            blurRadius: 40,
+            spreadRadius: 4,
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.4),
+            blurRadius: 14,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       child: Container(
         padding: const EdgeInsets.all(2.5),
-        decoration: BoxDecoration(shape: BoxShape.circle, color: _isDark ? const Color(0xff0A0A0A) : Colors.white),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: _isDark ? const Color(0xff0A0A0A) : Colors.white,
+        ),
         child: CircleAvatar(
           radius: diameter / 2,
           backgroundColor: _isDark ? Colors.black : Colors.grey.shade200,
@@ -1022,17 +1214,22 @@ class ProfileScreenState extends State<ProfileScreen> {
       clipBehavior: Clip.none,
       children: [
         GestureDetector(
-          onTap: avatar.isNotEmpty ? () => _openProfileImageViewer(avatar, heroTag) : null,
+          onTap: avatar.isNotEmpty
+              ? () => _openProfileImageViewer(avatar, heroTag)
+              : null,
           child: Hero(
             tag: heroTag,
             createRectTween: (begin, end) => RectTween(begin: begin, end: end),
-            flightShuttleBuilder: (flightContext, animation, direction, fromContext, toContext) {
-              final destination = direction == HeroFlightDirection.push ? toContext : fromContext;
-              return FadeTransition(
-                opacity: Tween<double>(begin: 1, end: 1).animate(animation),
-                child: destination.widget,
-              );
-            },
+            flightShuttleBuilder:
+                (flightContext, animation, direction, fromContext, toContext) {
+                  final destination = direction == HeroFlightDirection.push
+                      ? toContext
+                      : fromContext;
+                  return FadeTransition(
+                    opacity: Tween<double>(begin: 1, end: 1).animate(animation),
+                    child: destination.widget,
+                  );
+                },
             child: avatarCore,
           ),
         ),
@@ -1045,10 +1242,23 @@ class ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(colors: [_accent2, _accent]),
-                border: Border.all(color: _isDark ? const Color(0xff0A0A0A) : Colors.white, width: 2.5),
-                boxShadow: [BoxShadow(color: _accent.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 0.5)],
+                border: Border.all(
+                  color: _isDark ? const Color(0xff0A0A0A) : Colors.white,
+                  width: 2.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: _accent.withValues(alpha: 0.5),
+                    blurRadius: 8,
+                    spreadRadius: 0.5,
+                  ),
+                ],
               ),
-              child: const Icon(Icons.verified_rounded, size: 13, color: Colors.black),
+              child: const Icon(
+                Icons.verified_rounded,
+                size: 13,
+                color: Colors.black,
+              ),
             ),
           ),
       ],
@@ -1084,9 +1294,11 @@ class ProfileScreenState extends State<ProfileScreen> {
               primary: true,
               onTap: () async {
                 await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => const EditProfileScreen()));
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const EditProfileScreen(),
+                  ),
+                );
                 _refresh();
               },
             ),
@@ -1123,7 +1335,11 @@ class ProfileScreenState extends State<ProfileScreen> {
             SizedBox(width: 8),
             Text(
               "Account Deactivated",
-              style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 14),
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
             ),
           ],
         ),
@@ -1162,7 +1378,9 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Container(
       height: 1,
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.transparent, _borderColor, Colors.transparent]),
+        gradient: LinearGradient(
+          colors: [Colors.transparent, _borderColor, Colors.transparent],
+        ),
       ),
     );
   }
@@ -1179,7 +1397,11 @@ class ProfileScreenState extends State<ProfileScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.arrow_back_ios_new_rounded, color: _subTextColor, size: 15),
+              Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: _subTextColor,
+                size: 15,
+              ),
               const SizedBox(width: 8),
               Text(
                 "Back",
@@ -1232,7 +1454,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
@@ -1291,7 +1514,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             Expanded(
                               child: GestureDetector(
-                                onTap: () => _showFollowingSheet(isFollowers: true),
+                                onTap: () =>
+                                    _showFollowingSheet(isFollowers: true),
                                 child: _statPill(
                                   icon: Icons.groups_rounded,
                                   value: _countLoading ? null : _followerCount,
@@ -1302,7 +1526,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: GestureDetector(
-                                onTap: () => _showFollowingSheet(isFollowers: false),
+                                onTap: () =>
+                                    _showFollowingSheet(isFollowers: false),
                                 child: _statPill(
                                   icon: Icons.people_alt_rounded,
                                   value: _countLoading ? null : _followingCount,
@@ -1332,17 +1557,30 @@ class ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _statPill({required IconData icon, required int? value, required String label}) {
+  Widget _statPill({
+    required IconData icon,
+    required int? value,
+    required String label,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
         color: _isDark ? null : Colors.white,
-        gradient: _isDark ? LinearGradient(
-          colors: [_accent.withValues(alpha: 0.14), _accent2.withValues(alpha: 0.06)],
-        ) : null,
+        gradient: _isDark
+            ? LinearGradient(
+                colors: [
+                  _accent.withValues(alpha: 0.14),
+                  _accent2.withValues(alpha: 0.06),
+                ],
+              )
+            : null,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _isDark ? _accent.withValues(alpha: 0.22) : Colors.grey.shade300),
+        border: Border.all(
+          color: _isDark
+              ? _accent.withValues(alpha: 0.22)
+              : Colors.grey.shade300,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1360,7 +1598,14 @@ class ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(width: 10),
               value == null
                   ? _shimmerBox(width: 32, height: 20)
-                  : _AnimatedCount(value: value, style: TextStyle(color: _textColor, fontSize: 19, fontWeight: FontWeight.bold)),
+                  : _AnimatedCount(
+                      value: value,
+                      style: TextStyle(
+                        color: _textColor,
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ],
           ),
           const SizedBox(height: 8),
@@ -1368,14 +1613,22 @@ class ProfileScreenState extends State<ProfileScreen> {
             label,
             maxLines: 1,
             overflow: TextOverflow.visible,
-            style: TextStyle(color: _subTextColor, fontSize: 12.5, fontWeight: FontWeight.w600, letterSpacing: 0.1),
+            style: TextStyle(
+              color: _subTextColor,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.1,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCreatorLayout(BuildContext context, Map<String, dynamic> profile) {
+  Widget _buildCreatorLayout(
+    BuildContext context,
+    Map<String, dynamic> profile,
+  ) {
     final username = (profile['username'] ?? '').toString();
     final fullName = _fullNameOf(profile);
     final rawBio = (profile['bio'] ?? '').toString().trim();
@@ -1405,7 +1658,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                       color: _cardBgColor,
                       boxShadow: [
                         BoxShadow(
-                          color: _accent.withValues(alpha: _isDark ? 0.08 : 0.02),
+                          color: _accent.withValues(
+                            alpha: _isDark ? 0.08 : 0.02,
+                          ),
                           blurRadius: 30,
                           spreadRadius: -4,
                           offset: const Offset(0, 14),
@@ -1422,27 +1677,49 @@ class ProfileScreenState extends State<ProfileScreen> {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              _netImage(avatar, width: double.infinity, height: bannerHeight),
-                              ImageFiltered(
-                                imageFilter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                                child: Container(color: Colors.black.withValues(alpha: 0.35)),
+                              _netImage(
+                                avatar,
+                                width: double.infinity,
+                                height: bannerHeight,
                               ),
-                              Positioned.fill(child: CustomPaint(painter: _DotGridPainter())),
+                              ImageFiltered(
+                                imageFilter: ImageFilter.blur(
+                                  sigmaX: 22,
+                                  sigmaY: 22,
+                                ),
+                                child: Container(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: CustomPaint(painter: _DotGridPainter()),
+                              ),
                               if (_roleResolved)
                                 Positioned(
                                   top: 12,
                                   right: 14,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.4),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.4,
+                                      ),
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: _accent2.withValues(alpha: 0.3)),
+                                      border: Border.all(
+                                        color: _accent2.withValues(alpha: 0.3),
+                                      ),
                                     ),
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.verified_rounded, size: 12, color: _accent2),
+                                        Icon(
+                                          Icons.verified_rounded,
+                                          size: 12,
+                                          color: _accent2,
+                                        ),
                                         SizedBox(width: 4),
                                         Text(
                                           "Creator",
@@ -1468,7 +1745,9 @@ class ProfileScreenState extends State<ProfileScreen> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Padding(
-                                        padding: const EdgeInsets.only(bottom: 4),
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
                                         child: Text(
                                           fullName,
                                           maxLines: 1,
@@ -1478,7 +1757,12 @@ class ProfileScreenState extends State<ProfileScreen> {
                                             fontSize: 19,
                                             fontWeight: FontWeight.w800,
                                             letterSpacing: 0.2,
-                                            shadows: [Shadow(color: Colors.black54, blurRadius: 8)],
+                                            shadows: [
+                                              Shadow(
+                                                color: Colors.black54,
+                                                blurRadius: 8,
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -1519,16 +1803,27 @@ class ProfileScreenState extends State<ProfileScreen> {
                               const SizedBox(height: 14),
                               Row(
                                 children: [
-                                  _statCompact(_postsLoading ? null : _userPosts.length, "Posts"),
-                                  const SizedBox(width: 16),
-                                  GestureDetector(
-                                    onTap: () => _showFollowingSheet(isFollowers: true),
-                                    child: _statCompact(_countLoading ? null : _followerCount, "Followers"),
+                                  _statCompact(
+                                    _postsLoading ? null : _userPosts.length,
+                                    "Posts",
                                   ),
                                   const SizedBox(width: 16),
                                   GestureDetector(
-                                    onTap: () => _showFollowingSheet(isFollowers: false),
-                                    child: _statCompact(_countLoading ? null : _followingCount, "Following"),
+                                    onTap: () =>
+                                        _showFollowingSheet(isFollowers: true),
+                                    child: _statCompact(
+                                      _countLoading ? null : _followerCount,
+                                      "Followers",
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  GestureDetector(
+                                    onTap: () =>
+                                        _showFollowingSheet(isFollowers: false),
+                                    child: _statCompact(
+                                      _countLoading ? null : _followingCount,
+                                      "Following",
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1570,9 +1865,13 @@ class ProfileScreenState extends State<ProfileScreen> {
         value == null
             ? _shimmerBox(width: 20, height: 14)
             : _AnimatedCount(
-          value: value,
-          style: TextStyle(color: _textColor, fontSize: 15, fontWeight: FontWeight.bold),
-        ),
+                value: value,
+                style: TextStyle(
+                  color: _textColor,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
         const SizedBox(width: 4),
         Text(
           label,
@@ -1609,11 +1908,17 @@ class ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: CircleAvatar(
                     radius: 28,
-                    backgroundColor: _isDark ? Colors.white10 : Colors.grey.shade300,
+                    backgroundColor: _isDark
+                        ? Colors.white10
+                        : Colors.grey.shade300,
                     child: ClipOval(
                       child: cover.isNotEmpty
                           ? _netImage(cover, width: 56, height: 56)
-                          : Icon(Icons.star_rounded, color: _subTextColor, size: 22),
+                          : Icon(
+                              Icons.star_rounded,
+                              color: _subTextColor,
+                              size: 22,
+                            ),
                     ),
                   ),
                 ),
@@ -1663,7 +1968,9 @@ class ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: _isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200,
+              color: _isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.grey.shade200,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -1683,17 +1990,29 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader("Interests", Icons.interests_outlined,
-            trailing: !_interestsLoading && _userInterests.isNotEmpty ? "${_userInterests.length}" : null),
+        _sectionHeader(
+          "Interests",
+          Icons.interests_outlined,
+          trailing: !_interestsLoading && _userInterests.isNotEmpty
+              ? "${_userInterests.length}"
+              : null,
+        ),
         const SizedBox(height: 16),
         if (_interestsLoading)
           Wrap(
             spacing: 10,
             runSpacing: 10,
-            children: List.generate(6, (_) => _shimmerBox(width: 84, height: 36, radius: 30)),
+            children: List.generate(
+              6,
+              (_) => _shimmerBox(width: 84, height: 36, radius: 30),
+            ),
           )
         else if (_userInterests.isEmpty)
-          _emptyState(text: _hasNetworkError ? "No network connection" : "No interests selected yet")
+          _emptyState(
+            text: _hasNetworkError
+                ? "No network connection"
+                : "No interests selected yet",
+          )
         else
           Wrap(
             spacing: 10,
@@ -1701,14 +2020,25 @@ class ProfileScreenState extends State<ProfileScreen> {
             children: _userInterests.map((interest) {
               final name = interest['name'].toString();
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  gradient: _isDark ? LinearGradient(
-                    colors: [_accent.withValues(alpha: 0.14), _accent2.withValues(alpha: 0.06)],
-                  ) : null,
+                  gradient: _isDark
+                      ? LinearGradient(
+                          colors: [
+                            _accent.withValues(alpha: 0.14),
+                            _accent2.withValues(alpha: 0.06),
+                          ],
+                        )
+                      : null,
                   color: _isDark ? null : Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: _accent.withValues(alpha: 0.3), width: 1),
+                  border: Border.all(
+                    color: _accent.withValues(alpha: 0.3),
+                    width: 1,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1733,7 +2063,9 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   bool _isVideoPost(Map<String, dynamic> post) {
-    final mediaType = (post['media_type'] ?? post['mediaType'] ?? 'video').toString().toLowerCase();
+    final mediaType = (post['media_type'] ?? post['mediaType'] ?? 'video')
+        .toString()
+        .toLowerCase();
     return mediaType == 'video';
   }
 
@@ -1746,7 +2078,12 @@ class ProfileScreenState extends State<ProfileScreen> {
     return _userPosts;
   }
 
-  Widget _postsTabItem({required String label, required IconData icon, required bool selected, required VoidCallback onTap}) {
+  Widget _postsTabItem({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
@@ -1756,16 +2093,18 @@ class ProfileScreenState extends State<ProfileScreen> {
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            gradient: selected ? const LinearGradient(colors: [_accent, _accent2]) : null,
+            gradient: selected
+                ? const LinearGradient(colors: [_accent, _accent2])
+                : null,
             boxShadow: selected
                 ? [
-              BoxShadow(
-                color: _accent.withValues(alpha: 0.35),
-                blurRadius: 14,
-                spreadRadius: 0.5,
-                offset: const Offset(0, 4),
-              ),
-            ]
+                    BoxShadow(
+                      color: _accent.withValues(alpha: 0.35),
+                      blurRadius: 14,
+                      spreadRadius: 0.5,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
                 : null,
           ),
           child: AnimatedScale(
@@ -1775,7 +2114,11 @@ class ProfileScreenState extends State<ProfileScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: selected ? Colors.black : _subTextColor, size: 17),
+                Icon(
+                  icon,
+                  color: selected ? Colors.black : _subTextColor,
+                  size: 17,
+                ),
                 const SizedBox(width: 7),
                 Text(
                   label,
@@ -1799,14 +2142,21 @@ class ProfileScreenState extends State<ProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionHeader("Posts", Icons.grid_view_rounded,
-            trailing: !_postsLoading && filtered.isNotEmpty ? "${filtered.length}" : null),
+        _sectionHeader(
+          "Posts",
+          Icons.grid_view_rounded,
+          trailing: !_postsLoading && filtered.isNotEmpty
+              ? "${filtered.length}"
+              : null,
+        ),
         const SizedBox(height: 14),
         Container(
           height: 46,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: _isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
+            color: _isDark
+                ? Colors.white.withValues(alpha: 0.04)
+                : Colors.grey.shade100,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: _borderColor),
           ),
@@ -1849,15 +2199,25 @@ class ProfileScreenState extends State<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: _isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade200,
+                  color: _isDark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.grey.shade200,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.lock_outline_rounded, color: _subTextColor, size: 36),
+                child: Icon(
+                  Icons.lock_outline_rounded,
+                  color: _subTextColor,
+                  size: 36,
+                ),
               ),
               const SizedBox(height: 14),
               Text(
                 "Creator Access Restricted",
-                style: TextStyle(color: _textColor, fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(
+                  color: _textColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
@@ -1875,10 +2235,10 @@ class ProfileScreenState extends State<ProfileScreen> {
     final emptyText = _hasNetworkError
         ? "No network connection"
         : (_postsTab == 1
-        ? "No photos yet"
-        : _postsTab == 2
-        ? "No reels yet"
-        : "No posts yet");
+              ? "No photos yet"
+              : _postsTab == 2
+              ? "No reels yet"
+              : "No posts yet");
 
     if (_postsLoading) {
       return SliverPadding(
@@ -1891,7 +2251,11 @@ class ProfileScreenState extends State<ProfileScreen> {
             childAspectRatio: 0.7,
           ),
           delegate: SliverChildBuilderDelegate(
-                (context, index) => _shimmerBox(width: double.infinity, height: double.infinity, radius: 0),
+            (context, index) => _shimmerBox(
+              width: double.infinity,
+              height: double.infinity,
+              radius: 0,
+            ),
             childCount: 6,
           ),
         ),
@@ -1915,43 +2279,58 @@ class ProfileScreenState extends State<ProfileScreen> {
           mainAxisSpacing: 2.0,
           childAspectRatio: 0.7,
         ),
-        delegate: SliverChildBuilderDelegate(
-              (context, index) {
-            final post = filtered[index];
-            final img = (post['thumbnail_url'] ?? post['thumbnailUrl'] ?? post['thumbnail'] ??
-                post['cover_url'] ?? post['coverUrl'] ?? post['image'] ??
-                post['image_url'] ?? '').toString();
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final post = filtered[index];
+          final img =
+              (post['thumbnail_url'] ??
+                      post['thumbnailUrl'] ??
+                      post['thumbnail'] ??
+                      post['cover_url'] ??
+                      post['coverUrl'] ??
+                      post['image'] ??
+                      post['image_url'] ??
+                      '')
+                  .toString();
 
-            final isVideoPost = _isVideoPost(post);
+          final isVideoPost = _isVideoPost(post);
 
-            return _StaggeredGridTile(
-              index: index,
-              child: GestureDetector(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => VideoReelScreen(videos: filtered, initialIndex: index)),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _netImage(img, width: double.infinity, height: double.infinity),
-                    Positioned(
-                      top: 6,
-                      right: 6,
-                      child: Icon(
-                        isVideoPost ? Icons.play_arrow_rounded : Icons.photo_library_rounded,
-                        color: Colors.white,
-                        size: isVideoPost ? 20 : 16,
-                        shadows: const [Shadow(color: Colors.black54, blurRadius: 6)],
-                      ),
-                    ),
-                  ],
+          return _StaggeredGridTile(
+            index: index,
+            child: GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      VideoReelScreen(videos: filtered, initialIndex: index),
                 ),
               ),
-            );
-          },
-          childCount: filtered.length,
-        ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _netImage(
+                    img,
+                    width: double.infinity,
+                    height: double.infinity,
+                  ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Icon(
+                      isVideoPost
+                          ? Icons.play_arrow_rounded
+                          : Icons.photo_library_rounded,
+                      color: Colors.white,
+                      size: isVideoPost ? 20 : 16,
+                      shadows: const [
+                        Shadow(color: Colors.black54, blurRadius: 6),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }, childCount: filtered.length),
       ),
     );
   }
@@ -1961,7 +2340,9 @@ class ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32),
       decoration: BoxDecoration(
-        color: _isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
+        color: _isDark
+            ? Colors.white.withValues(alpha: 0.04)
+            : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _borderColor),
       ),
@@ -1974,41 +2355,63 @@ class ProfileScreenState extends State<ProfileScreen> {
               width: 56,
               height: 56,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Icon(Icons.wifi_off_rounded, color: _subTextColor, size: 40),
+              errorBuilder: (_, __, ___) =>
+                  Icon(Icons.wifi_off_rounded, color: _subTextColor, size: 40),
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            text,
-            style: TextStyle(color: _subTextColor),
-          ),
+          Text(text, style: TextStyle(color: _subTextColor)),
         ],
       ),
     );
   }
 
-  Widget _shimmerBox({required double width, required double height, double radius = 6}) {
+  Widget _shimmerBox({
+    required double width,
+    required double height,
+    double radius = 6,
+  }) {
     return Container(
       width: width == double.infinity ? null : width,
       height: height == double.infinity ? null : height,
       decoration: BoxDecoration(
-        color: _isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300,
+        color: _isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : Colors.grey.shade300,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
   }
 
-  Widget _profileButton({required String title, required IconData icon, VoidCallback? onTap, bool primary = false}) {
+  Widget _profileButton({
+    required String title,
+    required IconData icon,
+    VoidCallback? onTap,
+    bool primary = false,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 46,
         decoration: BoxDecoration(
-          gradient: primary ? const LinearGradient(colors: [_accent, _accent2]) : null,
+          gradient: primary
+              ? const LinearGradient(colors: [_accent, _accent2])
+              : null,
           color: primary ? null : _accent.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(14),
-          border: primary ? null : Border.all(color: _accent.withValues(alpha: 0.35), width: 1.2),
-          boxShadow: primary ? [BoxShadow(color: _accent.withValues(alpha: 0.25), blurRadius: 14, spreadRadius: 0.5, offset: const Offset(0, 4))] : null,
+          border: primary
+              ? null
+              : Border.all(color: _accent.withValues(alpha: 0.35), width: 1.2),
+          boxShadow: primary
+              ? [
+                  BoxShadow(
+                    color: _accent.withValues(alpha: 0.25),
+                    blurRadius: 14,
+                    spreadRadius: 0.5,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -2039,7 +2442,8 @@ class _FadeSlideIn extends StatefulWidget {
   State<_FadeSlideIn> createState() => _FadeSlideInState();
 }
 
-class _FadeSlideInState extends State<_FadeSlideIn> with SingleTickerProviderStateMixin {
+class _FadeSlideInState extends State<_FadeSlideIn>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
@@ -2047,10 +2451,15 @@ class _FadeSlideInState extends State<_FadeSlideIn> with SingleTickerProviderSta
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-    _slide = Tween<Offset>(begin: const Offset(0, 0.035), end: Offset.zero)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.035),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     _controller.forward();
   }
 
@@ -2078,13 +2487,17 @@ class _PulseLogo extends StatefulWidget {
   State<_PulseLogo> createState() => _PulseLogoState();
 }
 
-class _PulseLogoState extends State<_PulseLogo> with SingleTickerProviderStateMixin {
+class _PulseLogoState extends State<_PulseLogo>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -2103,8 +2516,15 @@ class _PulseLogoState extends State<_PulseLogo> with SingleTickerProviderStateMi
       },
       child: Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [widget.accent, widget.accent2])),
-        child: CircleAvatar(radius: 26, backgroundColor: Colors.black, child: Icon(Icons.bolt_rounded, color: widget.accent, size: 26)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(colors: [widget.accent, widget.accent2]),
+        ),
+        child: CircleAvatar(
+          radius: 26,
+          backgroundColor: Colors.black,
+          child: Icon(Icons.bolt_rounded, color: widget.accent, size: 26),
+        ),
       ),
     );
   }
@@ -2141,7 +2561,10 @@ class _StaggeredGridTile extends StatelessWidget {
       builder: (context, val, c) {
         return Opacity(
           opacity: val,
-          child: Transform.translate(offset: Offset(0, (1 - val) * 14), child: c),
+          child: Transform.translate(
+            offset: Offset(0, (1 - val) * 14),
+            child: c,
+          ),
         );
       },
       child: child,
@@ -2209,7 +2632,11 @@ class _ProfileAvatarViewerState extends State<_ProfileAvatarViewer> {
                         color: Colors.white.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.close_rounded, color: Colors.white, size: 22),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
@@ -2228,26 +2655,40 @@ class _ProfileAvatarViewerState extends State<_ProfileAvatarViewer> {
                           child: InteractiveViewer(
                             minScale: 1,
                             maxScale: 4,
-                            child: widget.avatarUrl.isEmpty || widget.hasNetworkError
-                                ? Image.asset(_kSkilltokLogoAsset, width: size, height: size, fit: BoxFit.cover)
+                            child:
+                                widget.avatarUrl.isEmpty ||
+                                    widget.hasNetworkError
+                                ? Image.asset(
+                                    _kSkilltokLogoAsset,
+                                    width: size,
+                                    height: size,
+                                    fit: BoxFit.cover,
+                                  )
                                 : Image.network(
-                              widget.avatarUrl,
-                              width: size,
-                              height: size,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  Image.asset(_kSkilltokLogoAsset, width: size, height: size, fit: BoxFit.cover),
-                              loadingBuilder: (context, child, progress) {
-                                if (progress == null) return child;
-                                return SizedBox(
-                                  width: size,
-                                  height: size,
-                                  child: const Center(
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                                    widget.avatarUrl,
+                                    width: size,
+                                    height: size,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Image.asset(
+                                      _kSkilltokLogoAsset,
+                                      width: size,
+                                      height: size,
+                                      fit: BoxFit.cover,
+                                    ),
+                                    loadingBuilder: (context, child, progress) {
+                                      if (progress == null) return child;
+                                      return SizedBox(
+                                        width: size,
+                                        height: size,
+                                        child: const Center(
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                );
-                              },
-                            ),
                           ),
                         ),
                       ),

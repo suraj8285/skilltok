@@ -12,7 +12,10 @@ final CacheManager storyMediaCacheManager = CacheManager(
 
 class _IgnoreServerHeadersFileService extends HttpFileService {
   @override
-  Future<FileServiceResponse> get(String url, {Map<String, String>? headers}) async {
+  Future<FileServiceResponse> get(
+    String url, {
+    Map<String, String>? headers,
+  }) async {
     final response = await super.get(url, headers: headers);
     return _OverriddenFileServiceResponse(response);
   }

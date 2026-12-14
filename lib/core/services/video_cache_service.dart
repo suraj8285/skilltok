@@ -19,7 +19,11 @@ class VideoCacheService {
   bool isVideoUrl(String url) {
     if (url.isEmpty) return false;
     final lower = url.toLowerCase();
-    if (lower.contains('.jpg') || lower.contains('.jpeg') || lower.contains('.png') || lower.contains('.webp') || lower.contains('.gif')) {
+    if (lower.contains('.jpg') ||
+        lower.contains('.jpeg') ||
+        lower.contains('.png') ||
+        lower.contains('.webp') ||
+        lower.contains('.gif')) {
       return false;
     }
     return true;
@@ -52,7 +56,10 @@ class VideoCacheService {
 // Helper class that ignores server cache headers to force disk persistence
 class _IgnoreServerHeadersFileService extends HttpFileService {
   @override
-  Future<FileServiceResponse> get(String url, {Map<String, String>? headers}) async {
+  Future<FileServiceResponse> get(
+    String url, {
+    Map<String, String>? headers,
+  }) async {
     final response = await super.get(url, headers: headers);
     return _OverriddenFileServiceResponse(response);
   }

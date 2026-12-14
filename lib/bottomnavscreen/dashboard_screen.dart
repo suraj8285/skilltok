@@ -32,9 +32,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             if (isDark)
               Positioned.fill(
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.78),
-                ),
+                child: Container(color: Colors.black.withValues(alpha: 0.78)),
               ),
             SafeArea(
               child: Padding(
@@ -53,7 +51,12 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 25),
                     Row(
                       children: [
-                        dashboardCard('Followers', '12.5K', Icons.people, isDark),
+                        dashboardCard(
+                          'Followers',
+                          '12.5K',
+                          Icons.people,
+                          isDark,
+                        ),
                         const SizedBox(width: 14),
                         dashboardCard('Likes', '88K', Icons.favorite, isDark),
                       ],
@@ -61,7 +64,12 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        dashboardCard('Posts', '120', Icons.grid_view_rounded, isDark),
+                        dashboardCard(
+                          'Posts',
+                          '120',
+                          Icons.grid_view_rounded,
+                          isDark,
+                        ),
                         const SizedBox(width: 14),
                         dashboardCard('Views', '900K', Icons.bar_chart, isDark),
                       ],
@@ -76,17 +84,14 @@ class DashboardScreen extends StatelessWidget {
     });
   }
 
-  Widget dashboardCard(
-    String title,
-    String value,
-    IconData icon,
-    bool isDark,
-  ) {
+  Widget dashboardCard(String title, String value, IconData icon, bool isDark) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(25),
           border: Border.all(
             color: isDark ? Colors.white10 : Colors.grey.shade300,
@@ -104,11 +109,7 @@ class DashboardScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              color: const Color(0xff00F5A0),
-              size: 30,
-            ),
+            Icon(icon, color: const Color(0xff00F5A0), size: 30),
             const SizedBox(height: 18),
             Text(
               value,

@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:get/get.dart';
 
-
 class _EPColors {
   static bool get _isDark {
     return Get.isRegistered<ThemeController>()
@@ -17,7 +16,8 @@ class _EPColors {
 
   static Color get bg => _isDark ? const Color(0xFF0A0A0A) : Colors.white;
   static Color get surface => _isDark ? const Color(0xFF141416) : Colors.white;
-  static Color get cardBorder => _isDark ? const Color(0x17FFFFFF) : Colors.grey.shade300;
+  static Color get cardBorder =>
+      _isDark ? const Color(0x17FFFFFF) : Colors.grey.shade300;
 
   static const accent = Color(0xff00F5A0);
   static const accent2 = Color(0xff00D9F5);
@@ -35,9 +35,12 @@ class _EPColors {
     end: Alignment.bottomRight,
   );
 
-  static Color get textPrimary => _isDark ? CupertinoColors.white : Colors.black;
-  static Color get textSecondary => _isDark ? CupertinoColors.systemGrey : Colors.grey.shade800;
-  static Color get textTertiary => _isDark ? CupertinoColors.systemGrey2 : Colors.grey.shade600;
+  static Color get textPrimary =>
+      _isDark ? CupertinoColors.white : Colors.black;
+  static Color get textSecondary =>
+      _isDark ? CupertinoColors.systemGrey : Colors.grey.shade800;
+  static Color get textTertiary =>
+      _isDark ? CupertinoColors.systemGrey2 : Colors.grey.shade600;
 }
 
 class EditProfileScreen extends StatefulWidget {
@@ -49,7 +52,6 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen>
     with SingleTickerProviderStateMixin {
-
   final _nameController = TextEditingController();
   final _linksController = TextEditingController();
   final _usernameController = TextEditingController();
@@ -120,11 +122,15 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       } else if (item['name'] != null) {
         final itemName = item['name'].toString().toLowerCase();
         final found = _authController.interests.firstWhere(
-              (i) => (i['name'] ?? i['title'] ?? '').toString().toLowerCase() == itemName,
+          (i) =>
+              (i['name'] ?? i['title'] ?? '').toString().toLowerCase() ==
+              itemName,
           orElse: () => {},
         );
         if (found.isNotEmpty) {
-          final foundId = int.tryParse((found['id'] ?? found['_id'])?.toString() ?? '');
+          final foundId = int.tryParse(
+            (found['id'] ?? found['_id'])?.toString() ?? '',
+          );
           if (foundId != null && foundId != 0) {
             initialIds.add(foundId);
           }
@@ -132,7 +138,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       }
     }
 
-    final isCreator = _authController.role.value.toLowerCase().trim() == 'creator';
+    final isCreator =
+        _authController.role.value.toLowerCase().trim() == 'creator';
 
     if (!mounted) return;
     setState(() {
@@ -145,19 +152,22 @@ class _EditProfileScreenState extends State<EditProfileScreen>
 
   String _getInterestNameById(int id) {
     final userMatch = _authController.userInterests.firstWhere(
-          (e) => e['id']?.toString() == id.toString(),
+      (e) => e['id']?.toString() == id.toString(),
       orElse: () => {},
     );
-    if (userMatch.isNotEmpty && userMatch['name'] != null && userMatch['name'].toString().isNotEmpty) {
+    if (userMatch.isNotEmpty &&
+        userMatch['name'] != null &&
+        userMatch['name'].toString().isNotEmpty) {
       return userMatch['name'].toString();
     }
 
     final allMatch = _authController.interests.firstWhere(
-          (e) => (e['id'] ?? e['_id'])?.toString() == id.toString(),
+      (e) => (e['id'] ?? e['_id'])?.toString() == id.toString(),
       orElse: () => {},
     );
     if (allMatch.isNotEmpty) {
-      return (allMatch['name'] ?? allMatch['title'] ?? 'Interest $id').toString();
+      return (allMatch['name'] ?? allMatch['title'] ?? 'Interest $id')
+          .toString();
     }
 
     return 'Interest $id';
@@ -176,7 +186,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     if (_bioController.text.trim().isNotEmpty) filled++;
     if (_pronounsController.text.trim().isNotEmpty) filled++;
     if (_selectedInterestIds.isNotEmpty) filled++;
-    if (_pickedAvatar != null || _authController.avatarUrl.value.isNotEmpty) filled++;
+    if (_pickedAvatar != null || _authController.avatarUrl.value.isNotEmpty)
+      filled++;
     return filled / total;
   }
 
@@ -196,7 +207,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     if (_isSaving) return;
     setState(() => _isSaving = true);
 
-    final wasCreator = _authController.role.value.toLowerCase().trim() == 'creator';
+    final wasCreator =
+        _authController.role.value.toLowerCase().trim() == 'creator';
     final targetRole = _isCreatorAccount ? 'creator' : 'user';
 
     final success = await _authController.updateProfile(
@@ -233,12 +245,15 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: (danger ? _EPColors.danger : _EPColors.accent).withValues(alpha: 0.92),
+      backgroundColor: (danger ? _EPColors.danger : _EPColors.accent)
+          .withValues(alpha: 0.92),
       colorText: danger ? Colors.white : Colors.black,
       borderRadius: 12,
       margin: const EdgeInsets.all(16),
       icon: Icon(
-        danger ? CupertinoIcons.exclamationmark_circle_fill : CupertinoIcons.check_mark_circled_solid,
+        danger
+            ? CupertinoIcons.exclamationmark_circle_fill
+            : CupertinoIcons.check_mark_circled_solid,
         color: danger ? Colors.white : Colors.black,
       ),
     );
@@ -276,9 +291,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => AnimatedPadding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         duration: const Duration(milliseconds: 150),
         curve: Curves.decelerate,
         child: CupertinoActionSheet(
@@ -292,7 +305,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               style: const TextStyle(color: CupertinoColors.white),
               prefix: const Padding(
                 padding: EdgeInsets.only(left: 8),
-                child: Icon(CupertinoIcons.link, size: 16, color: CupertinoColors.systemGrey),
+                child: Icon(
+                  CupertinoIcons.link,
+                  size: 16,
+                  color: CupertinoColors.systemGrey,
+                ),
               ),
             ),
           ),
@@ -358,7 +375,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border(top: BorderSide(color: _EPColors.cardBorder)),
           boxShadow: [
-            BoxShadow(color: _EPColors.accent.withValues(alpha: 0.06), blurRadius: 30, offset: const Offset(0, -6)),
+            BoxShadow(
+              color: _EPColors.accent.withValues(alpha: 0.06),
+              blurRadius: 30,
+              offset: const Offset(0, -6),
+            ),
           ],
         ),
         child: Column(
@@ -387,14 +408,25 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             Expanded(
               child: CupertinoPicker(
                 scrollController: FixedExtentScrollController(
-                  initialItem: options.contains(_gender) ? options.indexOf(_gender) : options.length - 1,
+                  initialItem: options.contains(_gender)
+                      ? options.indexOf(_gender)
+                      : options.length - 1,
                 ),
                 itemExtent: 40,
-                onSelectedItemChanged: (i) => setState(() => _gender = options[i]),
+                onSelectedItemChanged: (i) =>
+                    setState(() => _gender = options[i]),
                 children: options
-                    .map((e) => Center(
-                  child: Text(e, style: TextStyle(color: _EPColors.textPrimary, fontSize: 17)),
-                ))
+                    .map(
+                      (e) => Center(
+                        child: Text(
+                          e,
+                          style: TextStyle(
+                            color: _EPColors.textPrimary,
+                            fontSize: 17,
+                          ),
+                        ),
+                      ),
+                    )
                     .toList(),
               ),
             ),
@@ -403,7 +435,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               child: CupertinoButton(
                 child: const Text(
                   'Done',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: _EPColors.accent),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _EPColors.accent,
+                  ),
                 ),
                 onPressed: () => Navigator.of(ctx).pop(),
               ),
@@ -430,7 +465,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               height: MediaQuery.of(context).size.height * 0.72,
               decoration: BoxDecoration(
                 color: _EPColors.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
                 border: Border.all(color: _EPColors.cardBorder),
               ),
               child: Column(
@@ -476,12 +513,16 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                         AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 200),
                           style: TextStyle(
-                            color: tempSelectedIds.length == _maxInterests ? _EPColors.danger : _EPColors.accent,
+                            color: tempSelectedIds.length == _maxInterests
+                                ? _EPColors.danger
+                                : _EPColors.accent,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.none,
                           ),
-                          child: Text('${tempSelectedIds.length}/$_maxInterests'),
+                          child: Text(
+                            '${tempSelectedIds.length}/$_maxInterests',
+                          ),
                         ),
                       ],
                     ),
@@ -491,96 +532,128 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   Expanded(
                     child: allInterests.isEmpty
                         ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CupertinoActivityIndicator(color: _EPColors.textPrimary),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Loading interests...',
-                            style: TextStyle(
-                              color: _EPColors.textSecondary,
-                              fontSize: 13,
-                              decoration: TextDecoration.none,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                        : SingleChildScrollView(
-                      padding: const EdgeInsets.all(20),
-                      child: Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: allInterests.map((interestMap) {
-                          final rawId = interestMap['id'] ?? interestMap['_id'];
-                          final id = int.tryParse(rawId.toString()) ?? 0;
-                          final name = (interestMap['name'] ?? interestMap['title'] ?? '').toString();
-                          final isSelected = tempSelectedIds.contains(id);
-
-                          return GestureDetector(
-                            onTap: () {
-                              setModalState(() {
-                                if (isSelected) {
-                                  tempSelectedIds.remove(id);
-                                } else {
-                                  if (tempSelectedIds.length >= _maxInterests) {
-                                    _showSnack(
-                                      'Limit Reached',
-                                      'You can select maximum $_maxInterests interests',
-                                    );
-                                    return;
-                                  }
-                                  tempSelectedIds.add(id);
-                                }
-                              });
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOut,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              decoration: BoxDecoration(
-                                gradient: isSelected
-                                    ? LinearGradient(colors: [
-                                  _EPColors.accent.withValues(alpha: 0.22),
-                                  _EPColors.accent2.withValues(alpha: 0.10),
-                                ])
-                                    : null,
-                                color: isSelected ? null : (_EPColors._isDark ? CupertinoColors.white.withValues(alpha: 0.06) : Colors.grey.shade200),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: isSelected ? _EPColors.accent.withValues(alpha: 0.55) : _EPColors.cardBorder,
-                                  width: isSelected ? 1.4 : 1,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CupertinoActivityIndicator(
+                                  color: _EPColors.textPrimary,
                                 ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (isSelected) ...[
-                                    const Icon(CupertinoIcons.checkmark_alt, color: _EPColors.accent, size: 14),
-                                    const SizedBox(width: 6),
-                                  ],
-                                  Flexible(
-                                    child: Text(
-                                      name,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Loading interests...',
+                                  style: TextStyle(
+                                    color: _EPColors.textSecondary,
+                                    fontSize: 13,
+                                    decoration: TextDecoration.none,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : SingleChildScrollView(
+                            padding: const EdgeInsets.all(20),
+                            child: Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: allInterests.map((interestMap) {
+                                final rawId =
+                                    interestMap['id'] ?? interestMap['_id'];
+                                final id = int.tryParse(rawId.toString()) ?? 0;
+                                final name =
+                                    (interestMap['name'] ??
+                                            interestMap['title'] ??
+                                            '')
+                                        .toString();
+                                final isSelected = tempSelectedIds.contains(id);
+
+                                return GestureDetector(
+                                  onTap: () {
+                                    setModalState(() {
+                                      if (isSelected) {
+                                        tempSelectedIds.remove(id);
+                                      } else {
+                                        if (tempSelectedIds.length >=
+                                            _maxInterests) {
+                                          _showSnack(
+                                            'Limit Reached',
+                                            'You can select maximum $_maxInterests interests',
+                                          );
+                                          return;
+                                        }
+                                        tempSelectedIds.add(id);
+                                      }
+                                    });
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeOut,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      gradient: isSelected
+                                          ? LinearGradient(
+                                              colors: [
+                                                _EPColors.accent.withValues(
+                                                  alpha: 0.22,
+                                                ),
+                                                _EPColors.accent2.withValues(
+                                                  alpha: 0.10,
+                                                ),
+                                              ],
+                                            )
+                                          : null,
+                                      color: isSelected
+                                          ? null
+                                          : (_EPColors._isDark
+                                                ? CupertinoColors.white
+                                                      .withValues(alpha: 0.06)
+                                                : Colors.grey.shade200),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
                                         color: isSelected
-                                            ? _EPColors.textPrimary
-                                            : _EPColors.textSecondary,
-                                        fontSize: 14,
-                                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                                        decoration: TextDecoration.none,
+                                            ? _EPColors.accent.withValues(
+                                                alpha: 0.55,
+                                              )
+                                            : _EPColors.cardBorder,
+                                        width: isSelected ? 1.4 : 1,
                                       ),
                                     ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (isSelected) ...[
+                                          const Icon(
+                                            CupertinoIcons.checkmark_alt,
+                                            color: _EPColors.accent,
+                                            size: 14,
+                                          ),
+                                          const SizedBox(width: 6),
+                                        ],
+                                        Flexible(
+                                          child: Text(
+                                            name,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: isSelected
+                                                  ? _EPColors.textPrimary
+                                                  : _EPColors.textSecondary,
+                                              fontSize: 14,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w400,
+                                              decoration: TextDecoration.none,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ],
-                              ),
+                                );
+                              }).toList(),
                             ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
+                          ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -606,18 +679,29 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     return CupertinoPageScaffold(
       backgroundColor: _EPColors.bg,
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: (_EPColors._isDark ? CupertinoColors.black : CupertinoColors.white).withValues(alpha: 0.85),
-        border: Border(bottom: BorderSide(color: _EPColors.cardBorder, width: 0.5)),
+        backgroundColor:
+            (_EPColors._isDark ? CupertinoColors.black : CupertinoColors.white)
+                .withValues(alpha: 0.85),
+        border: Border(
+          bottom: BorderSide(color: _EPColors.cardBorder, width: 0.5),
+        ),
         middle: Text(
           'Edit Profile',
-          style: TextStyle(color: _EPColors.textPrimary, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            color: _EPColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
           child: Text(
             'Cancel',
-            style: TextStyle(color: _EPColors.textSecondary.withValues(alpha: _isSaving ? 0.3 : 0.85)),
+            style: TextStyle(
+              color: _EPColors.textSecondary.withValues(
+                alpha: _isSaving ? 0.3 : 0.85,
+              ),
+            ),
           ),
         ),
         trailing: CupertinoButton(
@@ -625,7 +709,13 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           onPressed: _isSaving ? null : _saveProfile,
           child: _isSaving
               ? const CupertinoActivityIndicator(color: _EPColors.accent)
-              : const Text('Save', style: TextStyle(color: _EPColors.accent, fontWeight: FontWeight.w800)),
+              : const Text(
+                  'Save',
+                  style: TextStyle(
+                    color: _EPColors.accent,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
         ),
       ),
       child: Stack(
@@ -633,13 +723,24 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           // Same layered backdrop as ProfileScreen: bg image + dark scrim + two soft accent glows in dark mode, clean white in light mode
           if (_EPColors._isDark) ...[
             Positioned.fill(
-              child: Image.asset('assets/background_skilltok.png', fit: BoxFit.cover),
+              child: Image.asset(
+                'assets/background_skilltok.png',
+                fit: BoxFit.cover,
+              ),
             ),
             Positioned.fill(
               child: Container(color: Colors.black.withValues(alpha: 0.82)),
             ),
-            Positioned(top: -60, left: -50, child: _glowBlob(_EPColors.accent, 180)),
-            Positioned(top: 140, right: -60, child: _glowBlob(_EPColors.accent2, 160)),
+            Positioned(
+              top: -60,
+              left: -50,
+              child: _glowBlob(_EPColors.accent, 180),
+            ),
+            Positioned(
+              top: 140,
+              right: -60,
+              child: _glowBlob(_EPColors.accent2, 160),
+            ),
           ] else ...[
             Positioned.fill(
               child: Image.asset('assets/light_theme.jpeg', fit: BoxFit.cover),
@@ -660,7 +761,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [color.withValues(alpha: 0.16), Colors.transparent]),
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.16), Colors.transparent],
+          ),
         ),
       ),
     );
@@ -675,7 +778,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           const SizedBox(height: 14),
           Text(
             'Loading your profile...',
-            style: TextStyle(color: _EPColors.textSecondary, fontSize: 13, decoration: TextDecoration.none),
+            style: TextStyle(
+              color: _EPColors.textSecondary,
+              fontSize: 13,
+              decoration: TextDecoration.none,
+            ),
           ),
         ],
       ),
@@ -693,15 +800,30 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           _buildCompletenessBar(),
           const SizedBox(height: 28),
 
-          _sectionLabel('PERSONAL INFO', icon: CupertinoIcons.person_crop_circle),
+          _sectionLabel(
+            'PERSONAL INFO',
+            icon: CupertinoIcons.person_crop_circle,
+          ),
           _buildGlassContainer(
             child: Column(
               children: [
-                _buildField(label: 'Name', controller: _nameController, placeholder: 'Enter your name'),
+                _buildField(
+                  label: 'Name',
+                  controller: _nameController,
+                  placeholder: 'Enter your name',
+                ),
                 _divider(),
-                _buildField(label: 'Username', controller: _usernameController, placeholder: 'Enter username'),
+                _buildField(
+                  label: 'Username',
+                  controller: _usernameController,
+                  placeholder: 'Enter username',
+                ),
                 _divider(),
-                _buildField(label: 'Pronouns', controller: _pronounsController, placeholder: 'Add pronouns'),
+                _buildField(
+                  label: 'Pronouns',
+                  controller: _pronounsController,
+                  placeholder: 'Add pronouns',
+                ),
               ],
             ),
           ),
@@ -722,7 +844,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 _buildTapRow(
                   icon: CupertinoIcons.link,
                   label: 'Links',
-                  value: _linksController.text.isEmpty ? 'Add links' : _linksController.text,
+                  value: _linksController.text.isEmpty
+                      ? 'Add links'
+                      : _linksController.text,
                   onTap: _openLinksSheet,
                 ),
                 _divider(),
@@ -746,10 +870,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           // const SizedBox(height: 24),
           // _sectionLabel('ACCOUNT', icon: CupertinoIcons.sparkles),
           // _buildCreatorAccountSection(),
-
           const SizedBox(height: 32),
           // _GradientButton(
-          //   label: 'Save Changes', 
+          //   label: 'Save Changes',
           //   height: 54,
           //   fontSize: 16,
           //   isLoading: _isSaving,
@@ -778,12 +901,16 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: _EPColors.accent.withValues(alpha: 0.35 + 0.15 * t),
+                          color: _EPColors.accent.withValues(
+                            alpha: 0.35 + 0.15 * t,
+                          ),
                           blurRadius: 30 + 10 * t,
                           spreadRadius: 1 + 2 * t,
                         ),
                         BoxShadow(
-                          color: _EPColors.accent2.withValues(alpha: 0.14 + 0.10 * t),
+                          color: _EPColors.accent2.withValues(
+                            alpha: 0.14 + 0.10 * t,
+                          ),
                           blurRadius: 42,
                           spreadRadius: 2,
                         ),
@@ -802,7 +929,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   ),
                   child: Container(
                     padding: const EdgeInsets.all(2.5),
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: _EPColors.bg),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _EPColors.bg,
+                    ),
                     child: Obx(() {
                       final url = _authController.avatarUrl.value;
                       ImageProvider? provider;
@@ -818,7 +948,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                           shape: BoxShape.circle,
                           color: Colors.black,
                           image: provider != null
-                              ? DecorationImage(image: provider, fit: BoxFit.cover)
+                              ? DecorationImage(
+                                  image: provider,
+                                  fit: BoxFit.cover,
+                                )
                               : null,
                         ),
                         child: provider == null
@@ -830,16 +963,20 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                                 ),
                               )
                             : (_isUploadingAvatar
-                                ? Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.black.withValues(alpha: 0.45),
-                                    ),
-                                    child: const Center(
-                                      child: CupertinoActivityIndicator(color: CupertinoColors.white),
-                                    ),
-                                  )
-                                : null),
+                                  ? Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Colors.black.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                      ),
+                                      child: const Center(
+                                        child: CupertinoActivityIndicator(
+                                          color: CupertinoColors.white,
+                                        ),
+                                      ),
+                                    )
+                                  : null),
                       );
                     }),
                   ),
@@ -850,12 +987,22 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: _EPColors.gradientPrimary,
-                  border: Border.fromBorderSide(BorderSide(color: _EPColors.bg, width: 2.5)),
+                  border: Border.fromBorderSide(
+                    BorderSide(color: _EPColors.bg, width: 2.5),
+                  ),
                   boxShadow: [
-                    BoxShadow(color: _EPColors.accent.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 0.5),
+                    BoxShadow(
+                      color: _EPColors.accent.withValues(alpha: 0.5),
+                      blurRadius: 10,
+                      spreadRadius: 0.5,
+                    ),
                   ],
                 ),
-                child: const Icon(CupertinoIcons.camera_fill, color: Colors.black, size: 15),
+                child: const Icon(
+                  CupertinoIcons.camera_fill,
+                  color: Colors.black,
+                  size: 15,
+                ),
               ),
             ],
           ),
@@ -863,10 +1010,15 @@ class _EditProfileScreenState extends State<EditProfileScreen>
         const SizedBox(height: 14),
         CupertinoButton(
           padding: EdgeInsets.zero,
-          onPressed: _isUploadingAvatar ? null : _pickAvatar, minimumSize: Size(0, 0),
+          onPressed: _isUploadingAvatar ? null : _pickAvatar,
+          minimumSize: Size(0, 0),
           child: const Text(
             'Edit picture or avatar',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _EPColors.accent),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: _EPColors.accent,
+            ),
           ),
         ),
       ],
@@ -884,7 +1036,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [_EPColors.accent.withValues(alpha: 0.10), _EPColors.accent2.withValues(alpha: 0.05)],
+          colors: [
+            _EPColors.accent.withValues(alpha: 0.10),
+            _EPColors.accent2.withValues(alpha: 0.05),
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: _EPColors.accent.withValues(alpha: 0.18)),
@@ -893,7 +1048,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
         children: [
           Row(
             children: [
-              Icon(CupertinoIcons.bolt_fill, size: 13, color: _EPColors.accent.withValues(alpha: 0.85)),
+              Icon(
+                CupertinoIcons.bolt_fill,
+                size: 13,
+                color: _EPColors.accent.withValues(alpha: 0.85),
+              ),
               const SizedBox(width: 6),
               Text(
                 'Profile strength',
@@ -930,7 +1089,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   curve: Curves.easeOut,
                   widthFactor: pct.clamp(0.03, 1.0),
                   child: Container(
-                    decoration: const BoxDecoration(gradient: _EPColors.gradientPrimary),
+                    decoration: const BoxDecoration(
+                      gradient: _EPColors.gradientPrimary,
+                    ),
                   ),
                 ),
               ),
@@ -953,7 +1114,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           children: [
             Row(
               children: [
-                Icon(CupertinoIcons.text_quote, color: _EPColors.accent, size: 16),
+                Icon(
+                  CupertinoIcons.text_quote,
+                  color: _EPColors.accent,
+                  size: 16,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Bio',
@@ -978,7 +1143,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                         child: CircularProgressIndicator(
                           value: progress,
                           strokeWidth: 2,
-                          backgroundColor: CupertinoColors.white.withValues(alpha: 0.1),
+                          backgroundColor: CupertinoColors.white.withValues(
+                            alpha: 0.1,
+                          ),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             nearLimit ? _EPColors.danger : _EPColors.accent,
                           ),
@@ -991,7 +1158,9 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 Text(
                   '$length/$_bioMaxLength',
                   style: TextStyle(
-                    color: nearLimit ? _EPColors.danger : _EPColors.textSecondary,
+                    color: nearLimit
+                        ? _EPColors.danger
+                        : _EPColors.textSecondary,
                     fontSize: 11,
                     fontWeight: nearLimit ? FontWeight.w700 : FontWeight.w400,
                     decoration: TextDecoration.none,
@@ -1003,9 +1172,19 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             CupertinoTextField(
               controller: _bioController,
               placeholder: 'Tell us about yourself...',
-              placeholderStyle: TextStyle(color: _EPColors.textSecondary, fontSize: 14),
-              style: TextStyle(color: _EPColors.textPrimary, fontSize: 14, height: 1.4, decoration: TextDecoration.none),
-              decoration: const BoxDecoration(color: CupertinoColors.transparent),
+              placeholderStyle: TextStyle(
+                color: _EPColors.textSecondary,
+                fontSize: 14,
+              ),
+              style: TextStyle(
+                color: _EPColors.textPrimary,
+                fontSize: 14,
+                height: 1.4,
+                decoration: TextDecoration.none,
+              ),
+              decoration: const BoxDecoration(
+                color: CupertinoColors.transparent,
+              ),
               maxLines: 3,
               maxLength: _bioMaxLength,
               padding: EdgeInsets.zero,
@@ -1032,7 +1211,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                     color: _EPColors.accent.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Icon(Icons.interests_rounded, color: _EPColors.accent, size: 16),
+                  child: Icon(
+                    Icons.interests_rounded,
+                    color: _EPColors.accent,
+                    size: 16,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Text(
@@ -1047,7 +1230,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 const Spacer(),
                 CupertinoButton(
                   padding: EdgeInsets.zero,
-                  onPressed: _openInterestPicker, minimumSize: Size(0, 0),
+                  onPressed: _openInterestPicker,
+                  minimumSize: Size(0, 0),
                   child: const Text(
                     'Edit',
                     style: TextStyle(
@@ -1066,7 +1250,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 onTap: _openInterestPicker,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: CupertinoColors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
@@ -1074,12 +1261,20 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   ),
                   child: const Row(
                     children: [
-                      Icon(CupertinoIcons.add_circled, color: CupertinoColors.systemGrey, size: 18),
+                      Icon(
+                        CupertinoIcons.add_circled,
+                        color: CupertinoColors.systemGrey,
+                        size: 18,
+                      ),
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'No interests selected. Tap to add',
-                          style: TextStyle(color: CupertinoColors.systemGrey, fontSize: 13, decoration: TextDecoration.none),
+                          style: TextStyle(
+                            color: CupertinoColors.systemGrey,
+                            fontSize: 13,
+                            decoration: TextDecoration.none,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -1095,18 +1290,31 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 children: _selectedInterestIds.map((id) {
                   final name = _getInterestNameById(id);
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [_EPColors.accent.withValues(alpha: 0.14), _EPColors.accent2.withValues(alpha: 0.06)],
+                        colors: [
+                          _EPColors.accent.withValues(alpha: 0.14),
+                          _EPColors.accent2.withValues(alpha: 0.06),
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: _EPColors.accent.withValues(alpha: 0.3), width: 1),
+                      border: Border.all(
+                        color: _EPColors.accent.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.tag_fill, color: _EPColors.accent, size: 12),
+                        Icon(
+                          CupertinoIcons.tag_fill,
+                          color: _EPColors.accent,
+                          size: 12,
+                        ),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
@@ -1146,10 +1354,18 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                     gradient: _EPColors.gradientPrimary,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
-                      BoxShadow(color: _EPColors.accent.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4)),
+                      BoxShadow(
+                        color: _EPColors.accent.withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
                     ],
                   ),
-                  child: const Icon(CupertinoIcons.sparkles, color: Colors.black, size: 20),
+                  child: const Icon(
+                    CupertinoIcons.sparkles,
+                    color: Colors.black,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -1167,8 +1383,14 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _isCreatorAccount ? 'Pro tools active' : 'Unlock pro tools',
-                        style: TextStyle(color: _EPColors.textSecondary, fontSize: 12, decoration: TextDecoration.none),
+                        _isCreatorAccount
+                            ? 'Pro tools active'
+                            : 'Unlock pro tools',
+                        style: TextStyle(
+                          color: _EPColors.textSecondary,
+                          fontSize: 12,
+                          decoration: TextDecoration.none,
+                        ),
                       ),
                     ],
                   ),
@@ -1209,7 +1431,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     );
   }
 
-    Widget _sectionLabel(String text, {IconData? icon}) {
+  Widget _sectionLabel(String text, {IconData? icon}) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 10),
       child: Row(
@@ -1253,21 +1475,27 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: _EPColors._isDark 
-                ? [
-                    Colors.white.withValues(alpha: 0.07),
-                    Colors.white.withValues(alpha: 0.03),
-                  ]
-                : [
-                    Colors.white.withValues(alpha: 0.8),
-                    Colors.white.withValues(alpha: 0.5),
-                  ],
+              colors: _EPColors._isDark
+                  ? [
+                      Colors.white.withValues(alpha: 0.07),
+                      Colors.white.withValues(alpha: 0.03),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.8),
+                      Colors.white.withValues(alpha: 0.5),
+                    ],
             ),
             borderRadius: br,
-            border: Border.all(color: _EPColors._isDark ? _EPColors.cardBorder : Colors.black12),
+            border: Border.all(
+              color: _EPColors._isDark ? _EPColors.cardBorder : Colors.black12,
+            ),
             boxShadow: [
               if (_EPColors._isDark)
-                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 12)),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.25),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
             ],
           ),
           child: Stack(
@@ -1280,7 +1508,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   height: 1,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.transparent, Colors.white.withValues(alpha: 0.35), Colors.transparent],
+                      colors: [
+                        Colors.transparent,
+                        Colors.white.withValues(alpha: 0.35),
+                        Colors.transparent,
+                      ],
                     ),
                   ),
                 ),
@@ -1293,7 +1525,11 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     );
   }
 
-  Widget _buildField({required String label, required TextEditingController controller, required String placeholder}) {
+  Widget _buildField({
+    required String label,
+    required TextEditingController controller,
+    required String placeholder,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(
@@ -1314,9 +1550,18 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             child: CupertinoTextField(
               controller: controller,
               placeholder: placeholder,
-              placeholderStyle: TextStyle(color: _EPColors.textSecondary, fontSize: 14),
-              style: TextStyle(color: _EPColors.textPrimary, fontSize: 14, decoration: TextDecoration.none),
-              decoration: const BoxDecoration(color: CupertinoColors.transparent),
+              placeholderStyle: TextStyle(
+                color: _EPColors.textSecondary,
+                fontSize: 14,
+              ),
+              style: TextStyle(
+                color: _EPColors.textPrimary,
+                fontSize: 14,
+                decoration: TextDecoration.none,
+              ),
+              decoration: const BoxDecoration(
+                color: CupertinoColors.transparent,
+              ),
               cursorColor: _EPColors.accent,
               textAlign: TextAlign.right,
               padding: EdgeInsets.zero,
@@ -1333,7 +1578,8 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     required String value,
     required VoidCallback onTap,
   }) {
-    final isPlaceholder = value.startsWith('Add') || value == 'Prefer not to say';
+    final isPlaceholder =
+        value.startsWith('Add') || value == 'Prefer not to say';
     return CupertinoButton(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       onPressed: onTap,
@@ -1370,16 +1616,24 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   value,
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                    color: isPlaceholder ? _EPColors.accent : _EPColors.textSecondary,
+                    color: isPlaceholder
+                        ? _EPColors.accent
+                        : _EPColors.textSecondary,
                     fontSize: 14,
-                    fontWeight: isPlaceholder ? FontWeight.w600 : FontWeight.w400,
+                    fontWeight: isPlaceholder
+                        ? FontWeight.w600
+                        : FontWeight.w400,
                     decoration: TextDecoration.none,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 6),
-              Icon(CupertinoIcons.chevron_right, color: _EPColors.textSecondary, size: 13),
+              Icon(
+                CupertinoIcons.chevron_right,
+                color: _EPColors.textSecondary,
+                size: 13,
+              ),
             ],
           ),
         ],
@@ -1395,10 +1649,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
 }
 
 class _GradientButton extends StatefulWidget {
-  const _GradientButton({
-    required this.label,
-    required this.onPressed,
-  });
+  const _GradientButton({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;

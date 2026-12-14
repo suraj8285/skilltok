@@ -16,7 +16,6 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-
   bool notificationEnabled = true;
   bool privateAccount = false;
   bool autoPlayVideos = true;
@@ -57,10 +56,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 children: [
                   const Text(
                     "Are you sure you want to deactivate your account? Your profile and content will be hidden until you log back in.",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 13),
                   ),
                   const SizedBox(height: 16),
                   const Text(
@@ -78,7 +74,10 @@ class _SettingScreenState extends State<SettingScreen> {
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: "Enter your password",
-                      hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+                      hintStyle: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 13,
+                      ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.08),
                       contentPadding: const EdgeInsets.symmetric(
@@ -114,47 +113,51 @@ class _SettingScreenState extends State<SettingScreen> {
                   },
                   child: const Text(
                     "Cancel",
-                    style: TextStyle(
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(color: Colors.grey),
                   ),
                 ),
-                Obx(() => TextButton(
-                  onPressed: authController.isLoading.value
-                      ? null
-                      : () async {
-                          final password = passwordController.text.trim();
-                          if (password.isEmpty) {
-                            Get.snackbar(
-                              'Password Required',
-                              'Please enter your password to deactivate account',
-                              snackPosition: SnackPosition.BOTTOM,
-                              backgroundColor: const Color(0xffFF4C6A).withValues(alpha: 0.9),
-                              colorText: Colors.white,
-                              borderRadius: 12,
-                              margin: const EdgeInsets.all(16),
+                Obx(
+                  () => TextButton(
+                    onPressed: authController.isLoading.value
+                        ? null
+                        : () async {
+                            final password = passwordController.text.trim();
+                            if (password.isEmpty) {
+                              Get.snackbar(
+                                'Password Required',
+                                'Please enter your password to deactivate account',
+                                snackPosition: SnackPosition.BOTTOM,
+                                backgroundColor: const Color(
+                                  0xffFF4C6A,
+                                ).withValues(alpha: 0.9),
+                                colorText: Colors.white,
+                                borderRadius: 12,
+                                margin: const EdgeInsets.all(16),
+                              );
+                              return;
+                            }
+                            await authController.deactivateAccount(
+                              password: password,
                             );
-                            return;
-                          }
-                          await authController.deactivateAccount(password: password);
-                        },
-                  child: authController.isLoading.value
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.redAccent,
+                          },
+                    child: authController.isLoading.value
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.redAccent,
+                            ),
+                          )
+                        : const Text(
+                            "Deactivate",
+                            style: TextStyle(
+                              color: Colors.redAccent,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        )
-                      : const Text(
-                          "Deactivate",
-                          style: TextStyle(
-                            color: Colors.redAccent,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                )),
+                  ),
+                ),
               ],
             );
           },
@@ -171,7 +174,9 @@ class _SettingScreenState extends State<SettingScreen> {
           : true;
 
       final bgColor = isDark ? Colors.black : Colors.white;
-      final overlayColor = isDark ? Colors.black.withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.85);
+      final overlayColor = isDark
+          ? Colors.black.withValues(alpha: 0.78)
+          : Colors.white.withValues(alpha: 0.85);
 
       return Scaffold(
         backgroundColor: bgColor,
@@ -193,11 +198,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 ),
               ),
 
-            Positioned.fill(
-              child: Container(
-                color: overlayColor,
-              ),
-            ),
+            Positioned.fill(child: Container(color: overlayColor)),
 
             SafeArea(
               child: SingleChildScrollView(
@@ -220,7 +221,9 @@ class _SettingScreenState extends State<SettingScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.08)
+                                  : Colors.grey.shade200,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Icon(
@@ -305,7 +308,8 @@ class _SettingScreenState extends State<SettingScreen> {
                           setState(() {
                             notificationEnabled = value;
                           });
-                          await NotificationService().setPushNotificationsEnabled(value);
+                          await NotificationService()
+                              .setPushNotificationsEnabled(value);
                           Get.snackbar(
                             'Notifications',
                             value
@@ -411,13 +415,16 @@ class _SettingScreenState extends State<SettingScreen> {
                     settingTile(
                       icon: Icons.system_update_rounded,
                       title: "Check for Updates",
-                      subtitle: "Current Version ${AppUpdateService.installedVersion}",
+                      subtitle:
+                          "Current Version ${AppUpdateService.installedVersion}",
                       isDark: isDark,
                       trailing: Obx(() {
-                        final updateService = Get.isRegistered<AppUpdateService>()
+                        final updateService =
+                            Get.isRegistered<AppUpdateService>()
                             ? AppUpdateService.to
                             : null;
-                        if (updateService != null && updateService.isChecking.value) {
+                        if (updateService != null &&
+                            updateService.isChecking.value) {
                           return const SizedBox(
                             width: 18,
                             height: 18,
@@ -427,9 +434,13 @@ class _SettingScreenState extends State<SettingScreen> {
                             ),
                           );
                         }
-                        if (updateService != null && updateService.hasUpdateAvailable.value) {
+                        if (updateService != null &&
+                            updateService.hasUpdateAvailable.value) {
                           return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xff00F5A0),
                               borderRadius: BorderRadius.circular(10),
@@ -452,7 +463,10 @@ class _SettingScreenState extends State<SettingScreen> {
                       }),
                       onTap: () {
                         if (Get.isRegistered<AppUpdateService>()) {
-                          AppUpdateService.to.checkForUpdate(isManual: true, context: context);
+                          AppUpdateService.to.checkForUpdate(
+                            isManual: true,
+                            context: context,
+                          );
                         }
                       },
                     ),
@@ -466,7 +480,9 @@ class _SettingScreenState extends State<SettingScreen> {
                           context: context,
                           builder: (context) {
                             return AlertDialog(
-                              backgroundColor: isDark ? const Color(0xff1A1A1A) : Colors.white,
+                              backgroundColor: isDark
+                                  ? const Color(0xff1A1A1A)
+                                  : Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(25),
                               ),
@@ -479,7 +495,9 @@ class _SettingScreenState extends State<SettingScreen> {
                               content: Text(
                                 "Are you sure you want to logout?",
                                 style: TextStyle(
-                                  color: isDark ? Colors.grey : Colors.grey.shade700,
+                                  color: isDark
+                                      ? Colors.grey
+                                      : Colors.grey.shade700,
                                 ),
                               ),
                               actions: [
@@ -495,7 +513,8 @@ class _SettingScreenState extends State<SettingScreen> {
                                 TextButton(
                                   onPressed: () async {
                                     Navigator.pop(context);
-                                    final authController = Get.isRegistered<AuthController>()
+                                    final authController =
+                                        Get.isRegistered<AuthController>()
                                         ? Get.find<AuthController>()
                                         : Get.put(AuthController());
                                     await authController.logout();
@@ -526,10 +545,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.logout_rounded,
-                              color: Colors.redAccent,
-                            ),
+                            Icon(Icons.logout_rounded, color: Colors.redAccent),
                             SizedBox(width: 10),
                             Text(
                               "Logout",
@@ -582,14 +598,13 @@ class _SettingScreenState extends State<SettingScreen> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22),
           child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: 10,
-              sigmaY: 10,
-            ),
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: isDark ? Colors.white10 : Colors.grey.shade300,
@@ -609,7 +624,9 @@ class _SettingScreenState extends State<SettingScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade100,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(

@@ -36,21 +36,32 @@ class StoryModel {
     }
 
     return StoryModel(
-      id: json['id'] is int 
-          ? json['id'] as int 
-          : int.tryParse(json['id']?.toString() ?? json['_id']?.toString() ?? '0') ?? 0,
+      id: json['id'] is int
+          ? json['id'] as int
+          : int.tryParse(
+                  json['id']?.toString() ?? json['_id']?.toString() ?? '0',
+                ) ??
+                0,
       userId: (json['user_id'] ?? json['userId'] ?? '').toString(),
       username: json['username']?.toString() ?? 'Unknown',
       channelName: (json['channel_name'] ?? json['channelName'])?.toString(),
       avatarUrl: (json['avatar_url'] ?? json['avatarUrl'])?.toString(),
       mediaUrl: (json['media_url'] ?? json['mediaUrl'] ?? '').toString(),
-      mediaType: (json['media_type'] ?? json['mediaType'] ?? 'image').toString(),
+      mediaType: (json['media_type'] ?? json['mediaType'] ?? 'image')
+          .toString(),
       createdAt: parseDate(json['created_at'] ?? json['createdAt']),
-      expiresAt: parseDate(json['expires_at'] ?? json['expiresAt'], defaultDays: 1),
+      expiresAt: parseDate(
+        json['expires_at'] ?? json['expiresAt'],
+        defaultDays: 1,
+      ),
       viewCount: json['view_count'] is int
           ? json['view_count'] as int
-          : int.tryParse((json['view_count'] ?? json['viewCount'] ?? '0').toString()) ?? 0,
-      isFollowing: json['is_following'] == true ||
+          : int.tryParse(
+                  (json['view_count'] ?? json['viewCount'] ?? '0').toString(),
+                ) ??
+                0,
+      isFollowing:
+          json['is_following'] == true ||
           json['isFollowing'] == true ||
           json['is_follower'] == true ||
           json['isFollower'] == true,

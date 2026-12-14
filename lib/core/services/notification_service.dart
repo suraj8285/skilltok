@@ -54,7 +54,9 @@ class NotificationService {
 
     // 1. Create Notification Channel for Android First
     final androidImplementation = _flutterLocalNotifications
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     if (androidImplementation != null) {
       await androidImplementation.createNotificationChannel(_channel);
@@ -75,7 +77,9 @@ class NotificationService {
       sound: true,
     );
 
-    debugPrint('🔔 FCM User Authorization status: ${settings.authorizationStatus}');
+    debugPrint(
+      '🔔 FCM User Authorization status: ${settings.authorizationStatus}',
+    );
 
     // 3. Set Background Handler
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
@@ -83,11 +87,12 @@ class NotificationService {
     // 4. Setup Local Notifications for Foreground display
     const AndroidInitializationSettings androidInitSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings iosInitSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
+    const DarwinInitializationSettings iosInitSettings =
+        DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
 
     const InitializationSettings initSettings = InitializationSettings(
       android: androidInitSettings,
@@ -107,13 +112,19 @@ class NotificationService {
     // 5. Foreground Message Listener
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (!isPushEnabled.value) {
-        debugPrint('🔕 [FCM Foreground Message] Suppressed: user disabled push notifications.');
+        debugPrint(
+          '🔕 [FCM Foreground Message] Suppressed: user disabled push notifications.',
+        );
         return;
       }
-      debugPrint('🔔 [FCM Foreground Message]: title=${message.notification?.title}, data=${message.data}');
-      
-      final String title = message.notification?.title ?? message.data['title'] ?? 'SkillTok';
-      final String body = message.notification?.body ?? message.data['body'] ?? '';
+      debugPrint(
+        '🔔 [FCM Foreground Message]: title=${message.notification?.title}, data=${message.data}',
+      );
+
+      final String title =
+          message.notification?.title ?? message.data['title']?.toString() ?? 'SkillTok';
+      final String body =
+          message.notification?.body ?? message.data['body']?.toString() ?? '';
 
       // Guarantee non-negative 32-bit integer for flutter_local_notifications ID
       final int notifId = message.hashCode & 0x7FFFFFFF;
@@ -155,7 +166,9 @@ class NotificationService {
     // Check if app was launched by tapping notification when terminated (Closed App Push Tap)
     RemoteMessage? initialMessage = await _fcm.getInitialMessage();
     if (initialMessage != null) {
-      debugPrint('🔔 [FCM Terminated App Launch Notification]: ${initialMessage.data}');
+      debugPrint(
+        '🔔 [FCM Terminated App Launch Notification]: ${initialMessage.data}',
+      );
       handleNotificationClick(initialMessage.data);
     }
 
@@ -183,7 +196,7 @@ class NotificationService {
       Map<String, dynamic> data = {};
       if (rawData is String) {
         try {
-          data = jsonDecode(rawData);
+          data = Map<String, dynamic>.from(jsonDecode(rawData) as Map);
         } catch (e) {
           debugPrint('⚠️ Error decoding raw notification json string: $e');
         }
@@ -194,16 +207,30 @@ class NotificationService {
       debugPrint('👉 Executing Notification Click: $data');
 
       final String? type = data['type']?.toString();
-      final String? communityId = data['communityId']?.toString() ?? data['community_id']?.toString();
-      final String? communityName = data['communityName']?.toString() ?? data['community_name']?.toString();
-      final String? videoId = data['videoId']?.toString() ?? data['video_id']?.toString();
-      final String? targetUserId = data['userId']?.toString() ?? data['user_id']?.toString() ?? data['followerId']?.toString() ?? data['actorId']?.toString() ?? data['actor_id']?.toString();
+      final String? communityId =
+          data['communityId']?.toString() ?? data['community_id']?.toString();
+      final String? communityName =
+          data['communityName']?.toString() ??
+          data['community_name']?.toString();
+      final String? videoId =
+          data['videoId']?.toString() ?? data['video_id']?.toString();
+      final String? targetUserId =
+          data['userId']?.toString() ??
+          data['user_id']?.toString() ??
+          data['followerId']?.toString() ??
+          data['actorId']?.toString() ??
+          data['actor_id']?.toString();
 
       // 1. COMMUNITY_CREATED & COMMUNITY_JOINED Notification -> Open Community Detail Screen
-      final isCommunityDetailType = type == 'COMMUNITY_CREATED' || type == 'COMMUNITY_JOINED';
+      final isCommunityDetailType =
+          type == 'COMMUNITY_CREATED' || type == 'COMMUNITY_JOINED';
 
-      if (isCommunityDetailType && communityId != null && communityId.isNotEmpty) {
-        debugPrint('👥 Navigating to CommunityDetailScreen for communityId: $communityId ($type)');
+      if (isCommunityDetailType &&
+          communityId != null &&
+          communityId.isNotEmpty) {
+        debugPrint(
+          '👥 Navigating to CommunityDetailScreen for communityId: $communityId ($type)',
+        );
 
         if (!Get.isRegistered<CommunityController>()) {
           Get.put(CommunityController());
@@ -211,7 +238,9 @@ class NotificationService {
 
         final community = CommunityModel(
           id: communityId,
-          name: (communityName != null && communityName.isNotEmpty) ? communityName : 'Community Details',
+          name: (communityName != null && communityName.isNotEmpty)
+              ? communityName
+              : 'Community Details',
           description: '',
           category: '',
           avatar: '',
@@ -226,10 +255,15 @@ class NotificationService {
       }
 
       // 2. CHAT / COMMUNITY REACTION Notification -> Open Community Chat Screen
-      final isCommunityChatType = type == 'CHAT' || type == 'COMMUNITY_REACTION';
+      final isCommunityChatType =
+          type == 'CHAT' || type == 'COMMUNITY_REACTION';
 
-      if (isCommunityChatType && communityId != null && communityId.isNotEmpty) {
-        debugPrint('💬 Navigating to CommunityChatScreen for communityId: $communityId ($type)');
+      if (isCommunityChatType &&
+          communityId != null &&
+          communityId.isNotEmpty) {
+        debugPrint(
+          '💬 Navigating to CommunityChatScreen for communityId: $communityId ($type)',
+        );
 
         if (!Get.isRegistered<CommunityController>()) {
           Get.put(CommunityController());
@@ -237,7 +271,9 @@ class NotificationService {
 
         final community = CommunityModel(
           id: communityId,
-          name: (communityName != null && communityName.isNotEmpty) ? communityName : 'Community Chat',
+          name: (communityName != null && communityName.isNotEmpty)
+              ? communityName
+              : 'Community Chat',
           description: '',
           category: '',
           avatar: '',
@@ -257,7 +293,8 @@ class NotificationService {
         debugPrint('🎬 Navigating to VideoReelScreen for videoId: $videoId');
         try {
           final prefs = await SharedPreferences.getInstance();
-          final token = prefs.getString('token') ?? prefs.getString('access_token') ?? '';
+          final token =
+              prefs.getString('token') ?? prefs.getString('access_token') ?? '';
 
           final response = await http.get(
             Uri.parse(ApiConstants.videoById(videoId)),
@@ -274,7 +311,9 @@ class NotificationService {
                 : (resData is Map ? resData : null);
 
             if (videoObj is Map<String, dynamic>) {
-              Get.to(() => VideoReelScreen(videos: [videoObj], initialIndex: 0));
+              Get.to(
+                () => VideoReelScreen(videos: [videoObj], initialIndex: 0),
+              );
               return;
             }
           }
@@ -313,7 +352,10 @@ class NotificationService {
   Future<void> sendTokenToBackend(String fcmToken) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('token') ?? prefs.getString('access_token') ?? prefs.getString('auth_token');
+      final token =
+          prefs.getString('token') ??
+          prefs.getString('access_token') ??
+          prefs.getString('auth_token');
 
       if (token == null || token.isEmpty) {
         debugPrint('⚠️ Token not sent to backend: User is not logged in yet.');
@@ -327,15 +369,15 @@ class NotificationService {
           'Accept': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({
-          'fcmToken': fcmToken,
-        }),
+        body: jsonEncode({'fcmToken': fcmToken}),
       );
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         debugPrint('✅ FCM Token synced successfully with backend');
       } else {
-        debugPrint('⚠️ Failed to sync FCM token. Status: ${response.statusCode}, Body: ${response.body}');
+        debugPrint(
+          '⚠️ Failed to sync FCM token. Status: ${response.statusCode}, Body: ${response.body}',
+        );
       }
     } catch (e) {
       debugPrint('❌ Error sending FCM token to backend: $e');
@@ -351,7 +393,10 @@ class NotificationService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('push_notifications_enabled', enabled);
 
-      final token = prefs.getString('token') ?? prefs.getString('access_token') ?? prefs.getString('auth_token');
+      final token =
+          prefs.getString('token') ??
+          prefs.getString('access_token') ??
+          prefs.getString('auth_token');
       if (token != null && token.isNotEmpty) {
         final response = await http.put(
           Uri.parse(ApiConstants.updatePushNotifications),
@@ -362,7 +407,9 @@ class NotificationService {
           },
           body: jsonEncode({'enabled': enabled}),
         );
-        debugPrint('🔔 Push notification setting synced to backend (enabled=$enabled): ${response.statusCode}');
+        debugPrint(
+          '🔔 Push notification setting synced to backend (enabled=$enabled): ${response.statusCode}',
+        );
       }
       return true;
     } catch (e) {

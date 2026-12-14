@@ -71,7 +71,10 @@ class ImageExportService {
       double srcW = originalImg.width.toDouble();
       double srcH = originalImg.height.toDouble();
 
-      if (editResult.cropLeft > 0 || editResult.cropRight > 0 || editResult.cropTop > 0 || editResult.cropBottom > 0) {
+      if (editResult.cropLeft > 0 ||
+          editResult.cropRight > 0 ||
+          editResult.cropTop > 0 ||
+          editResult.cropBottom > 0) {
         srcLeft = srcW * editResult.cropLeft.clamp(0.0, 0.45);
         srcTop = srcH * editResult.cropTop.clamp(0.0, 0.45);
         srcW = srcW * (1.0 - editResult.cropLeft - editResult.cropRight);
@@ -79,7 +82,11 @@ class ImageExportService {
       }
 
       final srcRect = Rect.fromLTWH(srcLeft, srcTop, srcW, srcH);
-      final dstRect = Rect.fromCenter(center: Offset.zero, width: targetW, height: targetH);
+      final dstRect = Rect.fromCenter(
+        center: Offset.zero,
+        width: targetW,
+        height: targetH,
+      );
       canvas.drawImageRect(originalImg, srcRect, dstRect, paint);
       canvas.restore();
 
@@ -92,7 +99,13 @@ class ImageExportService {
 
       // 4. Render Sticker Overlays
       for (final item in editResult.stickerOverlays) {
-        _drawStickerOverlayOnCanvas(canvas, item, targetW, targetH, scaleFactor);
+        _drawStickerOverlayOnCanvas(
+          canvas,
+          item,
+          targetW,
+          targetH,
+          scaleFactor,
+        );
       }
 
       final picture = recorder.endRecording();
@@ -101,7 +114,8 @@ class ImageExportService {
 
       if (byteData != null) {
         final dir = await getTemporaryDirectory();
-        final outputPath = '${dir.path}/edited_photo_${DateTime.now().millisecondsSinceEpoch}.png';
+        final outputPath =
+            '${dir.path}/edited_photo_${DateTime.now().millisecondsSinceEpoch}.png';
         final file = File(outputPath);
         await file.writeAsBytes(byteData.buffer.asUint8List());
         return file;
@@ -155,27 +169,36 @@ class ImageExportService {
 
     if (item.bgMode == 1) {
       final paint = Paint()..color = item.bgColor;
-      canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), paint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+        paint,
+      );
     } else if (item.bgMode == 2) {
       final paint = Paint()..color = item.bgColor.withValues(alpha: 0.4);
-      canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), paint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+        paint,
+      );
       final borderPaint = Paint()
         ..color = Colors.white24
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0 * scaleFactor;
-      canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), borderPaint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+        borderPaint,
+      );
     } else if (item.bgMode == 3) {
       final borderPaint = Paint()
         ..color = item.textColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5 * scaleFactor;
-      canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), borderPaint);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)),
+        borderPaint,
+      );
     }
 
-    textPainter.paint(
-      canvas,
-      Offset(-textWidth / 2, -textHeight / 2),
-    );
+    textPainter.paint(canvas, Offset(-textWidth / 2, -textHeight / 2));
 
     canvas.restore();
   }

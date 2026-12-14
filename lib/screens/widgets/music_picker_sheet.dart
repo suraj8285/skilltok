@@ -26,7 +26,8 @@ class MusicPickerSheet extends StatefulWidget {
   State<MusicPickerSheet> createState() => _MusicPickerSheetState();
 }
 
-class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerProviderStateMixin {
+class _MusicPickerSheetState extends State<MusicPickerSheet>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final MusicRepository _musicRepo = MusicRepository();
   final AudioPlayer _previewPlayer = AudioPlayer();
@@ -85,7 +86,9 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
       );
       setState(() {
         final existingIds = _forYouTracks.map((t) => t.id).toSet();
-        final uniqueNewTracks = tracks.where((t) => !existingIds.contains(t.id)).toList();
+        final uniqueNewTracks = tracks
+            .where((t) => !existingIds.contains(t.id))
+            .toList();
         if (uniqueNewTracks.isEmpty) {
           _hasMoreForYou = false;
         } else {
@@ -118,7 +121,9 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
       );
       setState(() {
         final existingIds = _trendingTracks.map((t) => t.id).toSet();
-        final uniqueNewTracks = tracks.where((t) => !existingIds.contains(t.id)).toList();
+        final uniqueNewTracks = tracks
+            .where((t) => !existingIds.contains(t.id))
+            .toList();
         if (uniqueNewTracks.isEmpty) {
           _hasMoreTrending = false;
         } else {
@@ -187,7 +192,9 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
         final duration = await tempPlayer.setFilePath(filePath);
         await tempPlayer.dispose();
 
-        final durationSec = duration != null ? duration.inMilliseconds / 1000.0 : 0.0;
+        final durationSec = duration != null
+            ? duration.inMilliseconds / 1000.0
+            : 0.0;
 
         final deviceTrack = AudioTrack(
           id: 'device_${DateTime.now().millisecondsSinceEpoch}',
@@ -203,7 +210,12 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
       }
     } catch (e) {
       debugPrint('Device audio pick error: $e');
-      Get.snackbar('Error', 'Could not load device audio file', backgroundColor: Colors.redAccent, colorText: Colors.white);
+      Get.snackbar(
+        'Error',
+        'Could not load device audio file',
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
     }
   }
 
@@ -275,10 +287,16 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
               decoration: InputDecoration(
                 hintText: 'Search music or artists...',
                 hintStyle: const TextStyle(color: Colors.white38),
-                prefixIcon: const Icon(Icons.search_rounded, color: Colors.white38),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: Colors.white38,
+                ),
                 filled: true,
                 fillColor: AppColors.surfaceHi,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 0,
+                  horizontal: 16,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(20),
                   borderSide: BorderSide.none,
@@ -334,7 +352,9 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
     required String emptyText,
   }) {
     if (tracks.isEmpty && isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.accent));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.accent),
+      );
     }
 
     if (tracks.isEmpty) {
@@ -352,7 +372,9 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
       onRefresh: onRefresh,
       child: NotificationListener<ScrollNotification>(
         onNotification: (scrollInfo) {
-          if (!isLoading && scrollInfo.metrics.pixels >= scrollInfo.metrics.maxScrollExtent - 200) {
+          if (!isLoading &&
+              scrollInfo.metrics.pixels >=
+                  scrollInfo.metrics.maxScrollExtent - 200) {
             onLoadMore();
           }
           return false;
@@ -366,7 +388,12 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
               if (isLoading) {
                 return const Padding(
                   padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator(color: AppColors.accent, strokeWidth: 2)),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.accent,
+                      strokeWidth: 2,
+                    ),
+                  ),
                 );
               }
               return const SizedBox(height: 20);
@@ -391,10 +418,17 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                         ? CachedNetworkImage(
                             imageUrl: track.coverUrl!,
                             fit: BoxFit.cover,
-                            placeholder: (_, __) => Container(color: Colors.white24),
-                            errorWidget: (_, __, ___) => const Icon(Icons.music_note_rounded, color: Colors.white54),
+                            placeholder: (_, __) =>
+                                Container(color: Colors.white24),
+                            errorWidget: (_, __, ___) => const Icon(
+                              Icons.music_note_rounded,
+                              color: Colors.white54,
+                            ),
                           )
-                        : const Icon(Icons.music_note_rounded, color: Colors.white54),
+                        : const Icon(
+                            Icons.music_note_rounded,
+                            color: Colors.white54,
+                          ),
                   ),
                   GestureDetector(
                     onTap: () => _togglePreview(track),
@@ -406,7 +440,9 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        isPreviewing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        isPreviewing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                         color: Colors.white,
                         size: 20,
                       ),
@@ -418,7 +454,11 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                 track.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
               subtitle: Text(
                 '${track.artist} • ${_formatDuration(track.durationSec)}',
@@ -430,12 +470,20 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 0,
+                  ),
                   minimumSize: const Size(64, 32),
                 ),
                 onPressed: () => _selectTrack(track),
-                child: const Text('Use', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                child: const Text(
+                  'Use',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
               ),
             );
           },
@@ -451,11 +499,19 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.audio_file_rounded, size: 64, color: AppColors.accent),
+            const Icon(
+              Icons.audio_file_rounded,
+              size: 64,
+              color: AppColors.accent,
+            ),
             const SizedBox(height: 16),
             const Text(
               'Import Audio from Device',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -468,11 +524,19 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
               ),
               icon: const Icon(Icons.folder_open_rounded),
-              label: const Text('Browse Audio Files', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text(
+                'Browse Audio Files',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               onPressed: _pickDeviceAudio,
             ),
           ],

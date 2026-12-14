@@ -17,9 +17,7 @@ class AuthGate extends StatelessWidget {
       if (!auth.isAuthLoaded.value) {
         return const Scaffold(
           backgroundColor: Colors.black,
-          body: Center(
-            child: CircularProgressIndicator(color: Colors.white),
-          ),
+          body: Center(child: CircularProgressIndicator(color: Colors.white)),
         );
       }
 

@@ -11,7 +11,6 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-
   @override
   void initState() {
     super.initState();
@@ -21,6 +20,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Get.offAll(() => const AuthGate());
     });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -29,11 +29,7 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
-            Icon(
-              Icons.play_circle_fill,
-              color: Colors.white,
-              size: 80,
-            ),
+            Icon(Icons.play_circle_fill, color: Colors.white, size: 80),
             SizedBox(height: 10),
             Text(
               "SkillTok",

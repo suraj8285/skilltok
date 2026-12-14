@@ -15,7 +15,6 @@ class PaymentScreen extends StatefulWidget {
   State<PaymentScreen> createState() => _PaymentScreenState();
 }
 
-
 class _PaymentScreenState extends State<PaymentScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
@@ -141,7 +140,7 @@ class _PaymentScreenState extends State<PaymentScreen>
       if (result['success'] == true) {
         Get.snackbar(
           '🎉 Access Granted!',
-          result['message'] ?? 'Coupon applied successfully!',
+          (result['message'] ?? 'Coupon applied successfully!').toString(),
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: AppColors.accent.withValues(alpha: 0.95),
           colorText: Colors.black,
@@ -157,7 +156,7 @@ class _PaymentScreenState extends State<PaymentScreen>
         }
       } else {
         setState(() {
-          _couponError = result['message'] ?? 'Invalid or expired coupon code';
+          _couponError = (result['message'] ?? 'Invalid or expired coupon code').toString();
         });
       }
     } catch (e) {
@@ -237,22 +236,27 @@ class _PaymentScreenState extends State<PaymentScreen>
                             height: 76,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.accent.withValues(alpha: isDark ? 0.08 : 0.12),
+                              color: AppColors.accent.withValues(
+                                alpha: isDark ? 0.08 : 0.12,
+                              ),
                               border: Border.all(
-                                color: AppColors.accent.withValues(alpha: isDark ? 0.35 : 0.5),
+                                color: AppColors.accent.withValues(
+                                  alpha: isDark ? 0.35 : 0.5,
+                                ),
                                 width: 1.5,
                               ),
                             ),
                             child: Center(
                               child: ShaderMask(
-                                shaderCallback: (bounds) => const LinearGradient(
-                                  colors: [
-                                    AppColors.accent,
-                                    AppColors.primaryPurple,
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ).createShader(bounds),
+                                shaderCallback: (bounds) =>
+                                    const LinearGradient(
+                                      colors: [
+                                        AppColors.accent,
+                                        AppColors.primaryPurple,
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ).createShader(bounds),
                                 child: const Icon(
                                   Icons.lock_open_rounded,
                                   color: Colors.white,
@@ -298,7 +302,9 @@ class _PaymentScreenState extends State<PaymentScreen>
                                   : Colors.grey.shade100,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppColors.accent.withValues(alpha: isDark ? 0.22 : 0.4),
+                                color: AppColors.accent.withValues(
+                                  alpha: isDark ? 0.22 : 0.4,
+                                ),
                                 width: 1.2,
                               ),
                             ),
@@ -307,7 +313,9 @@ class _PaymentScreenState extends State<PaymentScreen>
                                 Text(
                                   'MONTHLY SUBSCRIPTION',
                                   style: TextStyle(
-                                    color: AppColors.accent.withValues(alpha: 0.9),
+                                    color: AppColors.accent.withValues(
+                                      alpha: 0.9,
+                                    ),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.5,
@@ -319,7 +327,9 @@ class _PaymentScreenState extends State<PaymentScreen>
                                 Text(
                                   '₹49 / mo',
                                   style: TextStyle(
-                                    color: isDark ? Colors.white : Colors.black87,
+                                    color: isDark
+                                        ? Colors.white
+                                        : Colors.black87,
                                     fontSize: 42,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -382,8 +392,8 @@ class _PaymentScreenState extends State<PaymentScreen>
                                 color: _couponError != null
                                     ? Colors.redAccent.withValues(alpha: 0.5)
                                     : (isDark
-                                        ? Colors.white.withValues(alpha: 0.08)
-                                        : Colors.grey.shade300),
+                                          ? Colors.white.withValues(alpha: 0.08)
+                                          : Colors.grey.shade300),
                               ),
                             ),
                             child: Column(
@@ -400,7 +410,9 @@ class _PaymentScreenState extends State<PaymentScreen>
                                     Text(
                                       'HAVE A COUPON / PROMO CODE?',
                                       style: TextStyle(
-                                        color: isDark ? Colors.white70 : Colors.black87,
+                                        color: isDark
+                                            ? Colors.white70
+                                            : Colors.black87,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 0.6,
@@ -415,33 +427,50 @@ class _PaymentScreenState extends State<PaymentScreen>
                                       child: Container(
                                         height: 46,
                                         decoration: BoxDecoration(
-                                          color: isDark ? Colors.black26 : Colors.white,
-                                          borderRadius: BorderRadius.circular(10),
+                                          color: isDark
+                                              ? Colors.black26
+                                              : Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                           border: Border.all(
-                                            color: isDark ? Colors.white12 : Colors.grey.shade300,
+                                            color: isDark
+                                                ? Colors.white12
+                                                : Colors.grey.shade300,
                                           ),
                                         ),
-                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
                                         child: TextField(
                                           controller: _couponController,
-                                          textCapitalization: TextCapitalization.characters,
+                                          textCapitalization:
+                                              TextCapitalization.characters,
                                           style: TextStyle(
-                                            color: isDark ? Colors.white : Colors.black87,
+                                            color: isDark
+                                                ? Colors.white
+                                                : Colors.black87,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
                                             letterSpacing: 1.1,
                                           ),
                                           decoration: InputDecoration(
-                                            hintText: 'Enter code (e.g. VIPFREE)',
+                                            hintText:
+                                                'Enter code (e.g. VIPFREE)',
                                             hintStyle: TextStyle(
-                                              color: isDark ? Colors.white30 : Colors.black38,
+                                              color: isDark
+                                                  ? Colors.white30
+                                                  : Colors.black38,
                                               fontSize: 12.5,
                                               letterSpacing: 0,
                                               fontWeight: FontWeight.normal,
                                             ),
                                             border: InputBorder.none,
                                             isDense: true,
-                                            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                  vertical: 12,
+                                                ),
                                           ),
                                         ),
                                       ),
@@ -450,24 +479,33 @@ class _PaymentScreenState extends State<PaymentScreen>
                                     SizedBox(
                                       height: 46,
                                       child: ElevatedButton(
-                                        onPressed: _isApplyingCoupon ? null : _applyCoupon,
+                                        onPressed: _isApplyingCoupon
+                                            ? null
+                                            : _applyCoupon,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.accent,
-                                          disabledBackgroundColor: AppColors.accent.withValues(alpha: 0.4),
+                                          disabledBackgroundColor: AppColors
+                                              .accent
+                                              .withValues(alpha: 0.4),
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
-                                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 18,
+                                          ),
                                           elevation: 0,
                                         ),
                                         child: _isApplyingCoupon
                                             ? const SizedBox(
                                                 width: 18,
                                                 height: 18,
-                                                child: CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: Colors.black,
-                                                ),
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Colors.black,
+                                                    ),
                                               )
                                             : const Text(
                                                 'Apply',
@@ -501,20 +539,36 @@ class _PaymentScreenState extends State<PaymentScreen>
                           // Divider
                           Row(
                             children: [
-                              Expanded(child: Divider(color: isDark ? Colors.white12 : Colors.grey.shade300)),
+                              Expanded(
+                                child: Divider(
+                                  color: isDark
+                                      ? Colors.white12
+                                      : Colors.grey.shade300,
+                                ),
+                              ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
                                 child: Text(
                                   'OR SUBSCRIBE VIA PLAY STORE',
                                   style: TextStyle(
-                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    color: isDark
+                                        ? Colors.white38
+                                        : Colors.black38,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.1,
                                   ),
                                 ),
                               ),
-                              Expanded(child: Divider(color: isDark ? Colors.white12 : Colors.grey.shade300)),
+                              Expanded(
+                                child: Divider(
+                                  color: isDark
+                                      ? Colors.white12
+                                      : Colors.grey.shade300,
+                                ),
+                              ),
                             ],
                           ),
 
@@ -540,7 +594,8 @@ class _PaymentScreenState extends State<PaymentScreen>
                                     onPressed: loading ? null : _payNow,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.transparent,
-                                      disabledBackgroundColor: Colors.transparent,
+                                      disabledBackgroundColor:
+                                          Colors.transparent,
                                       shadowColor: Colors.transparent,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(14),
@@ -643,10 +698,14 @@ class _BenefitItem extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.035) : Colors.grey.shade50,
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.035)
+            : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.grey.shade300,
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.07)
+              : Colors.grey.shade300,
         ),
       ),
       child: Row(
