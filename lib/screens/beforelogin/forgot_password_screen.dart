@@ -228,7 +228,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                     boxShadow: _canSendOtp
                         ? [
                             BoxShadow(
-                              color: AppColors.accent.withOpacity(0.3),
+                              color: AppColors.accent.withValues(alpha: 0.3),
                               blurRadius: 20,
                               offset: const Offset(0, 6),
                             ),
@@ -292,7 +292,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                     boxShadow: _hasResetInputs
                         ? [
                             BoxShadow(
-                              color: AppColors.accent.withOpacity(0.3),
+                              color: AppColors.accent.withValues(alpha: 0.3),
                               blurRadius: 20,
                               offset: const Offset(0, 6),
                             ),
@@ -346,7 +346,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 ? "Didn't receive code?"
                 : "Resend code in ${_resendTimer}s",
             style: TextStyle(
-              color: isDark ? Colors.white.withOpacity(0.5) : Colors.black54,
+              color: isDark ? Colors.white.withValues(alpha: 0.5) : Colors.black54,
               fontSize: 12,
             ),
           ),
@@ -434,7 +434,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 top: -100,
                 left: -60,
                 child: _GlowBlob(
-                  color: AppColors.primaryPurple.withOpacity(0.18),
+                  color: AppColors.primaryPurple.withValues(alpha: 0.18),
                   size: 280,
                 ),
               ),
@@ -442,7 +442,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 bottom: -80,
                 right: -60,
                 child: _GlowBlob(
-                  color: AppColors.accent.withOpacity(0.13),
+                  color: AppColors.accent.withValues(alpha: 0.13),
                   size: 260,
                 ),
               ),
@@ -506,7 +506,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.45)
+                                        ? Colors.white.withValues(alpha: 0.45)
                                         : Colors.black54,
                                     fontSize: 14,
                                   ),
@@ -594,9 +594,9 @@ class _LogoBadge extends StatelessWidget {
       height: 64,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.accent.withOpacity(isDark ? 0.08 : 0.12),
+        color: AppColors.accent.withValues(alpha: isDark ? 0.08 : 0.12),
         border: Border.all(
-          color: AppColors.accent.withOpacity(isDark ? 0.35 : 0.5),
+          color: AppColors.accent.withValues(alpha: isDark ? 0.35 : 0.5),
           width: 1.5,
         ),
       ),
@@ -628,7 +628,7 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey.shade700,
+        color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -668,14 +668,14 @@ class _InputField extends StatelessWidget {
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
-              ? AppColors.accent.withOpacity(0.6)
-              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+              ? AppColors.accent.withValues(alpha: 0.6)
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
                 BoxShadow(
-                  color: AppColors.accent.withOpacity(0.08),
+                  color: AppColors.accent.withValues(alpha: 0.08),
                   blurRadius: 12,
                 )
               ]
@@ -696,14 +696,14 @@ class _InputField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
+            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
+                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: suffixIcon,
@@ -743,14 +743,14 @@ class _PasswordField extends StatelessWidget {
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
-              ? AppColors.accent.withOpacity(0.6)
-              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+              ? AppColors.accent.withValues(alpha: 0.6)
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
                 BoxShadow(
-                  color: AppColors.accent.withOpacity(0.08),
+                  color: AppColors.accent.withValues(alpha: 0.08),
                   blurRadius: 12,
                 )
               ]
@@ -767,14 +767,14 @@ class _PasswordField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
+            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
+                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
@@ -783,7 +783,7 @@ class _PasswordField extends StatelessWidget {
               obscure
                   ? Icons.visibility_off_rounded
                   : Icons.visibility_rounded,
-              color: isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600,
+              color: isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600,
               size: 20,
             ),
           ),

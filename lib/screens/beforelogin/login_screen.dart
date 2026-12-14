@@ -200,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen>
                 top: -100,
                 right: -60,
                 child: _GlowBlob(
-                  color: AppColors.primaryPurple.withOpacity(0.18),
+                  color: AppColors.primaryPurple.withValues(alpha: 0.18),
                   size: 280,
                 ),
               ),
@@ -208,7 +208,7 @@ class _LoginScreenState extends State<LoginScreen>
                 bottom: -80,
                 left: -60,
                 child: _GlowBlob(
-                  color: AppColors.accent.withOpacity(0.13),
+                  color: AppColors.accent.withValues(alpha: 0.13),
                   size: 260,
                 ),
               ),
@@ -251,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   "good to see you again 👋",
                                   style: TextStyle(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.4)
+                                        ? Colors.white.withValues(alpha: 0.4)
                                         : Colors.black54,
                                     fontSize: 14,
                                   ),
@@ -313,7 +313,7 @@ class _LoginScreenState extends State<LoginScreen>
                               child: Text(
                                 "Forgot password?",
                                 style: TextStyle(
-                                  color: AppColors.accent.withOpacity(0.9),
+                                  color: AppColors.accent.withValues(alpha: 0.9),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -355,7 +355,7 @@ class _LoginScreenState extends State<LoginScreen>
                                         ? [
                                       BoxShadow(
                                         color: AppColors.accent
-                                            .withOpacity(0.3),
+                                            .withValues(alpha: 0.3),
                                         blurRadius: 20,
                                         offset: const Offset(0, 6),
                                       )
@@ -405,7 +405,7 @@ class _LoginScreenState extends State<LoginScreen>
                               text: TextSpan(
                                 style: TextStyle(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.45)
+                                      ? Colors.white.withValues(alpha: 0.45)
                                       : Colors.black54,
                                   fontSize: 12,
                                 ),
@@ -452,7 +452,7 @@ class _LoginScreenState extends State<LoginScreen>
                               Expanded(
                                 child: Divider(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.08)
+                                      ? Colors.white.withValues(alpha: 0.08)
                                       : Colors.grey.shade300,
                                   thickness: 1,
                                 ),
@@ -464,7 +464,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   "new here?",
                                   style: TextStyle(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.3)
+                                        ? Colors.white.withValues(alpha: 0.3)
                                         : Colors.grey.shade600,
                                     fontSize: 12,
                                   ),
@@ -473,7 +473,7 @@ class _LoginScreenState extends State<LoginScreen>
                               Expanded(
                                 child: Divider(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.08)
+                                      ? Colors.white.withValues(alpha: 0.08)
                                       : Colors.grey.shade300,
                                   thickness: 1,
                                 ),
@@ -489,7 +489,7 @@ class _LoginScreenState extends State<LoginScreen>
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.12)
+                                      ? Colors.white.withValues(alpha: 0.12)
                                       : Colors.grey.shade300,
                                   width: 1.5,
                                 ),
@@ -503,7 +503,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 "Create an account",
                                 style: TextStyle(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.75)
+                                      ? Colors.white.withValues(alpha: 0.75)
                                       : Colors.black87,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 14,
@@ -540,9 +540,9 @@ class _LogoBadge extends StatelessWidget {
       height: 64,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.accent.withOpacity(0.08),
+        color: AppColors.accent.withValues(alpha: 0.08),
         border: Border.all(
-          color: AppColors.accent.withOpacity(0.35),
+          color: AppColors.accent.withValues(alpha: 0.35),
           width: 1.5,
         ),
       ),
@@ -574,7 +574,7 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey.shade700,
+        color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -610,14 +610,14 @@ class _InputField extends StatelessWidget {
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
-              ? AppColors.accent.withOpacity(0.6)
-              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+              ? AppColors.accent.withValues(alpha: 0.6)
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
           BoxShadow(
-            color: AppColors.accent.withOpacity(0.08),
+            color: AppColors.accent.withValues(alpha: 0.08),
             blurRadius: 12,
           )
         ]
@@ -635,14 +635,14 @@ class _InputField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
+            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
+                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
             size: 20,
           ),
           border: InputBorder.none,
@@ -679,14 +679,14 @@ class _PasswordField extends StatelessWidget {
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
-              ? AppColors.accent.withOpacity(0.6)
-              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+              ? AppColors.accent.withValues(alpha: 0.6)
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
           BoxShadow(
-            color: AppColors.accent.withOpacity(0.08),
+            color: AppColors.accent.withValues(alpha: 0.08),
             blurRadius: 12,
           )
         ]
@@ -703,21 +703,21 @@ class _PasswordField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "your password",
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
+            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
+                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
             onPressed: onToggle,
             icon: Icon(
               obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-              color: isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600,
+              color: isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600,
               size: 20,
             ),
           ),

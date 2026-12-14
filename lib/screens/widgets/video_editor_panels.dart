@@ -303,7 +303,7 @@ class VideoEditorTrimPanel extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.yellowAccent.withOpacity(0.2),
+                  color: Colors.yellowAccent.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.yellowAccent, width: 1),
                 ),
@@ -362,14 +362,14 @@ class VideoEditorTrimPanel extends StatelessWidget {
                       width: leftPx,
                       top: 0,
                       bottom: 0,
-                      child: Container(color: Colors.black.withOpacity(0.7)),
+                      child: Container(color: Colors.black.withValues(alpha: 0.7)),
                     ),
                     Positioned(
                       left: rightPx,
                       right: 0,
                       top: 0,
                       bottom: 0,
-                      child: Container(color: Colors.black.withOpacity(0.7)),
+                      child: Container(color: Colors.black.withValues(alpha: 0.7)),
                     ),
                     Positioned(
                       left: leftPx,
@@ -1240,7 +1240,7 @@ class VideoEditorCropPanel extends StatelessWidget {
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: AppColors.accent.withOpacity(0.15),
+                color: AppColors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.accent, width: 1.0),
               ),
@@ -1394,7 +1394,7 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.06),
+            color: Colors.white.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.white12),
           ),
@@ -1474,7 +1474,7 @@ class _VideoEditorOverlayTimingPanelState extends State<VideoEditorOverlayTiming
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.06),
+            color: Colors.white.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Colors.white12),
           ),
@@ -1778,7 +1778,7 @@ class VideoEditorEffectsPanel extends StatelessWidget {
                   width: 72,
                   margin: const EdgeInsets.only(right: 12),
                   decoration: BoxDecoration(
-                    color: isSel ? AppColors.accent.withOpacity(0.2) : Colors.white10,
+                    color: isSel ? AppColors.accent.withValues(alpha: 0.2) : Colors.white10,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSel ? AppColors.accent : Colors.white24,

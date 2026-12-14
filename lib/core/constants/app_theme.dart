@@ -11,7 +11,6 @@ class AppTheme {
       primary: AppColors.primary,
       secondary: AppColors.primaryGreen,
       surface: Colors.grey.shade100,
-      background: Colors.white,
       error: AppColors.error,
     ),
     appBarTheme: const AppBarTheme(
@@ -38,7 +37,6 @@ class AppTheme {
       primary: AppColors.primary,
       secondary: AppColors.primaryGreen,
       surface: AppColors.surface,
-      background: AppColors.background,
       error: AppColors.error,
     ),
     appBarTheme: const AppBarTheme(

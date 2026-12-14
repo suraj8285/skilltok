@@ -9,7 +9,6 @@ import '../../api_Constant/api_Constant.dart';
 import '../../routes/app_routes.dart';
 import '../services/notification_service.dart';
 import '../services/story_cache_service.dart';
-import '../services/token_interceptor.dart';
 import '../utils/curl_logger.dart';
 import 'like_controller.dart';
 import 'community_controller.dart';
@@ -136,7 +135,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           'OTP Sent',
           'Verification code sent to $email',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xff4CFFCF).withOpacity(0.9),
+          backgroundColor: const Color(0xff4CFFCF).withValues(alpha: 0.9),
           colorText: Colors.black,
           borderRadius: 12,
           margin: const EdgeInsets.all(16),
@@ -230,7 +229,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           'Success',
           'Password reset successfully. Please log in with your new password.',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xff4CFFCF).withOpacity(0.9),
+          backgroundColor: const Color(0xff4CFFCF).withValues(alpha: 0.9),
           colorText: Colors.black,
           borderRadius: 12,
           margin: const EdgeInsets.all(16),
@@ -298,7 +297,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           'Welcome!',
           'Account has been created ${data['user']['username']}',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xff4CFFCF).withOpacity(0.9),
+          backgroundColor: const Color(0xff4CFFCF).withValues(alpha: 0.9),
           colorText: Colors.black,
           borderRadius: 12,
           margin: const EdgeInsets.all(16),
@@ -767,7 +766,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
       'Error',
       msg,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+      backgroundColor: const Color(0xffFF4C6A).withValues(alpha: 0.9),
       colorText: Colors.white,
       borderRadius: 12,
       margin: const EdgeInsets.all(16),
@@ -1074,7 +1073,7 @@ class AuthController extends GetxController with WidgetsBindingObserver {
           'Saved',
           'Your profile photo has been updated successfully.',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xff4CFFCF).withOpacity(0.9),
+          backgroundColor: const Color(0xff4CFFCF).withValues(alpha: 0.9),
           colorText: Colors.black,
           borderRadius: 12,
           margin: const EdgeInsets.all(16),

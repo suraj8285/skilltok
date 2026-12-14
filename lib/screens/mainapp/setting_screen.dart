@@ -80,7 +80,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       hintText: "Enter your password",
                       hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
                       filled: true,
-                      fillColor: Colors.white.withOpacity(0.08),
+                      fillColor: Colors.white.withValues(alpha: 0.08),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 12,
@@ -129,7 +129,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               'Password Required',
                               'Please enter your password to deactivate account',
                               snackPosition: SnackPosition.BOTTOM,
-                              backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+                              backgroundColor: const Color(0xffFF4C6A).withValues(alpha: 0.9),
                               colorText: Colors.white,
                               borderRadius: 12,
                               margin: const EdgeInsets.all(16),
@@ -171,7 +171,7 @@ class _SettingScreenState extends State<SettingScreen> {
           : true;
 
       final bgColor = isDark ? Colors.black : Colors.white;
-      final overlayColor = isDark ? Colors.black.withOpacity(0.78) : Colors.white.withOpacity(0.85);
+      final overlayColor = isDark ? Colors.black.withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.85);
 
       return Scaffold(
         backgroundColor: bgColor,
@@ -220,7 +220,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Icon(
@@ -282,7 +282,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       isDark: isDark,
                       trailing: Switch(
                         value: privateAccount,
-                        activeColor: const Color(0xff00F5A0),
+                        activeThumbColor: const Color(0xff00F5A0),
                         onChanged: (value) {
                           setState(() {
                             privateAccount = value;
@@ -300,7 +300,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       isDark: isDark,
                       trailing: Switch(
                         value: notificationEnabled,
-                        activeColor: const Color(0xff00F5A0),
+                        activeThumbColor: const Color(0xff00F5A0),
                         onChanged: (value) async {
                           setState(() {
                             notificationEnabled = value;
@@ -337,7 +337,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         value: Get.isRegistered<ThemeController>()
                             ? ThemeController.to.isDarkMode.value
                             : true,
-                        activeColor: const Color(0xff00F5A0),
+                        activeThumbColor: const Color(0xff00F5A0),
                         onChanged: (value) {
                           if (Get.isRegistered<ThemeController>()) {
                             ThemeController.to.toggleTheme(value);
@@ -353,7 +353,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       isDark: isDark,
                       trailing: Switch(
                         value: autoPlayVideos,
-                        activeColor: const Color(0xff00F5A0),
+                        activeThumbColor: const Color(0xff00F5A0),
                         onChanged: (value) {
                           setState(() {
                             autoPlayVideos = value;
@@ -518,9 +518,9 @@ class _SettingScreenState extends State<SettingScreen> {
                         height: 58,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          color: Colors.redAccent.withOpacity(0.12),
+                          color: Colors.redAccent.withValues(alpha: 0.12),
                           border: Border.all(
-                            color: Colors.redAccent.withOpacity(0.4),
+                            color: Colors.redAccent.withValues(alpha: 0.4),
                           ),
                         ),
                         child: const Row(
@@ -589,7 +589,7 @@ class _SettingScreenState extends State<SettingScreen> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
+                color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: isDark ? Colors.white10 : Colors.grey.shade300,
@@ -598,7 +598,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     ? []
                     : [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.04),
+                          color: Colors.black.withValues(alpha: 0.04),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -609,7 +609,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade100,
+                      color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(

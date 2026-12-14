@@ -79,7 +79,7 @@ class _PaymentScreenState extends State<PaymentScreen>
         'Payment Successful',
         'Your SkillTok account has been unlocked.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.accent.withOpacity(0.9),
+        backgroundColor: AppColors.accent.withValues(alpha: 0.9),
         colorText: Colors.black,
         borderRadius: 12,
         margin: const EdgeInsets.all(16),
@@ -106,7 +106,7 @@ class _PaymentScreenState extends State<PaymentScreen>
       'Payment Failed',
       errorMsg ?? 'Unable to complete the payment. Please try again.',
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+      backgroundColor: const Color(0xffFF4C6A).withValues(alpha: 0.9),
       colorText: Colors.white,
       borderRadius: 12,
       margin: const EdgeInsets.all(16),
@@ -198,7 +198,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                 top: -100,
                 right: -70,
                 child: _GlowBlob(
-                  color: AppColors.primaryPurple.withOpacity(0.18),
+                  color: AppColors.primaryPurple.withValues(alpha: 0.18),
                   size: 280,
                 ),
               ),
@@ -206,7 +206,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                 bottom: -100,
                 left: -70,
                 child: _GlowBlob(
-                  color: AppColors.accent.withOpacity(0.13),
+                  color: AppColors.accent.withValues(alpha: 0.13),
                   size: 280,
                 ),
               ),
@@ -237,9 +237,9 @@ class _PaymentScreenState extends State<PaymentScreen>
                             height: 76,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.accent.withOpacity(isDark ? 0.08 : 0.12),
+                              color: AppColors.accent.withValues(alpha: isDark ? 0.08 : 0.12),
                               border: Border.all(
-                                color: AppColors.accent.withOpacity(isDark ? 0.35 : 0.5),
+                                color: AppColors.accent.withValues(alpha: isDark ? 0.35 : 0.5),
                                 width: 1.5,
                               ),
                             ),
@@ -281,7 +281,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.45)
+                                  ? Colors.white.withValues(alpha: 0.45)
                                   : Colors.black54,
                               fontSize: 14,
                             ),
@@ -298,7 +298,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                                   : Colors.grey.shade100,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: AppColors.accent.withOpacity(isDark ? 0.22 : 0.4),
+                                color: AppColors.accent.withValues(alpha: isDark ? 0.22 : 0.4),
                                 width: 1.2,
                               ),
                             ),
@@ -307,7 +307,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                                 Text(
                                   'MONTHLY SUBSCRIPTION',
                                   style: TextStyle(
-                                    color: AppColors.accent.withOpacity(0.9),
+                                    color: AppColors.accent.withValues(alpha: 0.9),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.5,
@@ -331,7 +331,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                                   'Auto-renewing monthly • Cancel anytime',
                                   style: TextStyle(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.4)
+                                        ? Colors.white.withValues(alpha: 0.4)
                                         : Colors.black54,
                                     fontSize: 13,
                                   ),
@@ -577,7 +577,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                               Icon(
                                 Icons.lock_outline_rounded,
                                 color: isDark
-                                    ? Colors.white.withOpacity(0.3)
+                                    ? Colors.white.withValues(alpha: 0.3)
                                     : Colors.black54,
                                 size: 14,
                               ),
@@ -586,7 +586,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                                 'Secure payment via Google Play',
                                 style: TextStyle(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.3)
+                                      ? Colors.white.withValues(alpha: 0.3)
                                       : Colors.black54,
                                   fontSize: 11,
                                 ),
@@ -604,7 +604,7 @@ class _PaymentScreenState extends State<PaymentScreen>
                               'Back to Login',
                               style: TextStyle(
                                 color: isDark
-                                    ? Colors.white.withOpacity(0.45)
+                                    ? Colors.white.withValues(alpha: 0.45)
                                     : Colors.black54,
                                 fontSize: 13,
                               ),
@@ -643,10 +643,10 @@ class _BenefitItem extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.035) : Colors.grey.shade50,
+        color: isDark ? Colors.white.withValues(alpha: 0.035) : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.07) : Colors.grey.shade300,
+          color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.grey.shade300,
         ),
       ),
       child: Row(
@@ -655,7 +655,7 @@ class _BenefitItem extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.accent.withOpacity(isDark ? 0.08 : 0.15),
+              color: AppColors.accent.withValues(alpha: isDark ? 0.08 : 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: AppColors.accent, size: 21),
@@ -678,7 +678,7 @@ class _BenefitItem extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     color: isDark
-                        ? Colors.white.withOpacity(0.4)
+                        ? Colors.white.withValues(alpha: 0.4)
                         : Colors.black54,
                     fontSize: 11.5,
                   ),

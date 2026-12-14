@@ -706,7 +706,7 @@ class _ReelsScreenState extends State<ReelsScreen> with WidgetsBindingObserver {
                     begin: Alignment.bottomCenter,
                     end: Alignment.center,
                     colors: [
-                      Colors.black.withOpacity(0.65),
+                      Colors.black.withValues(alpha: 0.65),
                       Colors.transparent,
                     ],
                   ),
@@ -1064,7 +1064,7 @@ class _ReelVideoViewState extends State<_ReelVideoView> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.35),
+                color: Colors.black.withValues(alpha: 0.35),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -1121,7 +1121,7 @@ class _AvatarWithFollow extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accent.withOpacity(0.35),
+                    color: accent.withValues(alpha: 0.35),
                     blurRadius: 10,
                     spreadRadius: 1,
                   ),
@@ -1194,8 +1194,7 @@ class _SideAction extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.flipHorizontally = false,
-    this.overlayCorner,
-  });
+  }) : overlayCorner = null;
 
   @override
   Widget build(BuildContext context) {
@@ -1223,8 +1222,8 @@ class _SideAction extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.black.withOpacity(0.28),
-                    border: Border.all(color: Colors.white.withOpacity(0.12)),
+                    color: Colors.black.withValues(alpha: 0.28),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                   ),
                   child: iconWidget,
                 ),

@@ -174,7 +174,7 @@
                 /// DARK OVERLAY
                 Positioned.fill(
                   child: Container(
-                    color: Colors.black.withOpacity(0.75),
+                    color: Colors.black.withValues(alpha: 0.75),
                   ),
                 ),
               ] else ...[
@@ -204,7 +204,7 @@
                             width: 78,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.accent.withOpacity(0.12),
+                              color: AppColors.accent.withValues(alpha: 0.12),
                               border: Border.all(
                                 color: AppColors.accent,
 
@@ -234,7 +234,7 @@
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.7)
+                                  ? Colors.white.withValues(alpha: 0.7)
                                   : Colors.black54,
                               fontSize: 13,
                             ),
@@ -251,10 +251,10 @@
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: AppColors.accent.withOpacity(0.4),
+                                color: AppColors.accent.withValues(alpha: 0.4),
                               ),
                               color: isDark
-                                  ? Colors.white.withOpacity(0.05)
+                                  ? Colors.white.withValues(alpha: 0.05)
                                   : Colors.grey.shade100,
                             ),
                             child: Text(
@@ -284,7 +284,7 @@
                               'Loading interests...',
                               style: TextStyle(
                                 color: isDark
-                                    ? Colors.white.withOpacity(0.7)
+                                    ? Colors.white.withValues(alpha: 0.7)
                                     : Colors.grey.shade600,
                                 fontSize: 14,
                               ),
@@ -303,7 +303,7 @@
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.redAccent.withOpacity(0.12),
+                                  color: Colors.redAccent.withValues(alpha: 0.12),
                                 ),
                                 child: const Icon(
                                   Icons.wifi_off_rounded,
@@ -325,7 +325,7 @@
                                 error ?? '',
                                 style: TextStyle(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.6)
+                                      ? Colors.white.withValues(alpha: 0.6)
                                       : Colors.grey.shade600,
                                   fontSize: 13,
                                 ),
@@ -361,7 +361,7 @@
                           'No interests available',
                           style: TextStyle(
                             color: isDark
-                                ? Colors.white.withOpacity(0.7)
+                                ? Colors.white.withValues(alpha: 0.7)
                                 : Colors.grey.shade600,
                             fontSize: 14,
                           ),
@@ -402,15 +402,15 @@
                                     borderRadius:
                                     BorderRadius.circular(16),
                                     color: isSelected
-                                        ? AppColors.accent.withOpacity(0.2)
+                                        ? AppColors.accent.withValues(alpha: 0.2)
                                         : (isDark
-                                            ? Colors.white.withOpacity(0.05)
+                                            ? Colors.white.withValues(alpha: 0.05)
                                             : Colors.grey.shade100),
                                     border: Border.all(
                                       color: isSelected
                                           ? AppColors.accent
                                           : (isDark
-                                              ? Colors.white.withOpacity(0.12)
+                                              ? Colors.white.withValues(alpha: 0.12)
                                               : Colors.grey.shade300),
                                       width: 1.5,
                                     ),

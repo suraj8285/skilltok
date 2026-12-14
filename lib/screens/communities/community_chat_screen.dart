@@ -179,7 +179,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor: color.withOpacity(0.15),
+            backgroundColor: color.withValues(alpha: 0.15),
             child: Icon(icon, color: color, size: 28),
           ),
           const SizedBox(height: 8),
@@ -222,7 +222,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
                     const SizedBox(height: 16),
                     if (isOwner) ...[
                       SwitchListTile(
-                        activeColor: const Color(0xff00F5A0),
+                        activeThumbColor: const Color(0xff00F5A0),
                         title: Text(
                           'Restrict Messaging',
                           style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 15),
@@ -690,7 +690,7 @@ class _CommunityChatScreenState extends State<CommunityChatScreen> {
             if (isDark)
               Positioned.fill(
                 child: Container(
-                  color: Colors.black.withOpacity(0.78),
+                  color: Colors.black.withValues(alpha: 0.78),
                 ),
               ),
             Column(

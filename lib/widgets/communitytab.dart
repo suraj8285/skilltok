@@ -190,9 +190,9 @@ class _CommunitytabState extends State<Communitytab> {
   Widget _searchBar(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.06) : Colors.grey.shade100,
+        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: isDark ? Colors.white.withOpacity(0.12) : Colors.grey.shade300),
+        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.grey.shade300),
       ),
       child: TextField(
         controller: _searchCtrl,
@@ -330,9 +330,9 @@ class _CommunitytabState extends State<Communitytab> {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade100,
+          color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+          border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
         ),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -369,7 +369,7 @@ class _CommunitytabState extends State<Communitytab> {
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color:
-                                  const Color(0xff00F5A0).withOpacity(0.15),
+                                  const Color(0xff00F5A0).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: const Text(
@@ -472,7 +472,7 @@ class _CommunitytabState extends State<Communitytab> {
                   url,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
-                    color: _categoryColor(c.category).withOpacity(0.2),
+                    color: _categoryColor(c.category).withValues(alpha: 0.2),
                     child: Center(
                       child: Text(
                         initial,
@@ -497,7 +497,7 @@ class _CommunitytabState extends State<Communitytab> {
               ),
             )
           : Container(
-              color: _categoryColor(c.category).withOpacity(0.2),
+              color: _categoryColor(c.category).withValues(alpha: 0.2),
               child: Center(
                 child: Text(
                   initial,
@@ -541,7 +541,7 @@ class _CommunitytabState extends State<Communitytab> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: c.isJoined
-              ? (isDark ? Colors.white.withOpacity(0.06) : Colors.grey.shade200)
+              ? (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade200)
               : const Color(0xff00F5A0),
           borderRadius: BorderRadius.circular(10),
           border: c.isJoined
@@ -569,7 +569,7 @@ class _CommunitytabState extends State<Communitytab> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xff00F5A0).withOpacity(0.08),
+              color: const Color(0xff00F5A0).withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -616,7 +616,7 @@ class _CommunitytabState extends State<Communitytab> {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xff00F5A0).withOpacity(0.35),
+              color: const Color(0xff00F5A0).withValues(alpha: 0.35),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -647,9 +647,9 @@ class _CommunitytabState extends State<Communitytab> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade100,
+        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: isDark ? Colors.white.withOpacity(0.06) : Colors.grey.shade300),
+        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade300),
       ),
       child: Row(
         children: [
@@ -688,7 +688,7 @@ class _CommunitytabState extends State<Communitytab> {
           width: w,
           height: height,
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300,
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300,
             borderRadius: BorderRadius.circular(radius),
           ),
         );
@@ -701,7 +701,7 @@ class _CommunitytabState extends State<Communitytab> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: _categoryColor(category).withOpacity(0.15),
+        color: _categoryColor(category).withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(

@@ -157,7 +157,7 @@ class ImageExportService {
       final paint = Paint()..color = item.bgColor;
       canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), paint);
     } else if (item.bgMode == 2) {
-      final paint = Paint()..color = item.bgColor.withOpacity(0.4);
+      final paint = Paint()..color = item.bgColor.withValues(alpha: 0.4);
       canvas.drawRRect(RRect.fromRectAndRadius(boxRect, Radius.circular(12 * scaleFactor)), paint);
       final borderPaint = Paint()
         ..color = Colors.white24

@@ -217,7 +217,7 @@ class _SignupScreenState extends State<SignupScreen>
                 top: -80,
                 left: -60,
                 child: _GlowBlob(
-                  color: AppColors.accent.withOpacity(0.18),
+                  color: AppColors.accent.withValues(alpha: 0.18),
                   size: 260,
                 ),
               ),
@@ -225,7 +225,7 @@ class _SignupScreenState extends State<SignupScreen>
                 bottom: -100,
                 right: -80,
                 child: _GlowBlob(
-                  color: AppColors.primaryPurple.withOpacity(0.14),
+                  color: AppColors.primaryPurple.withValues(alpha: 0.14),
                   size: 300,
                 ),
               ),
@@ -278,7 +278,7 @@ class _SignupScreenState extends State<SignupScreen>
                                   "Create your account",
                                   style: TextStyle(
                                     color: isDark
-                                        ? Colors.white.withOpacity(0.45)
+                                        ? Colors.white.withValues(alpha: 0.45)
                                         : Colors.black54,
                                     fontSize: 14,
                                   ),
@@ -390,7 +390,7 @@ class _SignupScreenState extends State<SignupScreen>
                                       "Generating username suggestions...",
                                       style: TextStyle(
                                         color: isDark
-                                            ? Colors.white.withOpacity(0.4)
+                                            ? Colors.white.withValues(alpha: 0.4)
                                             : Colors.grey.shade600,
                                         fontSize: 12,
                                       ),
@@ -412,14 +412,14 @@ class _SignupScreenState extends State<SignupScreen>
                                     Icon(
                                       Icons.auto_awesome_rounded,
                                       size: 13,
-                                      color: AppColors.accent.withOpacity(0.9),
+                                      color: AppColors.accent.withValues(alpha: 0.9),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       "Suggested handles:",
                                       style: TextStyle(
                                         color: isDark
-                                            ? Colors.white.withOpacity(0.55)
+                                            ? Colors.white.withValues(alpha: 0.55)
                                             : Colors.grey.shade700,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
@@ -440,8 +440,8 @@ class _SignupScreenState extends State<SignupScreen>
                                       child: Text(
                                         "Refresh",
                                         style: TextStyle(
-                                          color: AppColors.accent.withOpacity(
-                                            0.85,
+                                          color: AppColors.accent.withValues(
+                                            alpha: 0.85,
                                           ),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
@@ -478,7 +478,7 @@ class _SignupScreenState extends State<SignupScreen>
                                         ),
                                         decoration: BoxDecoration(
                                           color: isSelected
-                                              ? AppColors.accent.withOpacity(0.2)
+                                              ? AppColors.accent.withValues(alpha: 0.2)
                                               : (isDark
                                                   ? const Color(0xff181826)
                                                   : Colors.grey.shade100),
@@ -487,7 +487,7 @@ class _SignupScreenState extends State<SignupScreen>
                                             color: isSelected
                                                 ? AppColors.accent
                                                 : (isDark
-                                                    ? Colors.white.withOpacity(0.12)
+                                                    ? Colors.white.withValues(alpha: 0.12)
                                                     : Colors.grey.shade300),
                                             width: 1,
                                           ),
@@ -498,7 +498,7 @@ class _SignupScreenState extends State<SignupScreen>
                                             color: isSelected
                                                 ? AppColors.accent
                                                 : (isDark
-                                                    ? Colors.white.withOpacity(0.85)
+                                                    ? Colors.white.withValues(alpha: 0.85)
                                                     : Colors.black87),
                                             fontSize: 12,
                                             fontWeight: isSelected
@@ -555,7 +555,7 @@ class _SignupScreenState extends State<SignupScreen>
                             "Password must contain 8+ characters, a letter, a number, and a special character.",
                             style: TextStyle(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.4)
+                                  ? Colors.white.withValues(alpha: 0.4)
                                   : Colors.grey.shade600,
                               fontSize: 11,
                             ),
@@ -608,7 +608,7 @@ class _SignupScreenState extends State<SignupScreen>
                                       color: isAgree
                                           ? AppColors.accent
                                           : (isDark
-                                              ? Colors.white.withOpacity(0.25)
+                                              ? Colors.white.withValues(alpha: 0.25)
                                               : Colors.grey.shade400),
                                       width: 1.5,
                                     ),
@@ -629,7 +629,7 @@ class _SignupScreenState extends State<SignupScreen>
                                     text: TextSpan(
                                       style: TextStyle(
                                         color: isDark
-                                            ? Colors.white.withOpacity(0.5)
+                                            ? Colors.white.withValues(alpha: 0.5)
                                             : Colors.grey.shade700,
                                         fontSize: 13,
                                       ),
@@ -708,7 +708,7 @@ class _SignupScreenState extends State<SignupScreen>
                                               ? [
                                                   BoxShadow(
                                                     color: AppColors.accent
-                                                        .withOpacity(0.3),
+                                                        .withValues(alpha: 0.3),
                                                     blurRadius: 20,
                                                     offset: const Offset(0, 6),
                                                   ),
@@ -752,7 +752,7 @@ class _SignupScreenState extends State<SignupScreen>
                                 "Already have an account? ",
                                 style: TextStyle(
                                   color: isDark
-                                      ? Colors.white.withOpacity(0.45)
+                                      ? Colors.white.withValues(alpha: 0.45)
                                       : Colors.grey.shade600,
                                   fontSize: 13,
                                 ),
@@ -802,9 +802,9 @@ class _LogoBadge extends StatelessWidget {
       height: 64,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.accent.withOpacity(0.08),
+        color: AppColors.accent.withValues(alpha: 0.08),
         border: Border.all(
-          color: AppColors.accent.withOpacity(0.35),
+          color: AppColors.accent.withValues(alpha: 0.35),
           width: 1.5,
         ),
       ),
@@ -841,7 +841,7 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       label,
       style: TextStyle(
-        color: isDark ? Colors.white.withOpacity(0.6) : Colors.grey.shade700,
+        color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.grey.shade700,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.8,
@@ -886,14 +886,14 @@ class _InputField extends StatelessWidget {
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
-              ? AppColors.accent.withOpacity(0.6)
-              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+              ? AppColors.accent.withValues(alpha: 0.6)
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
                 BoxShadow(
-                  color: AppColors.accent.withOpacity(0.08),
+                  color: AppColors.accent.withValues(alpha: 0.08),
                   blurRadius: 12,
                 ),
               ]
@@ -912,14 +912,14 @@ class _InputField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
+            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             icon,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
+                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: suffixIcon,
@@ -966,14 +966,14 @@ class _PasswordField extends StatelessWidget {
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
           color: isFocused
-              ? AppColors.accent.withOpacity(0.6)
-              : (isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300),
+              ? AppColors.accent.withValues(alpha: 0.6)
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300),
           width: 1.5,
         ),
         boxShadow: isFocused
             ? [
                 BoxShadow(
-                  color: AppColors.accent.withOpacity(0.08),
+                  color: AppColors.accent.withValues(alpha: 0.08),
                   blurRadius: 12,
                 ),
               ]
@@ -991,21 +991,21 @@ class _PasswordField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: "your password",
           hintStyle: TextStyle(
-            color: isDark ? Colors.white.withOpacity(0.25) : Colors.grey.shade400,
+            color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade400,
             fontSize: 15,
           ),
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: isFocused
                 ? AppColors.accent
-                : (isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600),
+                : (isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600),
             size: 20,
           ),
           suffixIcon: IconButton(
             onPressed: onToggle,
             icon: Icon(
               obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-              color: isDark ? Colors.white.withOpacity(0.3) : Colors.grey.shade600,
+              color: isDark ? Colors.white.withValues(alpha: 0.3) : Colors.grey.shade600,
               size: 20,
             ),
           ),
@@ -1042,7 +1042,7 @@ class _RoleDropdown extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         color: isDark ? const Color(0xff141420) : Colors.grey.shade100,
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade300,
+          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade300,
           width: 1.5,
         ),
       ),
@@ -1053,7 +1053,7 @@ class _RoleDropdown extends StatelessWidget {
           isExpanded: true,
           dropdownColor: isDark ? const Color(0xff1A1A2E) : Colors.white,
           iconEnabledColor: isDark
-              ? Colors.white.withOpacity(0.4)
+              ? Colors.white.withValues(alpha: 0.4)
               : Colors.grey.shade600,
           style: TextStyle(
             color: isDark ? Colors.white : Colors.black87,
@@ -1234,7 +1234,7 @@ class _OtpVerificationSheetState extends State<_OtpVerificationSheet> {
             "Enter the OTP code sent to ${widget.email}",
             style: TextStyle(
               color: isDark
-                  ? Colors.white.withOpacity(0.6)
+                  ? Colors.white.withValues(alpha: 0.6)
                   : Colors.grey.shade600,
               fontSize: 13,
             ),
@@ -1246,7 +1246,7 @@ class _OtpVerificationSheetState extends State<_OtpVerificationSheet> {
               color: isDark ? const Color(0xff1A1A2E) : Colors.grey.shade100,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: AppColors.accent.withOpacity(0.6),
+                color: AppColors.accent.withValues(alpha: 0.6),
                 width: 1.5,
               ),
             ),
@@ -1285,7 +1285,7 @@ class _OtpVerificationSheetState extends State<_OtpVerificationSheet> {
                     : "Resend code in ${_resendTimer}s",
                 style: TextStyle(
                   color: isDark
-                      ? Colors.white.withOpacity(0.5)
+                      ? Colors.white.withValues(alpha: 0.5)
                       : Colors.grey.shade600,
                   fontSize: 12,
                 ),

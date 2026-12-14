@@ -58,7 +58,7 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
         'Error',
         'Failed to select image.',
         snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+        backgroundColor: const Color(0xffFF4C6A).withValues(alpha: 0.9),
         colorText: Colors.white,
       );
     }
@@ -78,7 +78,7 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
           'Error',
           'Failed to upload community photo.',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xffFF4C6A).withOpacity(0.9),
+          backgroundColor: const Color(0xffFF4C6A).withValues(alpha: 0.9),
           colorText: Colors.white,
         );
         return;
@@ -136,7 +136,7 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xff00F5A0).withOpacity(0.15),
+                      color: const Color(0xff00F5A0).withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -244,7 +244,7 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: isDark ? Colors.white12 : Colors.grey.shade300),
                 ),
@@ -353,7 +353,7 @@ class _CreateCommunitySheetState extends State<CreateCommunitySheet> {
           hintStyle: TextStyle(color: isDark ? Colors.grey.shade600 : Colors.grey.shade400, fontSize: 14),
           counterStyle: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600),
           filled: true,
-          fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+          fillColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(

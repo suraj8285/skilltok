@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../core/controllers/theme_controller.dart';
@@ -34,7 +33,7 @@ class DashboardScreen extends StatelessWidget {
             if (isDark)
               Positioned.fill(
                 child: Container(
-                  color: Colors.black.withOpacity(0.78),
+                  color: Colors.black.withValues(alpha: 0.78),
                 ),
               ),
             SafeArea(
@@ -87,7 +86,7 @@ class DashboardScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(25),
           border: Border.all(
             color: isDark ? Colors.white10 : Colors.grey.shade300,
@@ -96,7 +95,7 @@ class DashboardScreen extends StatelessWidget {
               ? []
               : [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),

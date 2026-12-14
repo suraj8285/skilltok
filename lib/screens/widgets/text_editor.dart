@@ -27,7 +27,7 @@ class TextEditor extends StatefulWidget {
     return await showGeneralDialog<TextEditorResult>(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.65),
+      barrierColor: Colors.black.withValues(alpha: 0.65),
       transitionDuration: const Duration(milliseconds: 200),
       pageBuilder: (ctx, anim1, anim2) {
         return TextEditor(item: item);
@@ -274,8 +274,8 @@ class _TextEditorState extends State<TextEditor> {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      Colors.black.withOpacity(0.95),
-                      Colors.black.withOpacity(0.60),
+                      Colors.black.withValues(alpha: 0.95),
+                      Colors.black.withValues(alpha: 0.60),
                       Colors.transparent,
                     ],
                   ),

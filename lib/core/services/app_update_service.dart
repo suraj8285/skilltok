@@ -148,7 +148,7 @@ class AppUpdateService extends GetxService {
       "SkillTok Up to Date",
       "You are already using the latest version (v${currentAppVersion.value}) ✨",
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xff00F5A0).withOpacity(0.95),
+      backgroundColor: const Color(0xff00F5A0).withValues(alpha: 0.95),
       colorText: Colors.black,
       icon: const Icon(Icons.check_circle_rounded, color: Colors.black),
       borderRadius: 14,
@@ -194,12 +194,12 @@ class AppUpdateService extends GetxService {
               color: isDark ? const Color(0xff181824) : Colors.white,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? Colors.white.withOpacity(0.1) : Colors.grey.shade200,
+                color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.grey.shade200,
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.accent.withOpacity(0.2),
+                  color: AppColors.accent.withValues(alpha: 0.2),
                   blurRadius: 30,
                   offset: const Offset(0, 10),
                 ),
@@ -221,7 +221,7 @@ class AppUpdateService extends GetxService {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.accent.withOpacity(0.35),
+                        color: AppColors.accent.withValues(alpha: 0.35),
                         blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
@@ -254,10 +254,10 @@ class AppUpdateService extends GetxService {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.accent.withOpacity(0.12),
+                    color: AppColors.accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.accent.withOpacity(0.3),
+                      color: AppColors.accent.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Text(
@@ -292,17 +292,17 @@ class AppUpdateService extends GetxService {
                     constraints: const BoxConstraints(maxHeight: 120),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade100,
+                      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isDark ? Colors.white.withOpacity(0.06) : Colors.grey.shade300,
+                        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.grey.shade300,
                       ),
                     ),
                     child: SingleChildScrollView(
                       child: Text(
                         notes,
                         style: TextStyle(
-                          color: isDark ? Colors.white.withOpacity(0.85) : Colors.black87,
+                          color: isDark ? Colors.white.withValues(alpha: 0.85) : Colors.black87,
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -325,7 +325,7 @@ class AppUpdateService extends GetxService {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.accent.withOpacity(0.3),
+                          color: AppColors.accent.withValues(alpha: 0.3),
                           blurRadius: 16,
                           offset: const Offset(0, 4),
                         ),

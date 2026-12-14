@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../api_Constant/api_Constant.dart';
 import '../controllers/auth_controller.dart';
 import '../../screens/mainapp/video_reel_screen.dart';
-import '../../screens/mainapp/profile_screen.dart';
 
 // Global variable to hold deep link video until HomeScreen is ready
 final Rx<Map<String, dynamic>?> pendingDeepLinkVideo = Rx<Map<String, dynamic>?>(null);

@@ -302,7 +302,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: iconColor.withOpacity(0.15),
+        color: iconColor.withValues(alpha: 0.15),
         shape: BoxShape.circle,
       ),
       child: Icon(iconData, size: 16, color: iconColor),
@@ -317,7 +317,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           : true;
 
       final bgColor = isDark ? Colors.black : Colors.white;
-      final overlayColor = isDark ? Colors.black.withOpacity(0.78) : Colors.white.withOpacity(0.85);
+      final overlayColor = isDark ? Colors.black.withValues(alpha: 0.78) : Colors.white.withValues(alpha: 0.85);
       final textColor = isDark ? Colors.white : Colors.black87;
       final subtitleColor = isDark ? AppColors.textSecondary : Colors.grey.shade700;
       final cardBg = isDark ? AppColors.surface : Colors.grey.shade100;
@@ -362,7 +362,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Icon(
@@ -408,7 +408,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                       Container(
                                         padding: const EdgeInsets.all(24),
                                         decoration: BoxDecoration(
-                                          color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade200,
+                                          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade200,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
@@ -483,15 +483,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                           borderRadius: BorderRadius.circular(16),
                                           border: Border.all(
                                             color: isRead
-                                                ? (isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade300)
-                                                : AppColors.primaryGreen.withOpacity(0.3),
+                                                ? (isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade300)
+                                                : AppColors.primaryGreen.withValues(alpha: 0.3),
                                             width: 1,
                                           ),
                                           boxShadow: isDark
                                               ? []
                                               : [
                                                   BoxShadow(
-                                                    color: Colors.black.withOpacity(0.04),
+                                                    color: Colors.black.withValues(alpha: 0.04),
                                                     blurRadius: 8,
                                                     offset: const Offset(0, 3),
                                                   ),

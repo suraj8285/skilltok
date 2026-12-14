@@ -32,8 +32,8 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
   final AudioPlayer _previewPlayer = AudioPlayer();
 
   // State
-  List<AudioTrack> _forYouTracks = [];
-  List<AudioTrack> _trendingTracks = [];
+  final List<AudioTrack> _forYouTracks = [];
+  final List<AudioTrack> _trendingTracks = [];
 
   bool _isLoadingForYou = false;
   bool _isLoadingTrending = false;
@@ -402,7 +402,7 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.55),
+                        color: Colors.black.withValues(alpha: 0.55),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(

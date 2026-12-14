@@ -139,7 +139,7 @@ class CreatorStudioTabState extends State<CreatorStudioTab> {
           if (isDark)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withOpacity(0.78),
+                color: Colors.black.withValues(alpha: 0.78),
               ),
             ),
           SafeArea(

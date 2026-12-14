@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' as get_x;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../api_Constant/api_Constant.dart';
 import '../controllers/auth_controller.dart';
 import 'token_refresh_manager.dart';
 
@@ -116,9 +115,4 @@ class TokenInterceptor extends Interceptor {
     return null;
   }
 
-  void _performLogout() {
-    if (get_x.Get.isRegistered<AuthController>()) {
-      get_x.Get.find<AuthController>().logout();
-    }
-  }
-}
+

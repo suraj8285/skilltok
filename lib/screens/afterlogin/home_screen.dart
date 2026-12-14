@@ -345,7 +345,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           if (isDark)
                             Positioned.fill(
                               child: Container(
-                                color: Colors.black.withOpacity(0.78),
+                                color: Colors.black.withValues(alpha: 0.78),
                               ),
                             ),
                           SafeArea(
@@ -1066,7 +1066,7 @@ class _CreatorCommunityView extends StatelessWidget {
           if (isDark)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withOpacity(0.78),
+                color: Colors.black.withValues(alpha: 0.78),
               ),
             ),
           SafeArea(

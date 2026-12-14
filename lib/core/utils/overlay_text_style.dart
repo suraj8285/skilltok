@@ -76,7 +76,7 @@ class OverlayTextStyle {
       );
     } else if (bgMode == 2) {
       return BoxDecoration(
-        color: bgColor.withOpacity(0.4),
+        color: bgColor.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white24, width: 1),
       );

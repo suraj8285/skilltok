@@ -455,7 +455,7 @@ class StoryScreenState extends State<StoryScreen> {
             if (isDark)
               Positioned.fill(
                 child: Container(
-                  color: Colors.black.withOpacity(0.78),
+                  color: Colors.black.withValues(alpha: 0.78),
                 ),
               ),
             SafeArea(
@@ -480,7 +480,7 @@ class StoryScreenState extends State<StoryScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
                                 borderRadius: BorderRadius.circular(15),
                               ),
                               child: _uploading
@@ -618,13 +618,12 @@ class StoryScreenState extends State<StoryScreen> {
 
   Widget _myStatusTile(bool isDark) {
     final hasMyStory = _myGroup != null && _myGroup!.stories.isNotEmpty;
-    final count = hasMyStory ? _myGroup!.stories.length : 0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
       ),
@@ -706,7 +705,7 @@ class StoryScreenState extends State<StoryScreen> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(Icons.add, color: isDark ? Colors.white : Colors.black87, size: 18),
@@ -724,7 +723,7 @@ class StoryScreenState extends State<StoryScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade100,
+        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: isDark ? Colors.white10 : Colors.grey.shade300),
       ),

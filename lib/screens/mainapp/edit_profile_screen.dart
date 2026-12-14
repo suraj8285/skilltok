@@ -233,7 +233,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       title,
       message,
       snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: (danger ? _EPColors.danger : _EPColors.accent).withOpacity(0.92),
+      backgroundColor: (danger ? _EPColors.danger : _EPColors.accent).withValues(alpha: 0.92),
       colorText: danger ? Colors.white : Colors.black,
       borderRadius: 12,
       margin: const EdgeInsets.all(16),
@@ -358,7 +358,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border(top: BorderSide(color: _EPColors.cardBorder)),
           boxShadow: [
-            BoxShadow(color: _EPColors.accent.withOpacity(0.06), blurRadius: 30, offset: const Offset(0, -6)),
+            BoxShadow(color: _EPColors.accent.withValues(alpha: 0.06), blurRadius: 30, offset: const Offset(0, -6)),
           ],
         ),
         child: Column(
@@ -542,14 +542,14 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                               decoration: BoxDecoration(
                                 gradient: isSelected
                                     ? LinearGradient(colors: [
-                                  _EPColors.accent.withOpacity(0.22),
-                                  _EPColors.accent2.withOpacity(0.10),
+                                  _EPColors.accent.withValues(alpha: 0.22),
+                                  _EPColors.accent2.withValues(alpha: 0.10),
                                 ])
                                     : null,
-                                color: isSelected ? null : (_EPColors._isDark ? CupertinoColors.white.withOpacity(0.06) : Colors.grey.shade200),
+                                color: isSelected ? null : (_EPColors._isDark ? CupertinoColors.white.withValues(alpha: 0.06) : Colors.grey.shade200),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: isSelected ? _EPColors.accent.withOpacity(0.55) : _EPColors.cardBorder,
+                                  color: isSelected ? _EPColors.accent.withValues(alpha: 0.55) : _EPColors.cardBorder,
                                   width: isSelected ? 1.4 : 1,
                                 ),
                               ),
@@ -606,7 +606,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
     return CupertinoPageScaffold(
       backgroundColor: _EPColors.bg,
       navigationBar: CupertinoNavigationBar(
-        backgroundColor: (_EPColors._isDark ? CupertinoColors.black : CupertinoColors.white).withOpacity(0.85),
+        backgroundColor: (_EPColors._isDark ? CupertinoColors.black : CupertinoColors.white).withValues(alpha: 0.85),
         border: Border(bottom: BorderSide(color: _EPColors.cardBorder, width: 0.5)),
         middle: Text(
           'Edit Profile',
@@ -617,7 +617,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
           onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
           child: Text(
             'Cancel',
-            style: TextStyle(color: _EPColors.textSecondary.withOpacity(_isSaving ? 0.3 : 0.85)),
+            style: TextStyle(color: _EPColors.textSecondary.withValues(alpha: _isSaving ? 0.3 : 0.85)),
           ),
         ),
         trailing: CupertinoButton(
@@ -636,7 +636,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               child: Image.asset('assets/background_skilltok.png', fit: BoxFit.cover),
             ),
             Positioned.fill(
-              child: Container(color: Colors.black.withOpacity(0.82)),
+              child: Container(color: Colors.black.withValues(alpha: 0.82)),
             ),
             Positioned(top: -60, left: -50, child: _glowBlob(_EPColors.accent, 180)),
             Positioned(top: 140, right: -60, child: _glowBlob(_EPColors.accent2, 160)),
@@ -660,7 +660,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [color.withOpacity(0.16), Colors.transparent]),
+          gradient: RadialGradient(colors: [color.withValues(alpha: 0.16), Colors.transparent]),
         ),
       ),
     );
@@ -778,12 +778,12 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: _EPColors.accent.withOpacity(0.35 + 0.15 * t),
+                          color: _EPColors.accent.withValues(alpha: 0.35 + 0.15 * t),
                           blurRadius: 30 + 10 * t,
                           spreadRadius: 1 + 2 * t,
                         ),
                         BoxShadow(
-                          color: _EPColors.accent2.withOpacity(0.14 + 0.10 * t),
+                          color: _EPColors.accent2.withValues(alpha: 0.14 + 0.10 * t),
                           blurRadius: 42,
                           spreadRadius: 2,
                         ),
@@ -833,7 +833,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                                 ? Container(
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: Colors.black.withOpacity(0.45),
+                                      color: Colors.black.withValues(alpha: 0.45),
                                     ),
                                     child: const Center(
                                       child: CupertinoActivityIndicator(color: CupertinoColors.white),
@@ -852,7 +852,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   gradient: _EPColors.gradientPrimary,
                   border: Border.fromBorderSide(BorderSide(color: _EPColors.bg, width: 2.5)),
                   boxShadow: [
-                    BoxShadow(color: _EPColors.accent.withOpacity(0.5), blurRadius: 10, spreadRadius: 0.5),
+                    BoxShadow(color: _EPColors.accent.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 0.5),
                   ],
                 ),
                 child: const Icon(CupertinoIcons.camera_fill, color: Colors.black, size: 15),
@@ -863,8 +863,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
         const SizedBox(height: 14),
         CupertinoButton(
           padding: EdgeInsets.zero,
-          minSize: 0,
-          onPressed: _isUploadingAvatar ? null : _pickAvatar,
+          onPressed: _isUploadingAvatar ? null : _pickAvatar, minimumSize: Size(0, 0),
           child: const Text(
             'Edit picture or avatar',
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _EPColors.accent),
@@ -885,16 +884,16 @@ class _EditProfileScreenState extends State<EditProfileScreen>
       margin: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [_EPColors.accent.withOpacity(0.10), _EPColors.accent2.withOpacity(0.05)],
+          colors: [_EPColors.accent.withValues(alpha: 0.10), _EPColors.accent2.withValues(alpha: 0.05)],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _EPColors.accent.withOpacity(0.18)),
+        border: Border.all(color: _EPColors.accent.withValues(alpha: 0.18)),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Icon(CupertinoIcons.bolt_fill, size: 13, color: _EPColors.accent.withOpacity(0.85)),
+              Icon(CupertinoIcons.bolt_fill, size: 13, color: _EPColors.accent.withValues(alpha: 0.85)),
               const SizedBox(width: 6),
               Text(
                 'Profile strength',
@@ -923,7 +922,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             borderRadius: BorderRadius.circular(6),
             child: Container(
               height: 6,
-              color: CupertinoColors.white.withOpacity(0.08),
+              color: CupertinoColors.white.withValues(alpha: 0.08),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: AnimatedFractionallySizedBox(
@@ -979,7 +978,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                         child: CircularProgressIndicator(
                           value: progress,
                           strokeWidth: 2,
-                          backgroundColor: CupertinoColors.white.withOpacity(0.1),
+                          backgroundColor: CupertinoColors.white.withValues(alpha: 0.1),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             nearLimit ? _EPColors.danger : _EPColors.accent,
                           ),
@@ -1030,7 +1029,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 Container(
                   padding: const EdgeInsets.all(7),
                   decoration: BoxDecoration(
-                    color: _EPColors.accent.withOpacity(0.14),
+                    color: _EPColors.accent.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Icon(Icons.interests_rounded, color: _EPColors.accent, size: 16),
@@ -1048,8 +1047,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 const Spacer(),
                 CupertinoButton(
                   padding: EdgeInsets.zero,
-                  minSize: 0,
-                  onPressed: _openInterestPicker,
+                  onPressed: _openInterestPicker, minimumSize: Size(0, 0),
                   child: const Text(
                     'Edit',
                     style: TextStyle(
@@ -1070,7 +1068,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   decoration: BoxDecoration(
-                    color: CupertinoColors.white.withOpacity(0.05),
+                    color: CupertinoColors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: _EPColors.cardBorder),
                   ),
@@ -1100,10 +1098,10 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [_EPColors.accent.withOpacity(0.14), _EPColors.accent2.withOpacity(0.06)],
+                        colors: [_EPColors.accent.withValues(alpha: 0.14), _EPColors.accent2.withValues(alpha: 0.06)],
                       ),
                       borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: _EPColors.accent.withOpacity(0.3), width: 1),
+                      border: Border.all(color: _EPColors.accent.withValues(alpha: 0.3), width: 1),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1148,7 +1146,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                     gradient: _EPColors.gradientPrimary,
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
-                      BoxShadow(color: _EPColors.accent.withOpacity(0.35), blurRadius: 12, offset: const Offset(0, 4)),
+                      BoxShadow(color: _EPColors.accent.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4)),
                     ],
                   ),
                   child: const Icon(CupertinoIcons.sparkles, color: Colors.black, size: 20),
@@ -1177,7 +1175,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                 ),
                 CupertinoSwitch(
                   value: _isCreatorAccount,
-                  activeColor: _EPColors.accent,
+                  activeTrackColor: _EPColors.accent,
                   onChanged: (v) => setState(() => _isCreatorAccount = v),
                 ),
               ],
@@ -1220,7 +1218,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: _EPColors.accent.withOpacity(0.12),
+                color: _EPColors.accent.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(icon, size: 13, color: _EPColors.accent),
@@ -1257,19 +1255,19 @@ class _EditProfileScreenState extends State<EditProfileScreen>
               end: Alignment.bottomRight,
               colors: _EPColors._isDark 
                 ? [
-                    Colors.white.withOpacity(0.07),
-                    Colors.white.withOpacity(0.03),
+                    Colors.white.withValues(alpha: 0.07),
+                    Colors.white.withValues(alpha: 0.03),
                   ]
                 : [
-                    Colors.white.withOpacity(0.8),
-                    Colors.white.withOpacity(0.5),
+                    Colors.white.withValues(alpha: 0.8),
+                    Colors.white.withValues(alpha: 0.5),
                   ],
             ),
             borderRadius: br,
             border: Border.all(color: _EPColors._isDark ? _EPColors.cardBorder : Colors.black12),
             boxShadow: [
               if (_EPColors._isDark)
-                BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 12)),
+                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 12)),
             ],
           ),
           child: Stack(
@@ -1282,7 +1280,7 @@ class _EditProfileScreenState extends State<EditProfileScreen>
                   height: 1,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Colors.transparent, Colors.white.withOpacity(0.35), Colors.transparent],
+                      colors: [Colors.transparent, Colors.white.withValues(alpha: 0.35), Colors.transparent],
                     ),
                   ),
                 ),
@@ -1400,16 +1398,10 @@ class _GradientButton extends StatefulWidget {
   const _GradientButton({
     required this.label,
     required this.onPressed,
-    this.isLoading = false,
-    this.height = 48,
-    this.fontSize = 15,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final bool isLoading;
-  final double height;
-  final double fontSize;
 
   @override
   State<_GradientButton> createState() => _GradientButtonState();
@@ -1430,16 +1422,16 @@ class _GradientButtonState extends State<_GradientButton> {
         duration: const Duration(milliseconds: 100),
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 150),
-          opacity: disabled && !widget.isLoading ? 0.5 : 1,
+          opacity: disabled ? 0.5 : 1,
           child: Container(
             width: double.infinity,
-            height: widget.height,
+            height: 48,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: _EPColors.gradientPrimary,
               boxShadow: [
                 BoxShadow(
-                  color: _EPColors.accent.withOpacity(0.3),
+                  color: _EPColors.accent.withValues(alpha: 0.3),
                   blurRadius: 20,
                   offset: const Offset(0, 8),
                 ),
@@ -1449,13 +1441,11 @@ class _GradientButtonState extends State<_GradientButton> {
               padding: EdgeInsets.zero,
               borderRadius: BorderRadius.circular(16),
               onPressed: widget.onPressed,
-              child: widget.isLoading
-                  ? const CupertinoActivityIndicator(color: Colors.black)
-                  : Text(
+              child: Text(
                 widget.label,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.black,
-                  fontSize: widget.fontSize,
+                  fontSize: 15,
                   fontWeight: FontWeight.w800,
                   decoration: TextDecoration.none,
                 ),

@@ -506,8 +506,8 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
                     end: Alignment.bottomCenter,
                     stops: const [0.0, 0.6, 1.0],
                     colors: [
-                      Colors.black.withOpacity(0.8),
-                      Colors.black.withOpacity(0.4),
+                      Colors.black.withValues(alpha: 0.8),
+                      Colors.black.withValues(alpha: 0.4),
                       Colors.transparent,
                     ],
                   ),
@@ -597,7 +597,7 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
                     end: Alignment.topCenter,
                     stops: const [0.0, 0.35],
                     colors: [
-                      Colors.black.withOpacity(0.8),
+                      Colors.black.withValues(alpha: 0.8),
                       Colors.transparent,
                     ],
                   ),
@@ -726,7 +726,7 @@ class _VideoReelScreenState extends State<VideoReelScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
+                              color: Colors.black.withValues(alpha: 0.2),
                               blurRadius: 4,
                             ),
                           ],
@@ -975,7 +975,7 @@ class _ReelVideoViewState extends State<_ReelVideoView> {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.35),
+                color: Colors.black.withValues(alpha: 0.35),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -1027,7 +1027,7 @@ class _AvatarWithFollow extends StatelessWidget {
                 border: Border.all(color: Colors.white, width: 1.5),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                     blurRadius: 8,
                     spreadRadius: 1,
                   ),
@@ -1054,7 +1054,7 @@ class _AvatarWithFollow extends StatelessWidget {
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: isFollowing ? Colors.white.withOpacity(0.2) : accent,
+                    color: isFollowing ? Colors.white.withValues(alpha: 0.2) : accent,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.black, width: 2),
                   ),
@@ -1080,29 +1080,18 @@ class _SideAction extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback onTap;
-  final bool flipHorizontally;
-  final String? overlayCorner;
   const _SideAction({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
-    this.flipHorizontally = false,
-    this.overlayCorner,
   });
 
   @override
   Widget build(BuildContext context) {
     Widget iconWidget = Icon(icon, color: color, size: 30, shadows: [
-      Shadow(color: Colors.black.withOpacity(0.4), blurRadius: 10),
+      Shadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 10),
     ]);
-    if (flipHorizontally) {
-      iconWidget = Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.identity()..scale(-1.0, 1.0),
-        child: iconWidget,
-      );
-    }
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -1205,7 +1194,7 @@ class _ExpandableCaptionState extends State<_ExpandableCaption> {
               Text(
                 'Show more',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.85),
+                  color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   shadows: const [Shadow(color: Colors.black54, blurRadius: 6)],

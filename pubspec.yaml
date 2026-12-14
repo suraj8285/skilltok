@@ -51,6 +51,7 @@ dependencies:
   flutter_cache_manager: ^3.4.2
   url_launcher: ^6.3.2
   package_info_plus: ^9.0.1
+  flutter_dotenv: ^6.0.2
 
 dev_dependencies:
   flutter_test:
@@ -71,3 +72,4 @@ flutter:
 
   assets:
     - assets/
+    - .env

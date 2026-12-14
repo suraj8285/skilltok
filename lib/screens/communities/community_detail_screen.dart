@@ -159,7 +159,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
             if (isDark)
               Positioned.fill(
                 child: Container(
-                  color: Colors.black.withOpacity(0.78),
+                  color: Colors.black.withValues(alpha: 0.78),
                 ),
               ),
             CustomScrollView(
@@ -258,7 +258,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              (isDark ? Colors.black : Colors.white).withOpacity(0.85),
+                              (isDark ? Colors.black : Colors.white).withValues(alpha: 0.85),
                             ],
                           ),
                         ),
@@ -362,7 +362,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
                               height: 44,
                               child: ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: isDark ? Colors.white.withOpacity(0.08) : Colors.grey.shade200,
+                                  backgroundColor: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.grey.shade200,
                                   foregroundColor: isDark ? Colors.white70 : Colors.black87,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14),
@@ -437,7 +437,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xff00F5A0).withOpacity(0.15),
+                            color: const Color(0xff00F5A0).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -523,9 +523,9 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withOpacity(0.04) : Colors.grey.shade100,
+        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.grey.shade100,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.shade300),
+        border: Border.all(color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.shade300),
       ),
       child: Row(
         children: [
@@ -569,7 +569,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
               padding:
                   const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xff00F5A0).withOpacity(0.15),
+                color: const Color(0xff00F5A0).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
@@ -586,7 +586,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
               padding:
                   const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.15),
+                color: Colors.blue.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
@@ -706,7 +706,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xff00F5A0).withOpacity(0.15),
+        color: const Color(0xff00F5A0).withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(

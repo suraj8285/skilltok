@@ -935,28 +935,28 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
               left: 0,
               right: 0,
               height: topPx,
-              child: Container(color: Colors.black.withOpacity(0.55)),
+              child: Container(color: Colors.black.withValues(alpha: 0.55)),
             ),
             Positioned(
               bottom: 0,
               left: 0,
               right: 0,
               height: bottomPx,
-              child: Container(color: Colors.black.withOpacity(0.55)),
+              child: Container(color: Colors.black.withValues(alpha: 0.55)),
             ),
             Positioned(
               top: topPx,
               left: 0,
               width: leftPx,
               height: cropH,
-              child: Container(color: Colors.black.withOpacity(0.55)),
+              child: Container(color: Colors.black.withValues(alpha: 0.55)),
             ),
             Positioned(
               top: topPx,
               right: 0,
               width: rightPx,
               height: cropH,
-              child: Container(color: Colors.black.withOpacity(0.55)),
+              child: Container(color: Colors.black.withValues(alpha: 0.55)),
             ),
 
             // Active Crop Frame with 3x3 Grid
@@ -1237,7 +1237,7 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.55),
+                              color: Colors.black.withValues(alpha: 0.55),
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white30, width: 1.5),
                             ),
@@ -1264,7 +1264,7 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withOpacity(0.85),
+                      Colors.black.withValues(alpha: 0.85),
                       Colors.transparent,
                     ],
                   ),
@@ -1308,7 +1308,7 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.65),
+                                color: Colors.black.withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(color: AppColors.accent, width: 1.2),
                               ),
@@ -1359,8 +1359,8 @@ class _VideoEditorState extends State<VideoEditorScreen> with TickerProviderStat
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
                       colors: [
-                        Colors.black.withOpacity(0.95),
-                        Colors.black.withOpacity(0.70),
+                        Colors.black.withValues(alpha: 0.95),
+                        Colors.black.withValues(alpha: 0.70),
                         Colors.transparent,
                       ],
                     ),

@@ -10,7 +10,7 @@ import '../mainapp/profile_screen.dart';
 
 class CommentsSheet extends StatefulWidget {
   final String videoId;
-  const CommentsSheet({Key? key, required this.videoId}) : super(key: key);
+  const CommentsSheet({super.key, required this.videoId});
 
   @override
   State<CommentsSheet> createState() => _CommentsSheetState();
@@ -150,7 +150,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           if (data['comment'] is Map) {
             newComment = Map<String, dynamic>.from(data['comment'] as Map);
           } else {
-            newComment = Map<String, dynamic>.from(data as Map);
+            newComment = Map<String, dynamic>.from(data);
           }
         }
 

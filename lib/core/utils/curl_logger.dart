@@ -3,11 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:get/get.dart' as get_x;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../api_Constant/api_Constant.dart';
-import '../controllers/auth_controller.dart';
 import '../services/token_interceptor.dart';
 import '../services/token_refresh_manager.dart';
 
